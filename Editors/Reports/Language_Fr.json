@@ -5,5 +5,6 @@
   "MenuBar.Reports.FileList":  "File List",
   "MenuBar.Reports.Materials":  "Materials",
   "MenuBar.Reports.DatDump":  "Dat Dump",
+  "MenuBar.Reports.CompressionAndEncryption":  "Compression et chiffrement",
   "MenuBar.Reports.Search":  "Search"
 }
