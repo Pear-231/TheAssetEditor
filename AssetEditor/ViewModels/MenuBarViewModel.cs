@@ -39,9 +39,9 @@ namespace AssetEditor.ViewModels
         /// <see cref="ToolsMenuSectionHeaderViewModel"/> before each titled section.</summary>
         public ObservableCollection<object> Editors { get; set; } = [];
 
-        public MenuBarViewModel(IPackFileService packfileService, 
-            ApplicationSettingsService settingsService, 
-            IEditorDatabase editorDatabase, 
+        public MenuBarViewModel(IPackFileService packfileService,
+            ApplicationSettingsService settingsService,
+            IEditorDatabase editorDatabase,
             IUiCommandFactory uiCommandFactory,
             TouchedFilesRecorder touchedFilesRecorder, 
             IPackFileContainerLoader packFileContainerLoader,
@@ -177,6 +177,7 @@ namespace AssetEditor.ViewModels
                 info.Path,
                 info.ContainerType,
                 info.IsReadOnly,
+                _localizationManager,
                 () =>
                 {
                     // Moved or deleted since AE started (the list is only pruned at startup)
