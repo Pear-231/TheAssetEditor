@@ -19,7 +19,7 @@ namespace Shared.UiTest.BaseDialogs.PackFileTree.ContextMenu.Commands
             var viewModel = PackFileBrowser();
             var root = viewModel.Files.First();
 
-            var command = new SaveAsPackFileContainerCommand(_packFileService, new Mock<IStandardDialogs>().Object, MockScopedLogger.Create());
+            var command = new SaveAsPackFileContainerCommand(_packFileService, new Mock<IStandardDialogs>().Object, new LocalizationManager(), MockScopedLogger.Create());
 
             Assert.That(command.ShouldAdd(root), Is.True);
         }
@@ -31,7 +31,7 @@ namespace Shared.UiTest.BaseDialogs.PackFileTree.ContextMenu.Commands
             var viewModel = PackFileBrowser();
             var root = viewModel.Files.First();
 
-            var command = new SaveAsPackFileContainerCommand(_packFileService, new Mock<IStandardDialogs>().Object, MockScopedLogger.Create());
+            var command = new SaveAsPackFileContainerCommand(_packFileService, new Mock<IStandardDialogs>().Object, new LocalizationManager(), MockScopedLogger.Create());
 
             Assert.That(command.IsEnabled(root), Is.True);
         }
@@ -91,7 +91,7 @@ namespace Shared.UiTest.BaseDialogs.PackFileTree.ContextMenu.Commands
 
         static SaveAsPackFileContainerCommand CreateCommand(TreeNode root, Mock<IPackFileService> packFileService, Mock<IStandardDialogs> dialogs)
         {
-            var command = new SaveAsPackFileContainerCommand(packFileService.Object, dialogs.Object, MockScopedLogger.Create());
+            var command = new SaveAsPackFileContainerCommand(packFileService.Object, dialogs.Object, new LocalizationManager(), MockScopedLogger.Create());
             command.Configure(root);
             return command;
         }
