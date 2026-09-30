@@ -47,17 +47,17 @@ namespace AssetEditor.UiCommands
 
             var outputPath = Path.Combine(window.SelectedOutputFolderPath, projectFolderName + ".pack");
 
-            var folderPack = _systemFolderContainerFactory.Create(window.SelectedFolderPath);
-            folderPack.PackFileSettings.SaveLocationPath = outputPath;
-            folderPack.PackFileSettings.EnablePackFileCorruptionDetection = window.EnablePackFileCorruptionDetection;
-            folderPack.SaveSettings();
-            // Refused, e.g. already open or no game packs loaded: don't make a project that isn't loaded the editable pack
-            if (_packFileService.AddContainer(folderPack) == null)
+            var project = _systemFolderContainerFactory.Create(window.SelectedFolderPath);
+            project.PackFileSettings.SaveLocationPath = outputPath;
+            project.PackFileSettings.EnablePackFileCorruptionDetection = window.EnablePackFileCorruptionDetection;
+            project.SaveSettings();
+            // A project can become active only after it has been added.
+            if (_packFileService.AddContainer(project) == null)
             {
-                (folderPack as IDisposable)?.Dispose();
+                (project as IDisposable)?.Dispose();
                 return;
             }
-            _packFileService.SetEditablePack(folderPack);
+            _packFileService.SetActiveProject(project);
         }
     }
 }

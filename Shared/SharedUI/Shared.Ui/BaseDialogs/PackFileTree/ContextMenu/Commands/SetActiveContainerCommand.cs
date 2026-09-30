@@ -9,7 +9,8 @@ namespace Shared.Ui.BaseDialogs.PackFileTree.ContextMenu.Commands
         LocalizationManager localizationManager,
         ILogger logger,
         PackFileContainerType containerType,
-        string displayNameKey) : IContextMenuCommand
+        string displayNameKey,
+        Action<IPackFileContainer> activate) : IContextMenuCommand
     {
         private TreeNode? _node;
 
@@ -30,8 +31,8 @@ namespace Shared.Ui.BaseDialogs.PackFileTree.ContextMenu.Commands
                 return;
             }
 
-            logger.Here().Information($"Setting pack file container '{CommandLoggingHelper.DescribePack(container)}' as editable");
-            packFileService.SetEditablePack(container);
+            logger.Here().Information($"Setting pack file container '{CommandLoggingHelper.DescribePack(container)}' as active");
+            activate(container);
         }
 
         private IPackFileContainer? GetEligibleContainer(TreeNode? node)
@@ -39,7 +40,7 @@ namespace Shared.Ui.BaseDialogs.PackFileTree.ContextMenu.Commands
             if (!IsAvailable || node is not RootTreeNode { Owner: { IsReadOnly: false, IsCaPackFile: false } container })
                 return null;
 
-            if (container.ContainerType != containerType || packFileService.GetEditablePack() == container)
+            if (container.ContainerType != containerType || packFileService.GetActiveContainer() == container)
                 return null;
 
             return container;

@@ -64,7 +64,7 @@ namespace AssetEditor.ViewModels
             settings.RecentPackFiles.CollectionChanged += OnRecentPackFilePathsChanged;
             CreateRecentPackFilesItems();
             CreateTools();
-            _eventHub.Register<PackFileContainerSetAsMainEditableEvent>(this, _ => RefreshSaveCommands());
+            _eventHub.Register<PackFileContainerSetAsActiveEvent>(this, _ => RefreshSaveCommands());
         }
 
         private void OnRecentPackFilePathsChanged(object? sender, System.Collections.Specialized.NotifyCollectionChangedEventArgs e)
@@ -103,22 +103,22 @@ namespace AssetEditor.ViewModels
         private void SaveActiveProject()
         {
             if (CanSaveActiveProject())
-                _uiCommandFactory.Create<SavePackFileContainerCommand>().ExecuteForEditablePack();
+                _uiCommandFactory.Create<SavePackFileContainerCommand>().ExecuteForActiveProject();
         }
 
         private bool CanSaveActiveProject() =>
-            _packfileService.GetEditablePack() is { ContainerType: PackFileContainerType.SystemFolder, IsReadOnly: false };
+            _packfileService.GetActiveProject() is { IsReadOnly: false };
 
         [RelayCommand(CanExecute = nameof(CanSaveActivePack))]
         private void SaveActivePack()
         {
             if (CanSaveActivePack())
-                _uiCommandFactory.Create<SavePackFileContainerCommand>().ExecuteForEditablePack();
+                _uiCommandFactory.Create<SavePackFileContainerCommand>().ExecuteForActivePack();
         }
 
         private bool CanSaveActivePack() =>
             IsDirectPackEditingEnabled &&
-            _packfileService.GetEditablePack() is { ContainerType: PackFileContainerType.Normal, IsReadOnly: false };
+            _packfileService.GetActivePack() is { IsReadOnly: false };
 
         private void RefreshSaveCommands()
         {

@@ -9,7 +9,7 @@ using Test.TestingUtility.TestUtility;
 namespace Shared.UiTest.BaseDialogs.PackFileTree.ContextMenu.Commands
 {
     [TestFixture]
-    internal class SetAsEditablePackCommandTests : ContextMenuCommandTestBase
+    internal class SetAsActivePackCommandTests : ContextMenuCommandTestBase
     {
         [Test]
         public void ShouldAdd_ReturnsTrueForRoot()
@@ -18,7 +18,7 @@ namespace Shared.UiTest.BaseDialogs.PackFileTree.ContextMenu.Commands
             var viewModel = PackFileBrowser();
             var root = viewModel.Files.First();
 
-            var command = new SetAsEditablePackCommand(_packFileService, CreateSettings(true), new LocalizationManager(), MockScopedLogger.Create());
+            var command = new SetAsActivePackCommand(_packFileService, CreateSettings(true), new LocalizationManager(), MockScopedLogger.Create());
 
             Assert.That(command.ShouldAdd(root), Is.True);
         }
@@ -30,13 +30,13 @@ namespace Shared.UiTest.BaseDialogs.PackFileTree.ContextMenu.Commands
             var viewModel = PackFileBrowser();
             var root = viewModel.Files.First();
 
-            var command = new SetAsEditablePackCommand(_packFileService, CreateSettings(true), new LocalizationManager(), MockScopedLogger.Create());
+            var command = new SetAsActivePackCommand(_packFileService, CreateSettings(true), new LocalizationManager(), MockScopedLogger.Create());
 
             Assert.That(command.IsEnabled(root), Is.True);
         }
 
         [Test]
-        public void Execute_SetsEditablePack()
+        public void Execute_SetsActivePack()
         {
             // Arrange
             var container = AddPackFiles(false, "modfile", "c:\\mymod.pack", ["rootfolder\\file.txt"]);
@@ -44,13 +44,13 @@ namespace Shared.UiTest.BaseDialogs.PackFileTree.ContextMenu.Commands
             var root = viewModel.Files.First();
 
             // Act
-            var command = new SetAsEditablePackCommand(_packFileService, CreateSettings(true), new LocalizationManager(), MockScopedLogger.Create());
+            var command = new SetAsActivePackCommand(_packFileService, CreateSettings(true), new LocalizationManager(), MockScopedLogger.Create());
             command.Configure(root);
 
             command.Execute();
 
             // Assert
-            Assert.That(_packFileService.GetEditablePack(), Is.EqualTo(container));
+            Assert.That(_packFileService.GetActivePack(), Is.EqualTo(container));
         }
 
         [TestCase(PackFileContainerType.SystemFolder, false, false, true, false)]
@@ -72,19 +72,21 @@ namespace Shared.UiTest.BaseDialogs.PackFileTree.ContextMenu.Commands
             var localisation = new LocalizationManager();
             var logger = MockScopedLogger.Create();
             var project = new SetAsActiveProjectCommand(packService.Object, localisation, logger);
-            var pack = new SetAsEditablePackCommand(packService.Object, CreateSettings(directEditingEnabled), localisation, logger);
+            var pack = new SetAsActivePackCommand(packService.Object, CreateSettings(directEditingEnabled), localisation, logger);
 
             Assert.That(project.ShouldAdd(root), Is.EqualTo(canActivateProject));
             Assert.That(pack.ShouldAdd(root), Is.EqualTo(canActivatePack));
 
             project.Configure(root);
             project.Execute();
-            packService.Verify(service => service.SetEditablePack(container.Object), canActivateProject ? Times.Once() : Times.Never());
+            packService.Verify(service => service.SetActiveProject(container.Object), canActivateProject ? Times.Once() : Times.Never());
+            packService.Verify(service => service.SetActivePack(It.IsAny<IPackFileContainer>()), Times.Never());
 
             packService.Invocations.Clear();
             pack.Configure(root);
             pack.Execute();
-            packService.Verify(service => service.SetEditablePack(container.Object), canActivatePack ? Times.Once() : Times.Never());
+            packService.Verify(service => service.SetActivePack(container.Object), canActivatePack ? Times.Once() : Times.Never());
+            packService.Verify(service => service.SetActiveProject(It.IsAny<IPackFileContainer>()), Times.Never());
         }
 
         private static ApplicationSettingsService CreateSettings(bool directEditingEnabled)

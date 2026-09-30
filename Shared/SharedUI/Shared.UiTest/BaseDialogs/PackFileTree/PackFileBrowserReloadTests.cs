@@ -65,7 +65,7 @@ namespace Shared.UiTest.BaseDialogs.PackFileTree
             var pack = LoadPack();
             _packFileService.AddContainer(pack);
             AddPackFiles(false, "after", "after.pack", @"x\after.txt");
-            _packFileService.SetEditablePack(pack);
+            _packFileService.SetActivePack(pack);
             var browser = PackFileBrowser();
 
             _packFileService.SaveFile(pack.FindFile(@"folder\a.txt")!, Encoding.ASCII.GetBytes("AE EDIT"));
@@ -74,7 +74,7 @@ namespace Shared.UiTest.BaseDialogs.PackFileTree
 
             var root = (RootTreeNode)browser.Files[1];
             Assert.That(root.Owner, Is.SameAs(pack));
-            Assert.That(root.IsMainEditabelPack, Is.True);
+            Assert.That(root.IsActive, Is.True);
 
             var a = Find(root, "folder", "a.txt");
             var b = Find(root, "folder", "b.txt");

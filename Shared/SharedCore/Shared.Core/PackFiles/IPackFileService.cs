@@ -10,14 +10,16 @@ namespace Shared.Core.PackFiles
         IPackFileContainer? AddContainer(IPackFileContainer container, bool setToMainPackIfFirst = false);
         void AddFilesToPack(IPackFileContainer container, List<NewPackFileEntry> newFiles);
         void CopyFileFromOtherPackFile(IPackFileContainer source, string path, IPackFileContainer target);
-        IPackFileContainer CreateNewPackFileContainer(string name, PackFileCAType type, bool setEditablePack = false);
+        IPackFileContainer CreateNewPackFileContainer(string name, PackFileCAType type, bool setActive = false);
         void DeleteFile(IPackFileContainer pf, PackFile file);
         void DeleteFolder(IPackFileContainer pf, string folder);
         PackFile? FindFile(string path, IPackFileContainer? container = null);
         List<IPackFileContainer> GetActiveGamePackFileContainers();
         List<IPackFileContainer> GetAllPackfileContainers();
         bool IsPackFileLoaded(string packFilePath);
-        IPackFileContainer? GetEditablePack();
+        IPackFileContainer? GetActiveContainer();
+        IPackFileContainer? GetActivePack();
+        IPackFileContainer? GetActiveProject();
         string GetFullPath(PackFile file, IPackFileContainer? container = null);
         IPackFileContainer? GetPackFileContainer(PackFile file);
         void MoveFile(IPackFileContainer pf, PackFile file, string newFolderPath);
@@ -27,7 +29,9 @@ namespace Shared.Core.PackFiles
         // createBackup: a .pack edited directly keeps the version it replaces as <name>.pack1 on its first save
         // after opening or reloading, and throws PackBackupFailedException, with nothing written, if it can't
         void SavePackContainer(IPackFileContainer pf, string path, bool createBackup);
-        void SetEditablePack(IPackFileContainer? pf);
+        void SetActiveContainer(IPackFileContainer? pf);
+        void SetActivePack(IPackFileContainer pack);
+        void SetActiveProject(IPackFileContainer project);
         void UnloadPackContainer(IPackFileContainer pf);
 
         // For packs opened from a .pack file: whether another program has rewritten it since AE loaded or saved it

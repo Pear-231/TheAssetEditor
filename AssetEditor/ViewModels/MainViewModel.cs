@@ -57,7 +57,7 @@ namespace AssetEditor.ViewModels
             var game = GameInformationDatabase.GetGameById(applicationSettingsService.CurrentSettings.CurrentGame);
             CurrentGame = $"{localizationManager.Get("MainWindow.StatusBar.ActiveGame")}: {game.DisplayName}";
 
-            eventHub.Register<PackFileContainerSetAsMainEditableEvent>(this, _ => RefreshPackBackupWarning());
+            eventHub.Register<PackFileContainerSetAsActiveEvent>(this, _ => RefreshPackBackupWarning());
             menuViewModel.SettingsDialogClosed += RefreshPackBackupWarning;
             RefreshPackBackupWarning();
 
@@ -66,7 +66,7 @@ namespace AssetEditor.ViewModels
                 var settings = applicationSettingsService.CurrentSettings;
                 ShowPackBackupWarning = settings.EnableDirectPackEditing &&
                     !settings.BackupPacksOnFirstSave &&
-                    packfileService.GetEditablePack() is { ContainerType: PackFileContainerType.Normal, IsReadOnly: false };
+                    packfileService.GetActivePack() is { IsReadOnly: false };
             }
         }
 

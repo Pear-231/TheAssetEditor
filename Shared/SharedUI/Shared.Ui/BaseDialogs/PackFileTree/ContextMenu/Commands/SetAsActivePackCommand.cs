@@ -6,14 +6,13 @@ using Shared.Core.Settings;
 
 namespace Shared.Ui.BaseDialogs.PackFileTree.ContextMenu.Commands
 {
-    public class CopyToEditablePackCommand(
+    public class SetAsActivePackCommand(
         IPackFileService packFileService,
-        IStandardDialogs standardDialogs,
         ApplicationSettingsService settingsService,
         LocalizationManager localizationManager,
         IScopedLogger scopedLogger)
-        : CopyToActiveContainerCommand(packFileService, standardDialogs, localizationManager, scopedLogger.ForContext<CopyToEditablePackCommand>(),
-            PackFileContainerType.Normal, "PackFileTree.ContextMenu.CopyToActivePack")
+        : SetActiveContainerCommand(packFileService, localizationManager, scopedLogger.ForContext<SetAsActivePackCommand>(),
+            PackFileContainerType.Normal, "PackFileTree.ContextMenu.SetAsActivePack", packFileService.SetActivePack)
     {
         protected override bool IsAvailable => settingsService.CurrentSettings.EnableDirectPackEditing;
     }

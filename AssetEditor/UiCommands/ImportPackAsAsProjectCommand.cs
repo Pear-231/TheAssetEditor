@@ -79,18 +79,18 @@ namespace AssetEditor.UiCommands
                 File.WriteAllBytes(absolutePath, data);
             }
 
-            var systemContainer = _systemFolderContainerFactory.Create(destinationFolder);
+            var project = _systemFolderContainerFactory.Create(destinationFolder);
 
-            systemContainer.PackFileSettings.SaveLocationPath = outputPackPath;
-            systemContainer.PackFileSettings.EnablePackFileCorruptionDetection = window.EnablePackFileCorruptionDetection;
-            systemContainer.SaveSettings();
-            // Refused, e.g. already open or no game packs loaded: don't make a project that isn't loaded the editable pack
-            if (_packFileService.AddContainer(systemContainer) == null)
+            project.PackFileSettings.SaveLocationPath = outputPackPath;
+            project.PackFileSettings.EnablePackFileCorruptionDetection = window.EnablePackFileCorruptionDetection;
+            project.SaveSettings();
+            // A project can become active only after it has been added.
+            if (_packFileService.AddContainer(project) == null)
             {
-                (systemContainer as IDisposable)?.Dispose();
+                (project as IDisposable)?.Dispose();
                 return;
             }
-            _packFileService.SetEditablePack(systemContainer);
+            _packFileService.SetActiveProject(project);
 
         }
 

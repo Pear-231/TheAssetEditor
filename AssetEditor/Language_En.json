@@ -247,8 +247,8 @@
 
   "MenuBar.File.SaveActiveProject": "Save Active Project",
   "MainWindow.StatusBar.ActiveGame": "Active Game",
-  "PackFileTree.ContextMenu.SetAsActivePack": "Set as active pack",
-  "PackFileTree.ContextMenu.SetAsActiveProject": "Set as active project",
-  "PackFileTree.ContextMenu.CopyToActivePack": "Copy to active pack",
-  "PackFileTree.ContextMenu.CopyToActiveProject": "Copy to active project"
+  "PackFileTree.ContextMenu.SetAsActivePack": "Set as Active Pack",
+  "PackFileTree.ContextMenu.SetAsActiveProject": "Set as Active Project",
+  "PackFileTree.ContextMenu.CopyToActivePack": "Copy to Active Pack",
+  "PackFileTree.ContextMenu.CopyToActiveProject": "Copy to Active Project"
 }

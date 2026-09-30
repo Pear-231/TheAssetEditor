@@ -9,11 +9,11 @@ namespace Shared.Core.PackFiles.Utility
 
         public static bool IsFilenameUnique(IPackFileService pfs, string path)
         {
-            var editablePack = pfs.GetEditablePack();
-            if (editablePack == null)
-                throw new Exception("Can not check if filename is unique if no out packfile is selected");
+            var activeContainer = pfs.GetActiveContainer();
+            if (activeContainer == null)
+                throw new Exception("Select an active project or pack to check whether the filename is unique.");
 
-            var file = pfs.FindFile(path, pfs.GetEditablePack());
+            var file = pfs.FindFile(path, pfs.GetActiveContainer());
             return file == null;
         }
 

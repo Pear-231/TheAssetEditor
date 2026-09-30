@@ -56,34 +56,61 @@ namespace Shared.UiTest.BaseDialogs.PackFileTree.ContextMenu.Commands
         }
 
         [Test]
-        public void ExecuteForEditablePack_NoEditablePack_ShowsError()
+        public void ExecuteForActivePack_NoActivePack_ShowsError()
         {
             var packFileService = new Mock<IPackFileService>();
             var dialogs = new Mock<IStandardDialogs>();
             var command = new SavePackFileContainerCommand(packFileService.Object, dialogs.Object, PackFileServiceTestHelper.CreateSettings(), new LocalizationManager(), MockScopedLogger.Create());
 
-            command.ExecuteForEditablePack();
+            command.ExecuteForActivePack();
 
-            dialogs.Verify(x => x.ShowDialogBox(It.Is<string>(m => m.Contains("No editable pack")), It.IsAny<string>()), Times.Once);
+            dialogs.Verify(x => x.ShowDialogBox(It.Is<string>(m => m.Contains("No active pack")), It.IsAny<string>()), Times.Once);
             packFileService.Verify(x => x.SavePackContainer(It.IsAny<IPackFileContainer>(), It.IsAny<string>(), It.IsAny<bool>()), Times.Never);
         }
 
         [Test]
-        public void ExecuteForEditablePack_WithEditablePack_SavesIt()
+        public void ExecuteForActivePack_WithActivePack_SavesIt()
         {
             var packPath = Path.Combine(Path.GetTempPath(), "mymod.pack");
             var (container, _) = DirectPack(packPath);
             var packFileService = new Mock<IPackFileService>();
-            packFileService.Setup(x => x.GetEditablePack()).Returns(container.Object);
+            packFileService.Setup(x => x.GetActivePack()).Returns(container.Object);
             var command = new SavePackFileContainerCommand(packFileService.Object, new Mock<IStandardDialogs>().Object, PackFileServiceTestHelper.CreateSettings(), new LocalizationManager(), MockScopedLogger.Create());
 
-            command.ExecuteForEditablePack();
+            command.ExecuteForActivePack();
 
             packFileService.Verify(x => x.SavePackContainer(container.Object, packPath, It.IsAny<bool>()), Times.Once);
         }
 
-        [Test]
-        public void Execute_SystemFolderContainer_SavesToConfiguredOutputLocation()
+        [TestCase(PackFileContainerType.SystemFolder, "pack")]
+        [TestCase(PackFileContainerType.Normal, "project")]
+        public void ExecuteForActiveContainer_OnlyOtherTypeIsActive_ShowsErrorAndDoesNotSave(PackFileContainerType activeType, string requestedType)
+        {
+            var activeContainer = new Mock<IPackFileContainer>();
+            activeContainer.SetupGet(x => x.ContainerType).Returns(activeType);
+            var packFileService = new Mock<IPackFileService>();
+            packFileService.Setup(x => x.GetActiveContainer()).Returns(activeContainer.Object);
+            var dialogs = new Mock<IStandardDialogs>();
+            var command = new SavePackFileContainerCommand(packFileService.Object, dialogs.Object, PackFileServiceTestHelper.CreateSettings(), new LocalizationManager(), MockScopedLogger.Create());
+
+            if (activeType == PackFileContainerType.SystemFolder)
+            {
+                packFileService.Setup(x => x.GetActiveProject()).Returns(activeContainer.Object);
+                command.ExecuteForActivePack();
+            }
+            else
+            {
+                packFileService.Setup(x => x.GetActivePack()).Returns(activeContainer.Object);
+                command.ExecuteForActiveProject();
+            }
+
+            dialogs.Verify(x => x.ShowDialogBox($"No active {requestedType} selected.", "Error"), Times.Once);
+            packFileService.Verify(x => x.SavePackContainer(It.IsAny<IPackFileContainer>(), It.IsAny<string>(), It.IsAny<bool>()), Times.Never);
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void SaveProject_UsesConfiguredOutputLocation(bool saveActiveProject)
         {
             var outputDir = Path.Combine(Path.GetTempPath(), "SavePackFileContainerCommandTests_" + Guid.NewGuid().ToString("N"));
             Directory.CreateDirectory(outputDir);
@@ -103,10 +130,17 @@ namespace Shared.UiTest.BaseDialogs.PackFileTree.ContextMenu.Commands
                 dialogs.Setup(x => x.ShowWaitCursor()).Returns(new Mock<IWaitCursor>().Object);
                 var packFileService = new Mock<IPackFileService>();
 
-                var command = new SavePackFileContainerCommand(packFileService.Object, dialogs.Object, PackFileServiceTestHelper.CreateSettings(), new LocalizationManager(), MockScopedLogger.Create());
-                command.Configure(root);
-
-                command.Execute();
+                var command = new SavePackFileContainerCommand(packFileService.Object, dialogs.Object, Settings(true, true), new LocalizationManager(), MockScopedLogger.Create());
+                if (saveActiveProject)
+                {
+                    packFileService.Setup(x => x.GetActiveProject()).Returns(container.Object);
+                    command.ExecuteForActiveProject();
+                }
+                else
+                {
+                    command.Configure(root);
+                    command.Execute();
+                }
 
                 packFileService.Verify(x => x.SavePackContainer(container.Object, outputPath, false), Times.Once);
             }

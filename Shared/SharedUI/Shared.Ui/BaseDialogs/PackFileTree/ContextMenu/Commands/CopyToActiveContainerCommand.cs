@@ -10,7 +10,8 @@ namespace Shared.Ui.BaseDialogs.PackFileTree.ContextMenu.Commands
         IStandardDialogs standardDialogs,
         LocalizationManager localizationManager,
         ILogger logger,
-        PackFileContainerType destinationType,
+        Func<IPackFileContainer?> getActiveDestination,
+        string destinationKind,
         string displayNameKey) : IContextMenuCommand
     {
         private TreeNode? _node;
@@ -36,7 +37,7 @@ namespace Shared.Ui.BaseDialogs.PackFileTree.ContextMenu.Commands
             var destination = GetEligibleDestination();
             if (destination == null)
             {
-                logger.Here().Warning($"Copy blocked because there is no active writable {destinationType} for '{CommandLoggingHelper.DescribeNode(node)}'");
+                logger.Here().Warning($"Copy blocked because there is no active writable {destinationKind} for '{CommandLoggingHelper.DescribeNode(node)}'");
                 standardDialogs.ShowDialogBox("The active destination is no longer available.");
                 return;
             }
@@ -65,10 +66,10 @@ namespace Shared.Ui.BaseDialogs.PackFileTree.ContextMenu.Commands
 
         private IPackFileContainer? GetEligibleDestination()
         {
-            if (!IsAvailable || packFileService.GetEditablePack() is not { IsReadOnly: false, IsCaPackFile: false } destination)
+            if (!IsAvailable || getActiveDestination() is not { IsReadOnly: false, IsCaPackFile: false } destination)
                 return null;
 
-            return destination.ContainerType == destinationType ? destination : null;
+            return destination;
         }
     }
 }

@@ -10,7 +10,7 @@ namespace Shared.Ui.BaseDialogs.PackFileTree.ContextMenu.Commands
         LocalizationManager localizationManager,
         IScopedLogger scopedLogger)
         : SetActiveContainerCommand(packFileService, localizationManager, scopedLogger.ForContext<SetAsActiveProjectCommand>(),
-            PackFileContainerType.SystemFolder, "PackFileTree.ContextMenu.SetAsActiveProject")
+            PackFileContainerType.SystemFolder, "PackFileTree.ContextMenu.SetAsActiveProject", packFileService.SetActiveProject)
     {
     }
 }

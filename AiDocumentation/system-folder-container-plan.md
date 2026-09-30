@@ -417,7 +417,7 @@ private IDisposable SuppressWatcher()
 | `AddContainer_SystemFolder_RegistersSuccessfully` | Container added to list, event published |
 | `AddContainer_DuplicateFolderPath_Rejected` | Same folder path rejects second load |
 | `UnloadContainer_DisposesWatcher` | Unloading disposes the container |
-| `SetEditablePack_SystemFolder_Works` | Can mark as editable |
+| `SetActiveProject_SystemFolder_Works` | Can activate a project |
 | `AddFilesToPack_SystemFolder_WritesThrough` | Files written to disk via service |
 | `DeleteFile_SystemFolder_DeletesFromDisk` | File removed from disk via service |
 | `SavePackContainer_SystemFolder_GeneratesPackFile` | Pack file generated on disk |
