@@ -211,8 +211,8 @@
   "MainWindow.TabContextMenu.CloseMultiple": "Close Multiple",
   "MainWindow.TabContextMenu.CloseOtherTabs": "Close Other Tabs",
   "MainWindow.TabContextMenu.CloseAllTabs": "Close All Tabs",
-  "MainWindow.TabContextMenu.CloseTabsToLeft": "Close Tabs To Left",
-  "MainWindow.TabContextMenu.CloseTabsToRight": "Close Tabs To Right",
+  "MainWindow.TabContextMenu.CloseTabsToLeft": "Close Tabs to Left",
+  "MainWindow.TabContextMenu.CloseTabsToRight": "Close Tabs to Right",
   "MainWindow.StatusBar.NoBackup": "Pack backups disabled",
 
   "Dialog.TextInput.Title": "TextInputWindow",
