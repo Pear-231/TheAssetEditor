@@ -193,7 +193,7 @@ namespace Shared.CoreTest.PackFiles.Utility
             var packFiles = Directory.GetFiles(_tempGameDir, "*.pack").ToList();
             var fingerprint = _cacheHelper.ComputeFingerprint(packFiles);
             var gameInformation = GameInformationDatabase.GetGameById(Game.Warhammer3);
-            var cacheFilePath = _cacheHelper.GetCacheFilePath($"All Game Packs - {gameInformation.DisplayName}", fingerprint);
+            var cacheFilePath = _cacheHelper.GetCacheFilePath(gameInformation.DisplayName, fingerprint);
             _cacheHelper.CorruptCache(cacheFilePath);
 
             _dialogs.Invocations.Clear();

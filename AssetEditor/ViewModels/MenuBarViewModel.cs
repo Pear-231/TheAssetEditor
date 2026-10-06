@@ -1,6 +1,8 @@
 ﻿using System.Collections.ObjectModel;
+using System.ComponentModel;
 using System.Diagnostics;
 using System.IO;
+using System.Windows.Data;
 using AssetEditor.Services;
 using AssetEditor.UiCommands;
 using CommunityToolkit.Mvvm.Input;
@@ -35,6 +37,7 @@ namespace AssetEditor.ViewModels
             .ToArray();
 
         public ObservableCollection<RecentPackFileItem> RecentPackFiles { get; set; } = [];
+        public ICollectionView RecentPackFilesView { get; }
         /// <summary>Tools menu entries: <see cref="EditorShortcutViewModel"/>s, with a
         /// <see cref="ToolsMenuSectionHeaderViewModel"/> before each titled section.</summary>
         public ObservableCollection<object> Editors { get; set; } = [];
@@ -61,6 +64,7 @@ namespace AssetEditor.ViewModels
             _mainMenuRegistry = mainMenuRegistry;
             _eventHub = eventHub;
             var settings = settingsService.CurrentSettings;
+            RecentPackFilesView = CollectionViewSource.GetDefaultView(RecentPackFiles);
             settings.RecentPackFiles.CollectionChanged += OnRecentPackFilePathsChanged;
             CreateRecentPackFilesItems();
             CreateTools();
@@ -175,9 +179,7 @@ namespace AssetEditor.ViewModels
             RecentPackFiles.Clear();
             var menuItemViewModels = settings.RecentPackFiles.Select(info => new RecentPackFileItem(
                 info.Path,
-                info.ContainerType,
-                info.IsReadOnly,
-                _localizationManager,
+                info.ContainerType == PackFileContainerType.SystemFolder,
                 () =>
                 {
                     // Moved or deleted since AE started (the list is only pruned at startup)
@@ -208,16 +210,18 @@ namespace AssetEditor.ViewModels
                         return;
                     }
 
-                    // Only projects should be active, packs are read-only references
-                    var isReadOnly = info.ContainerType == PackFileContainerType.SystemFolder;
-                    _packfileService.AddContainer(container, isReadOnly);
-                        
+                    // Reopening a project makes it active. Reference packs leave the active selection alone.
+                    _packfileService.AddContainer(container, setToActive: info.ContainerType == PackFileContainerType.SystemFolder);
                 }
             ));
-            foreach (var menuItem in menuItemViewModels.Reverse())
+            foreach (var menuItem in menuItemViewModels.Reverse().OrderByDescending(item => item.IsSystemFolder))
             {
                 RecentPackFiles.Add(menuItem);
             }
+
+            RecentPackFilesView.GroupDescriptions.Clear();
+            if (RecentPackFiles.Any(item => item.IsSystemFolder) && RecentPackFiles.Any(item => !item.IsSystemFolder))
+                RecentPackFilesView.GroupDescriptions.Add(new PropertyGroupDescription(nameof(RecentPackFileItem.IsSystemFolder)));
         }
 
         /// <summary>The items plugins added to one menu, with a separator between groups.</summary>

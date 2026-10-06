@@ -12,9 +12,38 @@
     <UserControl.Resources>
         <BooleanToVisibilityConverter x:Key="BoolToVisibility" />
 
+        <GroupStyle x:Key="RecentPacksGroupStyle">
+            <GroupStyle.ContainerStyle>
+                <Style TargetType="{x:Type GroupItem}">
+                    <Setter Property="Margin" Value="0"/>
+                    <Setter Property="Padding" Value="0"/>
+                    <Setter Property="Template">
+                        <Setter.Value>
+                            <ControlTemplate TargetType="{x:Type GroupItem}">
+                                <StackPanel>
+                                    <ContentPresenter/>
+                                    <ItemsPresenter/>
+                                </StackPanel>
+                            </ControlTemplate>
+                        </Setter.Value>
+                    </Setter>
+                </Style>
+            </GroupStyle.ContainerStyle>
+            <GroupStyle.HeaderTemplate>
+                <DataTemplate>
+                    <Separator x:Name="Divider" Style="{StaticResource {x:Static MenuItem.SeparatorStyleKey}}"/>
+                    <DataTemplate.Triggers>
+                        <DataTrigger Binding="{Binding Name}" Value="True">
+                            <Setter TargetName="Divider" Property="Visibility" Value="Collapsed"/>
+                        </DataTrigger>
+                    </DataTemplate.Triggers>
+                </DataTemplate>
+            </GroupStyle.HeaderTemplate>
+        </GroupStyle>
+
         <!-- Open Recent sits in a different place depending on whether direct pack editing is on -->
         <Style x:Key="RecentPacksMenuItem" TargetType="{x:Type MenuItem}" BasedOn="{StaticResource {x:Type MenuItem}}">
-            <Setter Property="ItemsSource" Value="{Binding MenuBar.RecentPackFiles}" />
+            <Setter Property="ItemsSource" Value="{Binding MenuBar.RecentPackFilesView}" />
             <Setter Property="ItemContainerStyle">
                 <Setter.Value>
                     <Style TargetType="{x:Type MenuItem}" BasedOn="{StaticResource {x:Type MenuItem}}">
@@ -24,9 +53,9 @@
             </Setter>
             <Setter Property="ItemTemplate">
                 <Setter.Value>
-                    <HierarchicalDataTemplate DataType="{x:Type viewModels:RecentPackFileItem}" ItemsSource="{Binding Path=MenuItems}">
+                    <DataTemplate DataType="{x:Type viewModels:RecentPackFileItem}">
                         <TextBlock Text="{Binding Header}"/>
-                    </HierarchicalDataTemplate>
+                    </DataTemplate>
                 </Setter.Value>
             </Setter>
             <Style.Triggers>
@@ -53,8 +82,12 @@
                           IsEnabled="{Binding MenuBar.IsDirectPackEditingEnabled}"/>
                 <MenuItem Header="{loc:Loc MenuBar.File.OpenPackDirect}" Command="{Binding MenuBar.OpenPackForEditingCommand}"
                           IsEnabled="{Binding MenuBar.IsDirectPackEditingEnabled}"/>
-                <MenuItem Header="{loc:Loc MenuBar.File.OpenRecentPacks}" Style="{StaticResource RecentPacksMenuItem}"
-                          Visibility="{Binding MenuBar.IsDirectPackEditingEnabled, Converter={StaticResource BoolToVisibility}}"/>
+                <MenuItem Header="{loc:Loc MenuBar.File.OpenRecent}" Style="{StaticResource RecentPacksMenuItem}"
+                          Visibility="{Binding MenuBar.IsDirectPackEditingEnabled, Converter={StaticResource BoolToVisibility}}">
+                    <MenuItem.GroupStyle>
+                        <StaticResource ResourceKey="RecentPacksGroupStyle"/>
+                    </MenuItem.GroupStyle>
+                </MenuItem>
                 <Separator/>
 
                 <MenuItem Header="{loc:Loc MenuBar.File.NewPack}" Command="{Binding MenuBar.CreateNewProjectCommand}"/>
@@ -76,8 +109,12 @@
                     </MenuItem.ItemContainerStyle>
                 </MenuItem>
                 
-                <MenuItem Header="{loc:Loc MenuBar.File.OpenRecentPacks}" Style="{StaticResource RecentPacksMenuItem}"
-                          Visibility="{Binding MenuBar.IsDirectPackEditingDisabled, Converter={StaticResource BoolToVisibility}}"/>
+                <MenuItem Header="{loc:Loc MenuBar.File.OpenRecent}" Style="{StaticResource RecentPacksMenuItem}"
+                          Visibility="{Binding MenuBar.IsDirectPackEditingDisabled, Converter={StaticResource BoolToVisibility}}">
+                    <MenuItem.GroupStyle>
+                        <StaticResource ResourceKey="RecentPacksGroupStyle"/>
+                    </MenuItem.GroupStyle>
+                </MenuItem>
 
                 <Separator/>
                 <MenuItem Header="{loc:Loc MenuBar.File.SaveActiveProject}" Command="{Binding MenuBar.SaveActiveProjectCommand}"/>

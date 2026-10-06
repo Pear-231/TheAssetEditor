@@ -113,7 +113,7 @@ namespace Shared.Core.PackFiles
             return pf;
         }
 
-        void AddContainerInternal(IPackFileContainerInternal container, bool setToMainPackIfFirst = false)
+        void AddContainerInternal(IPackFileContainerInternal container, bool setToActive = false)
         {
             _packFileContainers.Add(container);
             if (container is SystemFolderContainer systemFolderContainer)
@@ -128,7 +128,7 @@ namespace Shared.Core.PackFiles
             _globalEventHub?.PublishGlobalEvent(new PackFileContainerAddedEvent(container));
 
             // Skip read-only containers because setting one active would throw after it was added.
-            if (container.IsCaPackFile == false && container.IsReadOnly == false && setToMainPackIfFirst)
+            if (container.IsCaPackFile == false && container.IsReadOnly == false && setToActive)
             {
                 _logger.Here().Information($"Setting '{DescribeContainer(container)}' as the active container after load");
                 SetActiveContainer(container);

@@ -125,7 +125,7 @@ namespace Shared.UiTest.BaseDialogs.PackFileTree.ContextMenu.Commands
                 container.SetupGet(x => x.PackFileSettings).Returns(settings);
                 container.SetupProperty(x => x.IsReadOnly, false);
 
-                var root = new RootTreeNode("project", container.Object);
+                var root = new RootTreeNode("project", container.Object, new LocalizationManager());
                 var dialogs = new Mock<IStandardDialogs>();
                 dialogs.Setup(x => x.ShowWaitCursor()).Returns(new Mock<IWaitCursor>().Object);
                 var packFileService = new Mock<IPackFileService>();
@@ -158,7 +158,7 @@ namespace Shared.UiTest.BaseDialogs.PackFileTree.ContextMenu.Commands
             container.SetupGet(x => x.ContainerType).Returns(PackFileContainerType.Normal);
             container.SetupGet(x => x.PackFileSettings).Returns(new PackFileSettings());
             container.SetupProperty(x => x.IsReadOnly, false);
-            return (container, new RootTreeNode("mymod", container.Object));
+            return (container, new RootTreeNode("mymod", container.Object, new LocalizationManager()));
         }
 
         private static ApplicationSettingsService Settings(bool directEditing, bool backups)
