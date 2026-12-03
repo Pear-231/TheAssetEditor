@@ -1,20 +1,39 @@
-﻿using System.ComponentModel;
+﻿using K4os.Compression.LZ4;
 using K4os.Compression.LZ4.Encoders;
 using K4os.Compression.LZ4.Streams;
 using SevenZip;
 using SevenZip.Compression.LZMA;
-using Shared.Core.PackFiles.Models;
 using Shared.Core.Settings;
 using ZstdSharp;
 using ZstdSharp.Unsafe;
 
 namespace Shared.Core.PackFiles.Utility
 {
+    // The enum values are the corresponding IDs used in the file entries of PFH6 (other than Troy's), PFH7 and PFH8 packs.
     public enum CompressionFormat
     {
-        // Dummy variant to disable compression.
-        None,
+        None = 0,
 
+        // New format introduced in WH3 6.2.
+        // This is a standard Lz4 implementation, with the following tweaks:
+        // | Bytes | Type      | Data                                          |
+        // | ----- | --------- | --------------------------------------------- |
+        // |  4    | [u32]     | Uncompressed size (as u32, max at 4GB).       |
+        // |  *    | &[[`u8`]] | Lz4 data, starting with the Lz4 Magic Number. |
+        Lz4 = 1,
+
+        // New format introduced in WH3 6.2.
+
+        // This is a standard Zstd implementation, with the following tweaks:
+        // | Bytes | Type      | Data                                            |
+        // | ----- | --------- | ----------------------------------------------- |
+        // |  4    | [u32]     | Uncompressed size (as u32, max at 4GB).         |
+        // |  *    | &[[`u8`]] | Zstd data, starting with the Zstd Magic Number. |
+
+        // By default the Zstd compression is done with the checksum and content size flags enabled.
+        Zstd = 2,
+
+        // The game has no ID for Lzma1 so it has the next unused ID.
         // Legacy format. Supported by all PFH5 games (all Post-WH2 games).
 
         // Specifically, Total War games use the Non-Streamed LZMA1 format with the following custom header:
@@ -33,26 +52,7 @@ namespace Shared.Core.PackFiles.Utility
 
         // This means one has to move the uncompressed size to the correct place in order for a compressed file to be readable,
         // and one has to remove the uncompressed size and prepend it to the file in order for the game to read the compressed file.
-        Lzma1,
-
-        // New format introduced in WH3 6.2.
-        // This is a standard Lz4 implementation, with the following tweaks:
-        // | Bytes | Type      | Data                                          |
-        // | ----- | --------- | --------------------------------------------- |
-        // |  4    | [u32]     | Uncompressed size (as u32, max at 4GB).       |
-        // |  *    | &[[`u8`]] | Lz4 data, starting with the Lz4 Magic Number. |
-        Lz4,
-
-        // New format introduced in WH3 6.2.
-
-        // This is a standard Zstd implementation, with the following tweaks:
-        // | Bytes | Type      | Data                                            |
-        // | ----- | --------- | ----------------------------------------------- |
-        // |  4    | [u32]     | Uncompressed size (as u32, max at 4GB).         |
-        // |  *    | &[[`u8`]] | Zstd data, starting with the Zstd Magic Number. |
-
-        // By default the Zstd compression is done with the checksum and content size flags enabled.
-        Zstd
+        Lzma1 = 3,
     }
 
     public static class FileCompression
@@ -61,14 +61,19 @@ namespace Shared.Core.PackFiles.Utility
         private const uint Lz4MagicNumber = 0x184D_2204;
         private const uint ZstdMagicNumber = 0xfd2f_b528;
 
-        public static byte[] Decompress(byte[] data, int outputSize, CompressionFormat compressionFormat)
+        // In PFH5 style file entries (PFH5 and earlier packs, and Troy's PFH6 packs) compressed data starts with its 4 byte uncompressed size.
+        // In the file entries of every other PFH6 pack and PFH7 and PFH8 packs the uncompressed size is in the pack's index instead.
+        public static byte[] Decompress(byte[] data, int outputSize, CompressionFormat compressionFormat, bool hasUncompressedSizePrefix = true)
         {
             using var stream = new MemoryStream(data, false);
             using var reader = new BinaryReader(stream);
 
-            var uncompressedSize = reader.ReadUInt32();
-            if (outputSize > uncompressedSize)
-                throw new InvalidDataException($"Output size {outputSize:N0} cannot be greater than the uncompressed size {uncompressedSize:N0}.");
+            if (hasUncompressedSizePrefix)
+            {
+                var uncompressedSize = reader.ReadUInt32();
+                if (outputSize > uncompressedSize)
+                    throw new InvalidDataException($"Output size {outputSize:N0} cannot be greater than the uncompressed size {uncompressedSize:N0}.");
+            }
 
             if (compressionFormat == CompressionFormat.Zstd)
                 return DecompressZstd(reader.BaseStream, outputSize);
@@ -131,22 +136,28 @@ namespace Shared.Core.PackFiles.Utility
             }
         }
 
-        public static byte[] Compress(byte[] data, CompressionFormat compressionFormat)
+        public static byte[] Compress(byte[] data, CompressionFormat compressionFormat, bool hasUncompressedSizePrefix = true)
         {
+            byte[] compressedData;
             if(compressionFormat == CompressionFormat.Zstd)
-                return CompressZstd(data);
+                compressedData = CompressZstd(data);
             else if(compressionFormat == CompressionFormat.Lz4)
-                return CompressLz4(data);
+                compressedData = CompressLz4(data, hasUncompressedSizePrefix);
             else if (compressionFormat == CompressionFormat.Lzma1)
-                return CompressLzma1(data);
+                compressedData = CompressLzma1(data);
             else
                 throw new InvalidDataException("Uh oh, the data either cannot be compressed or has some unknown compression format.");
+
+            if (!hasUncompressedSizePrefix)
+                return compressedData;
+
+            var uncompressedSize = BitConverter.GetBytes((uint)data.Length);
+            return [.. uncompressedSize, .. compressedData];
         }
 
         private static byte[] CompressZstd(byte[] data)
         {
             using var stream = new MemoryStream();
-            stream.Write(BitConverter.GetBytes((uint)data.Length));
 
             using (var compressor = new CompressionStream(stream, 3, leaveOpen: true))
             {
@@ -160,12 +171,19 @@ namespace Shared.Core.PackFiles.Utility
         }
 
 
-        private static byte[] CompressLz4(byte[] data)
+        private static byte[] CompressLz4(byte[] data, bool hasUncompressedSizePrefix)
         {
             using var stream = new MemoryStream();
-            stream.Write(BitConverter.GetBytes((uint)data.Length));
 
-            using (var encoder = LZ4Stream.Encode(stream, leaveOpen: true))
+            // Where the uncompressed size is in the pack's index the frames have a content checksum and match Lz4's high compression level 3
+            var settings = new LZ4EncoderSettings();
+            if (!hasUncompressedSizePrefix)
+            {
+                settings.ContentChecksum = true;
+                settings.CompressionLevel = LZ4Level.L03_HC;
+            }
+
+            using (var encoder = LZ4Stream.Encode(stream, settings, leaveOpen: true))
                 encoder.Write(data, 0, data.Length);
 
             return stream.ToArray();
@@ -174,7 +192,6 @@ namespace Shared.Core.PackFiles.Utility
         private static byte[] CompressLzma1(byte[] data)
         {
             using var stream = new MemoryStream();
-            stream.Write(BitConverter.GetBytes(data.Length), 0, 4);
 
             var encoder = new Encoder();
             encoder.SetCoderProperties(
@@ -199,6 +216,20 @@ namespace Shared.Core.PackFiles.Utility
             encoder.Code(input, stream, input.Length, -1, null);
 
             return stream.ToArray();
+        }
+
+        // Any ID that is not 0, 1 or 2 is decoded with an Lzma1 style decoder
+        public static CompressionFormat GetCompressionFormatFromId(byte compressionFormatId)
+        {
+            if (compressionFormatId > (byte)CompressionFormat.Zstd)
+                return CompressionFormat.Lzma1;
+
+            return (CompressionFormat)compressionFormatId;
+        }
+
+        public static byte GetCompressionFormatId(CompressionFormat compressionFormat)
+        {
+            return (byte)compressionFormat;
         }
 
         public static CompressionFormat GetCompressionFormat(byte[] compressionFormatBytes)
