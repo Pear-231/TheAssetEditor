@@ -32,7 +32,7 @@ namespace Shared.Core.PackFiles.Utility
 
         public IPackFileContainer Create(string folderPath)
         {
-            var game = _settingsService.Game.Type;
+            var game = _settingsService.GameInformation.Game;
             var watcher = _watcherFactory();
             try
             {
@@ -51,7 +51,7 @@ namespace Shared.Core.PackFiles.Utility
     {
         IPackFileContainer CreateFromPackFile(PackFileContainerType type, string packFilePath, bool loadAsReadOnly);
         IPackFileContainer? CreateFromGame(PackFileContainerType type);
-        IPackFileContainer? CreateFromGame(PackFileContainerType type, GameTypeEnum game);
+        IPackFileContainer? CreateFromGame(PackFileContainerType type, Game game);
         IPackFileContainer CreateFromSystemFolder(string folderPath);
     }
 
@@ -92,7 +92,7 @@ namespace Shared.Core.PackFiles.Utility
 
         public IPackFileContainer CreateFromPackFile(PackFileContainerType type, string packFilePath, bool loadAsReadOnly)
         {
-            var game = _settingsService.Game.Type;
+            var game = _settingsService.GameInformation.Game;
             var packfileName = Path.GetFileNameWithoutExtension(packFilePath);
             var duplicates = new RecordingDuplicateFileResolver();
             IDuplicateFileResolver duplicateResolver = loadAsReadOnly ? new CustomPackDuplicateFileResolver() : duplicates;
@@ -127,7 +127,7 @@ namespace Shared.Core.PackFiles.Utility
             _standardDialogs.ShowDialogBox($"'{container.Name}' was opened read-only because AssetEditor can't save it safely: {reason}.", "Opened read-only");
         }
 
-        private void ValidateGameCompatibility(PackFileContainer packContainer, GameTypeEnum game, string packFilePath)
+        private void ValidateGameCompatibility(PackFileContainer packContainer, Game game, string packFilePath)
         {
             var gameInformation = GameInformationDatabase.GetGameById(game);
             var appearsCompatible = true;
@@ -178,14 +178,14 @@ namespace Shared.Core.PackFiles.Utility
             return true;
         }
 
-        public IPackFileContainer? CreateFromGame(PackFileContainerType type) => CreateFromGame(type, _settingsService.Game.Type);
+        public IPackFileContainer? CreateFromGame(PackFileContainerType type) => CreateFromGame(type, _settingsService.GameInformation.Game);
 
-        public IPackFileContainer? CreateFromGame(PackFileContainerType type, GameTypeEnum selectedGame)
+        public IPackFileContainer? CreateFromGame(PackFileContainerType type, Game selectedGame)
         {
-            var game = GameInformationDatabase.GetGameById(selectedGame);
-            var gameEnum = game.Type;
-            var gamePathInfo = _settingsService.CurrentSettings.GameDirectories.FirstOrDefault(x => x.Game == game.Type);
-            var gameName = game.DisplayName;
+            var gameInformation = GameInformationDatabase.GetGameById(selectedGame);
+            var game = gameInformation.Game;
+            var gamePathInfo = _settingsService.CurrentSettings.GameDirectories.FirstOrDefault(x => x.Game == gameInformation.Game);
+            var gameName = gameInformation.DisplayName;
 
             if (gamePathInfo == null || string.IsNullOrWhiteSpace(gamePathInfo.Path))
             {
@@ -213,16 +213,16 @@ namespace Shared.Core.PackFiles.Utility
             {
                 _logger.Here().Warning($"Loading pack files for {gameName}, which does not uses manifest.txt. Mod packs are skipped.");
                 packfileResolver = new CustomPackDuplicateFileResolver();
-                fullPackFilePaths = fullPackFilePaths.Where(path => !IsModPack(path, gameEnum)).ToList();
+                fullPackFilePaths = fullPackFilePaths.Where(path => !IsModPack(path, game)).ToList();
             }
 
-            var container = CreateFromCollection(type, gameDataFolder, fullPackFilePaths, $"All Game Packs - {gameName}", true, packfileResolver, gameEnum);
+            var container = CreateFromCollection(type, gameDataFolder, fullPackFilePaths, $"All Game Packs - {gameName}", true, packfileResolver, game);
             container.IsCaPackFile = true;
             container.SaveSettings();
             return container;
         }
 
-        private static bool IsModPack(string packFilePath, GameTypeEnum game)
+        private static bool IsModPack(string packFilePath, Game game)
         {
             using var stream = File.OpenRead(packFilePath);
             using var reader = new BinaryReader(stream, Encoding.ASCII);
@@ -233,7 +233,7 @@ namespace Shared.Core.PackFiles.Utility
             return isModPack;
         }
 
-        private IPackFileContainer CreateFromCollection(PackFileContainerType type, string packFileSystemPath, List<string> fullPackFilePaths, string createdPackFileName, bool loadAsReadOnly, IDuplicateFileResolver duplicateFileResolver, GameTypeEnum game)
+        private IPackFileContainer CreateFromCollection(PackFileContainerType type, string packFileSystemPath, List<string> fullPackFilePaths, string createdPackFileName, bool loadAsReadOnly, IDuplicateFileResolver duplicateFileResolver, Game game)
         {
             GameInformationDatabase.GetGameById(game);
             if (type == PackFileContainerType.Database && loadAsReadOnly == false)
@@ -277,7 +277,7 @@ namespace Shared.Core.PackFiles.Utility
             }
         }
 
-        private static PackFileContainer LoadPackFilesFromDisk(string createdPackFileName, List<string> fullPackFilePaths, IDuplicateFileResolver packfileResolver, GameTypeEnum game)
+        private static PackFileContainer LoadPackFilesFromDisk(string createdPackFileName, List<string> fullPackFilePaths, IDuplicateFileResolver packfileResolver, Game game)
         {
             var packList = new ConcurrentBag<PackFileContainer>();
             var packsCompressionStats = new ConcurrentDictionary<CompressionFormat, CompressionInformation>();

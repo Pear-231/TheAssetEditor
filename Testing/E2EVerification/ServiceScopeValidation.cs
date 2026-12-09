@@ -9,7 +9,7 @@ namespace Test.E2EVerification
         [Test]
         public void EnsureDependencyInjectionConfigIsValid()
         {
-            Assert.DoesNotThrow(() => new AssetEditorTestRunner(GameTypeEnum.Warhammer3, true));
+            Assert.DoesNotThrow(() => new AssetEditorTestRunner(Game.Warhammer3, true));
         }
     }
 }

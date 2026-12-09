@@ -317,7 +317,7 @@ public class GltfExternalAnimationImportTests
         glbPath,
         "animations",
         destination,
-        GameTypeEnum.Warhammer3,
+        Game.Warhammer3,
         true,
         false,
         false,

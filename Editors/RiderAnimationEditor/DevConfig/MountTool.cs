@@ -21,7 +21,7 @@ namespace Editors.RiderAnimationEditor.DevConfig
 
         public void OverrideSettings(ApplicationSettings currentSettings)
         {
-            currentSettings.CurrentGame = GameTypeEnum.Warhammer3;
+            currentSettings.CurrentGame = Game.Warhammer3;
             currentSettings.ShowCAWemFiles = true;
         }
 

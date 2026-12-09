@@ -1,5 +1,4 @@
-﻿using System;
-using GameWorld.Core.Rendering.Materials.Capabilities.Utility;
+﻿using GameWorld.Core.Rendering.Materials.Capabilities.Utility;
 using GameWorld.Core.Rendering.Materials.Serialization;
 using GameWorld.Core.Services;
 using Microsoft.Xna.Framework.Graphics;
@@ -98,7 +97,7 @@ namespace GameWorld.Core.Rendering.Materials.Capabilities
 
 
             templateHandler.AddAttribute(WsModelParamters.Texture_Specular.TemplateName, typedCap.SpecularMap);
-            if (templateHandler.GameHint != GameTypeEnum.Pharaoh)
+            if (templateHandler.GameHint != Game.Pharaoh)
                 templateHandler.AddAttribute(WsModelParamters.Texture_Gloss.TemplateName, typedCap.GlossMap);
             templateHandler.AddAttribute(WsModelParamters.Texture_Diffse.TemplateName, typedCap.DiffuseMap);
             templateHandler.AddAttribute(WsModelParamters.Texture_Normal.TemplateName, typedCap.NormalMap);

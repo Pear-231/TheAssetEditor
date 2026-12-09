@@ -3,7 +3,7 @@ using Shared.Core.PackFiles.Utility;
 
 namespace Shared.Core.Settings
 {
-    public enum GameTypeEnum
+    public enum Game
     {
         Unknown = -1,
         Arena = 0,
@@ -65,7 +65,7 @@ namespace Shared.Core.Settings
 
     public class GameInformation
     {
-        public required GameTypeEnum Type { get; init; }
+        public required Game Game { get; init; }
         public required string DisplayName { get; init; }
         public required PackFileVersion PackFileVersion { get; init; }
         public PackFileVersion? ModPackFileVersion { get; init; }
@@ -99,13 +99,13 @@ namespace Shared.Core.Settings
 
     public static class GameInformationDatabase
     {
-        public static Dictionary<GameTypeEnum, GameInformation> Games { get; private set; }
+        public static Dictionary<Game, GameInformation> Games { get; private set; }
 
         static GameInformationDatabase()
         {
             var rome2 = new GameInformation
             {
-                Type = GameTypeEnum.Rome2,
+                Game = Game.Rome2,
                 DisplayName = "Rome II",
                 PackFileVersion = PackFileVersion.PFH4,
                 EncryptionKeystream = EncryptionKeystream.ThirtyTwoBitComplement,
@@ -113,7 +113,7 @@ namespace Shared.Core.Settings
 
             var attila = new GameInformation
             {
-                Type = GameTypeEnum.Attila,
+                Game = Game.Attila,
                 DisplayName = "Attila",
                 PackFileVersion = PackFileVersion.PFH4,
                 EncryptionKeystream = EncryptionKeystream.ThirtyTwoBitComplement,
@@ -122,7 +122,7 @@ namespace Shared.Core.Settings
 
             var warhammer = new GameInformation
             {
-                Type = GameTypeEnum.Warhammer,
+                Game = Game.Warhammer,
                 DisplayName = "Warhammer",
                 PackFileVersion = PackFileVersion.PFH4,
                 EncryptionKeystream = EncryptionKeystream.SixtyFourBitComplement,
@@ -131,7 +131,7 @@ namespace Shared.Core.Settings
 
             var warhammer2 = new GameInformation
             {
-                Type = GameTypeEnum.Warhammer2,
+                Game = Game.Warhammer2,
                 DisplayName = "Warhammer II",
                 PackFileVersion = PackFileVersion.PFH5,
                 FileTypeCompressionFormats = new() { [CompressionFormat.Lzma1] = [".bin"] },
@@ -141,7 +141,7 @@ namespace Shared.Core.Settings
 
             var thronesOfBritannia = new GameInformation
             {
-                Type = GameTypeEnum.ThronesOfBritannia,
+                Game = Game.ThronesOfBritannia,
                 DisplayName = "Thrones of Britannia",
                 PackFileVersion = PackFileVersion.PFH4,
                 EncryptionKeystream = EncryptionKeystream.ThirtyTwoBitComplement,
@@ -149,7 +149,7 @@ namespace Shared.Core.Settings
 
             var threeKingdoms = new GameInformation
             {
-                Type = GameTypeEnum.ThreeKingdoms,
+                Game = Game.ThreeKingdoms,
                 DisplayName = "Three Kingdoms",
                 PackFileVersion = PackFileVersion.PFH5,
                 WsModelVersion = WsModelVersion.Version1,
@@ -157,7 +157,7 @@ namespace Shared.Core.Settings
 
             var troy = new GameInformation
             {
-                Type = GameTypeEnum.Troy,
+                Game = Game.Troy,
                 DisplayName = "Troy",
                 PackFileVersion = PackFileVersion.PFH5,
                 // Mod packs are PFH6 in Troy per RPFM
@@ -168,7 +168,7 @@ namespace Shared.Core.Settings
 
             var warhammer3 = new GameInformation
             {
-                Type = GameTypeEnum.Warhammer3,
+                Game = Game.Warhammer3,
                 DisplayName = "Warhammer III",
                 PackFileVersion = PackFileVersion.PFH5,
                 DefaultCompressionFormat = CompressionFormat.Zstd,
@@ -222,64 +222,64 @@ namespace Shared.Core.Settings
 
             var pharaoh = new GameInformation
             {
-                Type = GameTypeEnum.Pharaoh,
+                Game = Game.Pharaoh,
                 DisplayName = "Pharaoh",
                 PackFileVersion = PackFileVersion.PFH5,
                 EncryptionKeystream = EncryptionKeystream.SixtyFourBitComplement,
                 WsModelVersion = WsModelVersion.Unknown,
             };
 
-            Games = new Dictionary<GameTypeEnum, GameInformation>
+            Games = new Dictionary<Game, GameInformation>
             {
-                { GameTypeEnum.Rome2, rome2 },
-                { GameTypeEnum.Attila, attila },
-                { GameTypeEnum.Warhammer, warhammer },
-                { GameTypeEnum.Warhammer2, warhammer2 },
-                { GameTypeEnum.ThronesOfBritannia, thronesOfBritannia },
-                { GameTypeEnum.ThreeKingdoms, threeKingdoms },
-                { GameTypeEnum.Troy, troy },
-                { GameTypeEnum.Warhammer3, warhammer3 },
-                { GameTypeEnum.Pharaoh, pharaoh }
+                { Game.Rome2, rome2 },
+                { Game.Attila, attila },
+                { Game.Warhammer, warhammer },
+                { Game.Warhammer2, warhammer2 },
+                { Game.ThronesOfBritannia, thronesOfBritannia },
+                { Game.ThreeKingdoms, threeKingdoms },
+                { Game.Troy, troy },
+                { Game.Warhammer3, warhammer3 },
+                { Game.Pharaoh, pharaoh }
             };
         }
 
-        public static GameInformation GetGameById(GameTypeEnum game)
+        public static GameInformation GetGameById(Game game)
         {
-            if (game != GameTypeEnum.Unknown && Games.TryGetValue(game, out var information))
+            if (game != Game.Unknown && Games.TryGetValue(game, out var information))
                 return information;
 
             throw new InvalidOperationException($"A supported game must be selected before processing files. The selected game is {game}.");
         }
 
 
-        public static void ValidateGame(GameInformation intendedGame, GameTypeEnum recordedGame)
+        public static void ValidateGame(GameInformation intendedGame, Game recordedGame)
         {
-            GetGameById(intendedGame.Type);
-            if (recordedGame == GameTypeEnum.Unknown || !Games.TryGetValue(recordedGame, out var recordedGameInformation))
+            GetGameById(intendedGame.Game);
+            if (recordedGame == Game.Unknown || !Games.TryGetValue(recordedGame, out var recordedGameInformation))
                 throw new InvalidOperationException($"The pack or project has no supported game recorded ({recordedGame}).");
-            if (recordedGame != intendedGame.Type)
+            if (recordedGame != intendedGame.Game)
                 throw new InvalidOperationException($"This pack or project is configured for {recordedGameInformation.DisplayName}, but the active game is {intendedGame.DisplayName}. Select the matching game and restart the application.");
         }
 
-        public static string GetEnumAsString(GameTypeEnum game)
+        public static string GetEnumAsString(Game game)
         {
             return game switch
             {
-                GameTypeEnum.Unknown => "Unknown",
-                GameTypeEnum.Arena => "Arena",
-                GameTypeEnum.Attila => "Attila",
-                GameTypeEnum.Empire => "Empire",
-                GameTypeEnum.Napoleon => "Napoleon",
-                GameTypeEnum.RomeRemastered => "Rome Remastered",
-                GameTypeEnum.Rome2 => "Rome II",
-                GameTypeEnum.Shogun2 => "Shogun 2",
-                GameTypeEnum.ThreeKingdoms => "Three Kingdoms",
-                GameTypeEnum.ThronesOfBritannia => "Thrones of Britannia",
-                GameTypeEnum.Warhammer => "Warhammer",
-                GameTypeEnum.Warhammer2 => "Warhammer II",
-                GameTypeEnum.Warhammer3 => "Warhammer III",
-                GameTypeEnum.Troy => "Troy",
-                GameTypeEnum.Pharaoh => "Pharaoh",
+                Game.Unknown => "Unknown",
+                Game.Arena => "Arena",
+                Game.Attila => "Attila",
+                Game.Empire => "Empire",
+                Game.Napoleon => "Napoleon",
+                Game.RomeRemastered => "Rome Remastered",
+                Game.Rome2 => "Rome II",
+                Game.Shogun2 => "Shogun 2",
+                Game.ThreeKingdoms => "Three Kingdoms",
+                Game.ThronesOfBritannia => "Thrones of Britannia",
+                Game.Warhammer => "Warhammer",
+                Game.Warhammer2 => "Warhammer II",
+                Game.Warhammer3 => "Warhammer III",
+                Game.Troy => "Troy",
+                Game.Pharaoh => "Pharaoh",
                 _ => throw new Exception($"Unknown game - {game}"),
             };
         }

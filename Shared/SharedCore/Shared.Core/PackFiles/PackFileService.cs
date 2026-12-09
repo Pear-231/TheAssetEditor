@@ -72,16 +72,16 @@ namespace Shared.Core.PackFiles
         {
             var pf = CastContainer(container);
 
-            GameInformation game;
+            GameInformation gameInformation;
             if (pf.IsCaPackFile && pf.IsReadOnly)
-                game = GameInformationDatabase.GetGameById(pf.PackFileSettings.GameVersion);
+                gameInformation = GameInformationDatabase.GetGameById(pf.PackFileSettings.GameVersion);
             else
-                game = _settingsService.Game;
+                gameInformation = _settingsService.GameInformation;
 
-            GameInformationDatabase.ValidateGame(game, pf.PackFileSettings.GameVersion);
+            GameInformationDatabase.ValidateGame(gameInformation, pf.PackFileSettings.GameVersion);
             if (EnforceGameFilesMustBeLoaded)
             {
-                var caPacksLoaded = _packFileContainers.Count(x => x.IsCaPackFile && x.PackFileSettings.GameVersion == game.Type);
+                var caPacksLoaded = _packFileContainers.Count(x => x.IsCaPackFile && x.PackFileSettings.GameVersion == gameInformation.Game);
                 if (caPacksLoaded == 0 && pf.IsCaPackFile == false)
                 {
                     _logger.Here().Warning($"Rejected loading pack file '{DescribeContainer(pf)}' because no CA pack files are loaded yet");
@@ -140,10 +140,10 @@ namespace Shared.Core.PackFiles
             if (string.IsNullOrWhiteSpace(name))
                 throw new Exception("Name can not be empty");
 
-            var information = _settingsService.Game;
+            var information = _settingsService.GameInformation;
             var packFileVersion = information.GetPackFileVersion(type);
             var versionString = PackFileVersionConverter.ToString(packFileVersion);
-            var newPackFile = PackFileContainer.CreatePackFile(name, information.Type, null, packFileVersion);
+            var newPackFile = PackFileContainer.CreatePackFile(name, information.Game, null, packFileVersion);
             newPackFile.Header.ByteMask = (int)type;
 
             _logger.Here().Information($"Creating new pack file container '{name}' with version '{versionString}' and type '{type}'");
@@ -154,8 +154,8 @@ namespace Shared.Core.PackFiles
 
         public void AddFilesToPack(IPackFileContainer container, List<NewPackFileEntry> newFiles)
         {
-            var game = _settingsService.Game;
-            GameInformationDatabase.ValidateGame(game, container.PackFileSettings.GameVersion);
+            var gameInformation = _settingsService.GameInformation;
+            GameInformationDatabase.ValidateGame(gameInformation, container.PackFileSettings.GameVersion);
             var pf = CastContainer(container);
             if (pf.IsReadOnly)
                 throw new Exception("Can not add files to readonly pack file");
@@ -168,9 +168,9 @@ namespace Shared.Core.PackFiles
 
         public void CopyFileFromOtherPackFile(IPackFileContainer source, string path, IPackFileContainer target)
         {
-            var game = _settingsService.Game;
+            var gameInformation = _settingsService.GameInformation;
             GameInformationDatabase.GetGameById(source.PackFileSettings.GameVersion);
-            GameInformationDatabase.ValidateGame(game, target.PackFileSettings.GameVersion);
+            GameInformationDatabase.ValidateGame(gameInformation, target.PackFileSettings.GameVersion);
             var pf = CastContainer(target);
             if (pf.IsReadOnly)
                 throw new Exception("Can not add files to readonly pack file");
@@ -245,13 +245,13 @@ namespace Shared.Core.PackFiles
 
         public void ReloadPackContainer(IPackFileContainer pf)
         {
-            var game = _settingsService.Game;
-            GameInformationDatabase.ValidateGame(game, pf.PackFileSettings.GameVersion);
+            var gameInformation = _settingsService.GameInformation;
+            GameInformationDatabase.ValidateGame(gameInformation, pf.PackFileSettings.GameVersion);
             if (CastContainer(pf) is not PackFileContainer container)
                 throw new InvalidOperationException($"Only packs opened from a .pack file can be reloaded ('{DescribeContainer(pf)}')");
 
             _logger.Here().Information($"Reloading '{DescribeContainer(container)}' from disk");
-            var keptUnsaved = container.ReloadFromDisk(game.Type);
+            var keptUnsaved = container.ReloadFromDisk(gameInformation.Game);
             _logger.Here().Information($"Reloaded '{DescribeContainer(container)}': {container.GetFileCount()} files, {keptUnsaved.Count} unsaved AE edit(s) kept");
             _globalEventHub?.PublishGlobalEvent(new PackFileContainerReloadedEvent(container, keptUnsaved));
         }
@@ -295,8 +295,8 @@ namespace Shared.Core.PackFiles
 
         public void DeleteFolder(IPackFileContainer pf, string folder)
         {
-            var game = _settingsService.Game;
-            GameInformationDatabase.ValidateGame(game, pf.PackFileSettings.GameVersion);
+            var gameInformation = _settingsService.GameInformation;
+            GameInformationDatabase.ValidateGame(gameInformation, pf.PackFileSettings.GameVersion);
             var container = CastContainer(pf);
             if (container.IsReadOnly)
                 throw new Exception("Can not delete folder inside readonly pack file");
@@ -308,8 +308,8 @@ namespace Shared.Core.PackFiles
 
         public void DeleteFile(IPackFileContainer pf, PackFile file)
         {
-            var game = _settingsService.Game;
-            GameInformationDatabase.ValidateGame(game, pf.PackFileSettings.GameVersion);
+            var gameInformation = _settingsService.GameInformation;
+            GameInformationDatabase.ValidateGame(gameInformation, pf.PackFileSettings.GameVersion);
             var container = CastContainer(pf);
             if (container.IsReadOnly)
                 throw new Exception("Can not delete files inside readonly pack file");
@@ -321,8 +321,8 @@ namespace Shared.Core.PackFiles
 
         public void MoveFile(IPackFileContainer pf, PackFile file, string newFolderPath)
         {
-            var game = _settingsService.Game;
-            GameInformationDatabase.ValidateGame(game, pf.PackFileSettings.GameVersion);
+            var gameInformation = _settingsService.GameInformation;
+            GameInformationDatabase.ValidateGame(gameInformation, pf.PackFileSettings.GameVersion);
             var container = CastContainer(pf);
             if (container.IsReadOnly)
                 throw new Exception("Can not move files inside readonly pack file");
@@ -336,8 +336,8 @@ namespace Shared.Core.PackFiles
 
         public void RenameDirectory(IPackFileContainer pf, string currentNodeName, string newName)
         {
-            var game = _settingsService.Game;
-            GameInformationDatabase.ValidateGame(game, pf.PackFileSettings.GameVersion);
+            var gameInformation = _settingsService.GameInformation;
+            GameInformationDatabase.ValidateGame(gameInformation, pf.PackFileSettings.GameVersion);
             var container = CastContainer(pf);
             if (container.IsReadOnly)
                 throw new Exception("Can not rename in readonly pack file");
@@ -352,8 +352,8 @@ namespace Shared.Core.PackFiles
 
         public void RenameFile(IPackFileContainer pf, PackFile file, string newName)
         {
-            var game = _settingsService.Game;
-            GameInformationDatabase.ValidateGame(game, pf.PackFileSettings.GameVersion);
+            var gameInformation = _settingsService.GameInformation;
+            GameInformationDatabase.ValidateGame(gameInformation, pf.PackFileSettings.GameVersion);
             var container = CastContainer(pf);
             if (container.IsReadOnly)
                 throw new Exception("Can not rename file in readonly pack file");
@@ -372,8 +372,8 @@ namespace Shared.Core.PackFiles
             var pf = _packFileContainerSelectedForEdit;
             if (pf == null)
                 throw new Exception("No editable pack file is set");
-            var game = _settingsService.Game;
-            GameInformationDatabase.ValidateGame(game, pf.PackFileSettings.GameVersion);
+            var gameInformation = _settingsService.GameInformation;
+            GameInformationDatabase.ValidateGame(gameInformation, pf.PackFileSettings.GameVersion);
             if (pf.IsReadOnly)
                 throw new Exception("Can not save readonly pack file");
 
@@ -385,7 +385,7 @@ namespace Shared.Core.PackFiles
 
         public void SavePackContainer(IPackFileContainer pf, string path, bool createBackup)
         {
-            var gameInformation = _settingsService.Game;
+            var gameInformation = _settingsService.GameInformation;
             GameInformationDatabase.ValidateGame(gameInformation, pf.PackFileSettings.GameVersion);
             var container = CastContainer(pf);
             if (container.IsReadOnly)

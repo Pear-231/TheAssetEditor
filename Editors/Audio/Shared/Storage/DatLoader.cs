@@ -1,13 +1,10 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using Shared.GameFormats.Wwise;
+﻿using System.Text;
 using Shared.Core.PackFiles;
 using Shared.Core.PackFiles.Models;
 using Shared.Core.PackFiles.Utility;
 using Shared.Core.Settings;
 using Shared.GameFormats.Dat;
+using Shared.GameFormats.Wwise;
 using static Shared.GameFormats.Dat.SoundDatFile;
 
 namespace Editors.Audio.Shared.Storage
@@ -197,7 +194,7 @@ namespace Editors.Audio.Shared.Storage
 
         private SoundDatFile LoadDatFile(PackFile datFile)
         {
-            if (_applicationSettingsService.CurrentSettings.CurrentGame == GameTypeEnum.Attila)
+            if (_applicationSettingsService.CurrentSettings.CurrentGame == Game.Attila)
                 return DatFileParser.Parse(datFile, true);
             else
                 return DatFileParser.Parse(datFile, false);

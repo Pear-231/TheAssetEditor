@@ -1,10 +1,4 @@
-﻿using Microsoft.Extensions.DependencyInjection;
-using Shared.Core.PackFiles;
-using Shared.Core.Services;
-using System;
-using System.Diagnostics;
-
-namespace AssetEditor.Services
+﻿namespace AssetEditor.Services
 {
     //public class SimpleApplication : IDisposable
     //{
@@ -24,7 +18,7 @@ namespace AssetEditor.Services
     //        if (loadAllCaFiles)
     //        {
     //            var pfs = GetService<PackFileService>();
-    //            pfs.LoadAllCaFiles(GameTypeEnum.Warhammer3);
+    //            pfs.LoadAllCaFiles(Game.Warhammer3);
     //        }
     //    }
     //

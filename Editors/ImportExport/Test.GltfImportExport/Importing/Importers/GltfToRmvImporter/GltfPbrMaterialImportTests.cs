@@ -419,7 +419,7 @@ public class GltfPbrMaterialImportTests
         gltfPath,
         "models",
         destination,
-        GameTypeEnum.Warhammer3,
+        Game.Warhammer3,
         true,
         true,
         convertMaterial,

@@ -46,7 +46,7 @@ namespace Editors.GltfImportExport.DevConfig
        public void OverrideSettings(ApplicationSettings currentSettings)
        {
            currentSettings.LoadCaPacksByDefault = true;
-           currentSettings.CurrentGame = GameTypeEnum.Warhammer3;            
+           currentSettings.CurrentGame = Game.Warhammer3;            
        }
    }
 }

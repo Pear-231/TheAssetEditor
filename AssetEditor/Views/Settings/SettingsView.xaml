@@ -13,9 +13,9 @@
              mc:Ignorable="d" >
 
     <UserControl.Resources>
-        <ObjectDataProvider x:Key="GameTypeEnums" MethodName="GetValues" ObjectType="{x:Type System:Enum}">
+        <ObjectDataProvider x:Key="Games" MethodName="GetValues" ObjectType="{x:Type System:Enum}">
             <ObjectDataProvider.MethodParameters>
-                <x:Type TypeName="gameinfo:GameTypeEnum"/>
+                <x:Type TypeName="gameinfo:Game"/>
             </ObjectDataProvider.MethodParameters>
         </ObjectDataProvider>
 

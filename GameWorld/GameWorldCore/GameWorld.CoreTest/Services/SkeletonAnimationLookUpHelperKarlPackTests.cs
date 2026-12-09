@@ -27,7 +27,7 @@ namespace GameWorld.Core.Test.Services
             packFileService.Setup(x => x.GetActiveGamePackFileContainers())
                 .Returns(() => containers.ToList());
 
-            var settingsService = new ApplicationSettingsService(GameTypeEnum.Warhammer3);
+            var settingsService = new ApplicationSettingsService(Game.Warhammer3);
             var loader = new PackFileContainerLoader(settingsService, new Mock<IStandardDialogs>().Object, new LocalizationManager(), new PackFileContainerCacheHelper(), new FolderSnapshotContainerFactory(settingsService));
             var karlPackPath = PathHelper.GetDataFile("Karl_and_celestialgeneral.pack");
             var karlContainer = loader.CreateFromPackFile(PackFileContainerType.Normal, karlPackPath, false);

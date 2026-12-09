@@ -10,7 +10,7 @@ namespace Shared.GameFormats.AnimationPack.AnimPackFileTypes
     [DebuggerDisplay("AnimationFragmentFile - {FileName}")]
     public class AnimationFragmentFile : IAnimationPackFile
     {
-        GameTypeEnum _preferedGame = GameTypeEnum.Warhammer2;
+        Game _preferedGame = Game.Warhammer2;
 
         public string FileName { get; set; }
         public AnimationPackFileDatabase Parent { get; set; }
@@ -25,7 +25,7 @@ namespace Shared.GameFormats.AnimationPack.AnimPackFileTypes
 
 
         public AnimationFragmentFile() { }
-        public AnimationFragmentFile(string fileName, byte[] bytes, GameTypeEnum preferedGame)
+        public AnimationFragmentFile(string fileName, byte[] bytes, Game preferedGame)
         {
             FileName = fileName;
             if (bytes != null)
@@ -96,12 +96,12 @@ namespace Shared.GameFormats.AnimationPack.AnimPackFileTypes
         public string Comment { get; set; } = string.Empty;
         public bool Ignore { get; set; } = false;
 
-        public AnimationSetEntry(ByteChunk data, GameTypeEnum preferedGame)
+        public AnimationSetEntry(ByteChunk data, Game preferedGame)
         {
             _id = data.ReadInt32();
             _slot = data.ReadInt32();
 
-            if (preferedGame == GameTypeEnum.Troy)
+            if (preferedGame == Game.Troy)
                 Slot = DefaultAnimationSlotTypeHelper.GetFromId(_slot);
             else
                 Slot = AnimationSlotTypeHelperTroy.GetFromId(_slot);

@@ -11,7 +11,7 @@ namespace Test.GameWorld.Core.WsMaterialTemplate
         public void AddTemplateHeader_ReturnCorrectFileNameWeighted()
         {
             var material = new CapabilityMaterialMock(CapabilityMaterialsEnum.SpecGlossPbr_Default);
-            var editor = new WsMaterialTemplateEditor(material, GameTypeEnum.Pharaoh);
+            var editor = new WsMaterialTemplateEditor(material, Game.Pharaoh);
             var meshName = "testMesh";
             var vertexFormat = UiVertexFormat.Weighted;
 
@@ -22,7 +22,7 @@ namespace Test.GameWorld.Core.WsMaterialTemplate
         public void AddTemplateHeader_ReturnCorrectFileNameStatic()
         {
             var material = new CapabilityMaterialMock(CapabilityMaterialsEnum.SpecGlossPbr_Default);
-            var editor = new WsMaterialTemplateEditor(material, GameTypeEnum.Pharaoh);
+            var editor = new WsMaterialTemplateEditor(material, Game.Pharaoh);
             var meshName = "testMesh";
             var vertexFormat = UiVertexFormat.Static;
             var result = editor.AddTemplateHeader(meshName, vertexFormat, material);
@@ -32,7 +32,7 @@ namespace Test.GameWorld.Core.WsMaterialTemplate
         public void AddTemplateHeader_ReturnCorrectFileNameCinematic()
         {
             var material = new CapabilityMaterialMock(CapabilityMaterialsEnum.SpecGlossPbr_Default);
-            var editor = new WsMaterialTemplateEditor(material, GameTypeEnum.Pharaoh);
+            var editor = new WsMaterialTemplateEditor(material, Game.Pharaoh);
             var meshName = "testMesh";
             var vertexFormat = UiVertexFormat.Cinematic;
             var result = editor.AddTemplateHeader(meshName, vertexFormat, material);
@@ -42,7 +42,7 @@ namespace Test.GameWorld.Core.WsMaterialTemplate
         public void AddTemplateHeader_ReturnCorrectFileNameStaticAllOtherGames()
         {
             var material = new CapabilityMaterialMock(CapabilityMaterialsEnum.SpecGlossPbr_Default);
-            var editor = new WsMaterialTemplateEditor(material, GameTypeEnum.Warhammer2);
+            var editor = new WsMaterialTemplateEditor(material, Game.Warhammer2);
             var meshName = "testMesh";
             var vertexFormat = UiVertexFormat.Static;
             var result = editor.AddTemplateHeader(meshName, vertexFormat, material);
@@ -52,7 +52,7 @@ namespace Test.GameWorld.Core.WsMaterialTemplate
         public void AddTemplateHeader_ReturnCorrectFileNameWeightedAllOtherGames()
         {
             var material = new CapabilityMaterialMock(CapabilityMaterialsEnum.SpecGlossPbr_Default);
-            var editor = new WsMaterialTemplateEditor(material, GameTypeEnum.Warhammer2);
+            var editor = new WsMaterialTemplateEditor(material, Game.Warhammer2);
             var meshName = "testMesh";
             var vertexFormat = UiVertexFormat.Weighted;
             var result = editor.AddTemplateHeader(meshName, vertexFormat, material);
@@ -62,7 +62,7 @@ namespace Test.GameWorld.Core.WsMaterialTemplate
         public void AddTemplateHeader_ReturnCorrectFileNameCinematicAllOtherGames()
         {
             var material = new CapabilityMaterialMock(CapabilityMaterialsEnum.SpecGlossPbr_Default);
-            var editor = new WsMaterialTemplateEditor(material, GameTypeEnum.Warhammer2);
+            var editor = new WsMaterialTemplateEditor(material, Game.Warhammer2);
             var meshName = "testMesh";
             var vertexFormat = UiVertexFormat.Cinematic;
             var result = editor.AddTemplateHeader(meshName, vertexFormat, material);

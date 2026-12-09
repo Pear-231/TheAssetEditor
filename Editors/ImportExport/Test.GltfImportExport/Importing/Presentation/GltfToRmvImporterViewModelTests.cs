@@ -151,7 +151,7 @@ public class GltfToRmvImporterViewModelTests
         var importer = new TestImporter(expected);
         var viewModel = new ImporterCoreViewModel(
             [importer],
-            new ApplicationSettingsService(GameTypeEnum.Warhammer3));
+            new ApplicationSettingsService(Game.Warhammer3));
         var inputPath = Path.Combine(Path.GetTempPath(), $"{Guid.NewGuid():N}.glb");
         try
         {
@@ -177,7 +177,7 @@ public class GltfToRmvImporterViewModelTests
         var importer = new CancellationAwareImporter();
         var viewModel = new ImporterCoreViewModel(
             [importer],
-            new ApplicationSettingsService(GameTypeEnum.Warhammer3));
+            new ApplicationSettingsService(Game.Warhammer3));
         var inputPath = Path.Combine(
             Path.GetTempPath(),
             $"{Guid.NewGuid():N}.glb");
@@ -278,7 +278,7 @@ public class GltfToRmvImporterViewModelTests
             PackFile exportSource,
             string outputPath,
             IPackFileContainer packFileContainer,
-            GameTypeEnum gameType,
+            Game gameType,
             IProgress<ImportProgress>? progress,
             CancellationToken cancellationToken) => result;
 
@@ -298,7 +298,7 @@ public class GltfToRmvImporterViewModelTests
             PackFile exportSource,
             string outputPath,
             IPackFileContainer packFileContainer,
-            GameTypeEnum gameType,
+            Game gameType,
             IProgress<ImportProgress>? progress,
             CancellationToken cancellationToken)
         {

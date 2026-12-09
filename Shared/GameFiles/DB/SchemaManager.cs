@@ -4,10 +4,10 @@
     {
         ILogger _logger = Logging.Create<SchemaManager>();
 
-        Dictionary<GameTypeEnum, SchemaFile> _gameTableDefinitions = new Dictionary<GameTypeEnum, SchemaFile>();
-        Dictionary<GameTypeEnum, SchemaFile> _gameAnimMetaDefinitions = new Dictionary<GameTypeEnum, SchemaFile>();
+        Dictionary<Game, SchemaFile> _gameTableDefinitions = new Dictionary<Game, SchemaFile>();
+        Dictionary<Game, SchemaFile> _gameAnimMetaDefinitions = new Dictionary<Game, SchemaFile>();
 
-        public GameTypeEnum CurrentGame { get; set; } = GameTypeEnum.Warhammer2;
+        public Game CurrentGame { get; set; } = Game.Warhammer2;
 
         public SchemaManager()
         {
@@ -174,7 +174,7 @@
             }
         }
 
-        void Load(GameTypeEnum game)
+        void Load(Game game)
         {
             if (_gameTableDefinitions.ContainsKey(game))
                 return;
@@ -245,7 +245,7 @@
     public class SchemaFile
     {
         [JsonConverter(typeof(StringEnumConverter))]
-        public GameTypeEnum GameEnum { get; set; }
+        public Game GameEnum { get; set; }
         public int Version { get; set; } = 1;
         public Dictionary<string, List<DbTableDefinition>> TableDefinitions { get; set; } = new Dictionary<string, List<DbTableDefinition>>();
     }*/

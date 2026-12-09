@@ -20,9 +20,9 @@ namespace AssetEditor.UiCommands
             _applicationSettingsService = applicationSettingsService;
         }
 
-        private GameTypeEnum _game;
+        private Game _game;
 
-        public void Configure(GameTypeEnum game)
+        public void Configure(Game game)
         {
             GameInformationDatabase.GetGameById(game);
             _game = game;
@@ -30,10 +30,10 @@ namespace AssetEditor.UiCommands
 
         public void Execute()
         {
-            var game = GameInformationDatabase.GetGameById(_game);
+            var gameInformation = GameInformationDatabase.GetGameById(_game);
             var settingsService = _applicationSettingsService;
             var settings = settingsService.CurrentSettings;
-            var gamePath = settings.GameDirectories.FirstOrDefault(x => x.Game == game.Type);
+            var gamePath = settings.GameDirectories.FirstOrDefault(x => x.Game == gameInformation.Game);
 
             if (gamePath == null || string.IsNullOrWhiteSpace(gamePath.Path))
             {
@@ -42,16 +42,16 @@ namespace AssetEditor.UiCommands
             }
 
             var isAlreadyLoaded = _packFileService.GetAllPackfileContainers()
-                .Any(container => container.IsCaPackFile && container.PackFileSettings.GameVersion == game.Type);
+                .Any(container => container.IsCaPackFile && container.PackFileSettings.GameVersion == gameInformation.Game);
             if (isAlreadyLoaded)
             {
-                MessageBox.Show($"Pack files for \"{game.DisplayName}\" are already loaded.", "Error");
+                MessageBox.Show($"Pack files for \"{gameInformation.DisplayName}\" are already loaded.", "Error");
                 return;
             }
 
             using (new WaitCursor())
             {
-                var res = _packFileContainerLoader.CreateFromGame(PackFileContainerType.Database, game.Type);
+                var res = _packFileContainerLoader.CreateFromGame(PackFileContainerType.Database, gameInformation.Game);
                 if (res == null)
                 {
                     System.Windows.MessageBox.Show($"Unable to load the game packs in '{gamePath.Path}'. Check the folder in Settings.");

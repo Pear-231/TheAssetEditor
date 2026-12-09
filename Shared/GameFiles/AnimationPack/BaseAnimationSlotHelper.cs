@@ -10,23 +10,23 @@ namespace Shared.GameFormats.AnimationPack
     {
         public List<AnimationSlotType> Values { get; private set; }
 
-        public BaseAnimationSlotHelper(GameTypeEnum game)
+        public BaseAnimationSlotHelper(Game game)
         {
             switch (game)
             {
-                case GameTypeEnum.Warhammer2:
+                case Game.Warhammer2:
                     Load("Resources.AnimationSlots.Warhammer2AnimationSlots.txt");
                     break;
 
-                case GameTypeEnum.Warhammer3:
+                case Game.Warhammer3:
                     Load("Resources.AnimationSlots.Warhammer3AnimationSlots_patch9.txt");
                     break;
 
-                case GameTypeEnum.Troy:
+                case Game.Troy:
                     Load("Resources.AnimationSlots.TroyAnimationSlots.txt");
                     break;
 
-                case GameTypeEnum.ThreeKingdoms:
+                case Game.ThreeKingdoms:
                     Load("Resources.AnimationSlots.3kAnimationSlots.txt");
                     break;
 
@@ -131,7 +131,7 @@ namespace Shared.GameFormats.AnimationPack
         static void Create()
         {
             if (Instance == null)
-                Instance = new BaseAnimationSlotHelper(GameTypeEnum.Warhammer3);
+                Instance = new BaseAnimationSlotHelper(Game.Warhammer3);
         }
 
         public static BaseAnimationSlotHelper GetInstance()
@@ -167,7 +167,7 @@ namespace Shared.GameFormats.AnimationPack
         static void Create()
         {
             if (Instance == null)
-                Instance = new BaseAnimationSlotHelper(GameTypeEnum.ThreeKingdoms);
+                Instance = new BaseAnimationSlotHelper(Game.ThreeKingdoms);
         }
 
         public static BaseAnimationSlotHelper GetInstance()
@@ -203,7 +203,7 @@ namespace Shared.GameFormats.AnimationPack
         static void Create()
         {
             if (Instance == null)
-                Instance = new BaseAnimationSlotHelper(GameTypeEnum.Troy);
+                Instance = new BaseAnimationSlotHelper(Game.Troy);
         }
 
         public static BaseAnimationSlotHelper GetInstance()
@@ -239,7 +239,7 @@ namespace Shared.GameFormats.AnimationPack
         static void Create()
         {
             if (Instance == null)
-                Instance = new BaseAnimationSlotHelper(GameTypeEnum.Warhammer2);
+                Instance = new BaseAnimationSlotHelper(Game.Warhammer2);
         }
 
         public static BaseAnimationSlotHelper GetInstance()

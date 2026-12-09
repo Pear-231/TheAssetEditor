@@ -50,7 +50,7 @@ namespace Shared.CoreTest.PackFiles.Utility
         private static PackFileContainer CreateContainer()
         {
             var container = PackFileServiceTestHelper.CreatePackFile("Test");
-            var parent = new PackedFileSourceParent { FilePath = @"c:\game\p.pack", GameType = PackFileServiceTestHelper.PackGame.Type };
+            var parent = new PackedFileSourceParent { FilePath = @"c:\game\p.pack", Game = PackFileServiceTestHelper.PackGame.Game };
 
             container.AddOrUpdateFile(@"root.txt", new PackFile("root.txt", new PackedFileSource(parent, 0, 1, false, false, CompressionFormat.None, 0)));
             container.AddOrUpdateFile(@"audio\a.wem", new PackFile("a.wem", new PackedFileSource(parent, 1, 1, false, false, CompressionFormat.None, 0)));

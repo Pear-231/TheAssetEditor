@@ -15,6 +15,7 @@ using Shared.GameFormats.RigidModel.Types;
 using Shared.GameFormats.WsModel;
 using Shared.TestUtility;
 using Test.TestingUtility.TestUtility;
+using Game = Shared.Core.Settings.Game;
 namespace GameWorld.Core.Test.Rendering.Shaders.MetalRough
 {
     internal class DefaultMaterialTest
@@ -30,17 +31,17 @@ namespace GameWorld.Core.Test.Rendering.Shaders.MetalRough
             _pfs.CreateNewPackFileContainer("output", PackFileCAType.MOD, true);
         }
 
-        CapabilityMaterialFactory GetMaterialFactory(GameTypeEnum gameTypeEnum)
+        CapabilityMaterialFactory GetMaterialFactory(Game game)
         {
-            var appSettings = new ApplicationSettingsService(gameTypeEnum);
+            var appSettings = new ApplicationSettingsService(game);
             return new CapabilityMaterialFactory(appSettings, null);
         }
 
-        MaterialToWsMaterialSerializer CreateWsMaterialSerializer(GameTypeEnum gameTypeEnum)
+        MaterialToWsMaterialSerializer CreateWsMaterialSerializer(Game game)
         {
             var saveHelper = new FileSaveService(_pfs, null, MockScopedLogger.Create());
             var materialRepo = new WsMaterialRepository(_pfs);
-            return new MaterialToWsMaterialSerializer(saveHelper, materialRepo, gameTypeEnum);
+            return new MaterialToWsMaterialSerializer(saveHelper, materialRepo, game);
         }
 
         IRmvMaterial GetRmvMaterial()
@@ -60,7 +61,7 @@ namespace GameWorld.Core.Test.Rendering.Shaders.MetalRough
             var wsMaterial = WsMaterialHelper.GetDefaultMetalRoughWsModelFile();
 
             // Act
-            var material = GetMaterialFactory(GameTypeEnum.Warhammer3).Create(null, wsMaterial);
+            var material = GetMaterialFactory(Game.Warhammer3).Create(null, wsMaterial);
 
             // Assert
             var metalRoughCap = material.GetCapability<MetalRoughCapability>();
@@ -79,9 +80,9 @@ namespace GameWorld.Core.Test.Rendering.Shaders.MetalRough
         }
 
         [Test]
-        [TestCase(GameTypeEnum.Warhammer3)]
-        [TestCase(GameTypeEnum.ThreeKingdoms)]
-        public void GenerateWsMaterial(GameTypeEnum gameType)
+        [TestCase(Game.Warhammer3)]
+        [TestCase(Game.ThreeKingdoms)]
+        public void GenerateWsMaterial(Game gameType)
         {
             // Arrange
             var wsMaterial = WsMaterialHelper.GetDefaultMetalRoughWsModelFile();
@@ -110,7 +111,7 @@ namespace GameWorld.Core.Test.Rendering.Shaders.MetalRough
             var rmvMaterial = GetRmvMaterial();
 
             // Act
-            var material = GetMaterialFactory(GameTypeEnum.Warhammer3).Create(rmvMaterial, null);
+            var material = GetMaterialFactory(Game.Warhammer3).Create(rmvMaterial, null);
 
             // Assert
             var metalRoughCap = material.GetCapability<MetalRoughCapability>();
@@ -135,7 +136,7 @@ namespace GameWorld.Core.Test.Rendering.Shaders.MetalRough
             var rmvMaterial = GetRmvMaterial();
 
             // Act
-            var material = GetMaterialFactory(GameTypeEnum.ThreeKingdoms).Create(rmvMaterial, null);
+            var material = GetMaterialFactory(Game.ThreeKingdoms).Create(rmvMaterial, null);
             var serializer = new MaterialToRmvSerializer();
             var createdRmvMaterial = serializer.CreateMaterialFromCapabilityMaterial(material) as WeightedMaterial;
 
@@ -155,8 +156,8 @@ namespace GameWorld.Core.Test.Rendering.Shaders.MetalRough
         public void EqualTest_Same()
         {
             // Arrange
-            var materialA = GetMaterialFactory(GameTypeEnum.Warhammer3).CreateMaterial(CapabilityMaterialsEnum.MetalRoughPbr_Default);
-            var materialB = GetMaterialFactory(GameTypeEnum.Warhammer3).CreateMaterial(CapabilityMaterialsEnum.MetalRoughPbr_Default);
+            var materialA = GetMaterialFactory(Game.Warhammer3).CreateMaterial(CapabilityMaterialsEnum.MetalRoughPbr_Default);
+            var materialB = GetMaterialFactory(Game.Warhammer3).CreateMaterial(CapabilityMaterialsEnum.MetalRoughPbr_Default);
             
             // Act
             var (result, message) = materialA.AreEqual(materialB);
@@ -170,9 +171,9 @@ namespace GameWorld.Core.Test.Rendering.Shaders.MetalRough
         public void EqualTest_DiffAlpha()
         {
             // Arrange
-            var materialA = GetMaterialFactory(GameTypeEnum.Warhammer3).CreateMaterial(CapabilityMaterialsEnum.MetalRoughPbr_Default);
+            var materialA = GetMaterialFactory(Game.Warhammer3).CreateMaterial(CapabilityMaterialsEnum.MetalRoughPbr_Default);
             materialA.GetCapability<MetalRoughCapability>().UseAlpha = false;
-            var materialB = GetMaterialFactory(GameTypeEnum.Warhammer3).CreateMaterial(CapabilityMaterialsEnum.MetalRoughPbr_Default);
+            var materialB = GetMaterialFactory(Game.Warhammer3).CreateMaterial(CapabilityMaterialsEnum.MetalRoughPbr_Default);
             materialB.GetCapability<MetalRoughCapability>().UseAlpha = true;
 
             // Act
@@ -187,9 +188,9 @@ namespace GameWorld.Core.Test.Rendering.Shaders.MetalRough
         public void EqualTest_DiffBaseColor()
         {
             // Arrange
-            var materialA = GetMaterialFactory(GameTypeEnum.Warhammer3).CreateMaterial(CapabilityMaterialsEnum.MetalRoughPbr_Default);
+            var materialA = GetMaterialFactory(Game.Warhammer3).CreateMaterial(CapabilityMaterialsEnum.MetalRoughPbr_Default);
             materialA.GetCapability<MetalRoughCapability>().BaseColour.TexturePath = "Custom path";
-            var materialB = GetMaterialFactory(GameTypeEnum.Warhammer3).CreateMaterial(CapabilityMaterialsEnum.MetalRoughPbr_Default);
+            var materialB = GetMaterialFactory(Game.Warhammer3).CreateMaterial(CapabilityMaterialsEnum.MetalRoughPbr_Default);
 
             // Act
             var (result, message) = materialA.AreEqual(materialB);

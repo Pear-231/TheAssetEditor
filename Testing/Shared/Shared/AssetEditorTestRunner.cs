@@ -35,26 +35,26 @@ namespace Test.TestingUtility.Shared
 
 
         /// <summary>Boots core and every built-in plugin, as the app does.</summary>
-        public AssetEditorTestRunner(GameTypeEnum gameEnum = GameTypeEnum.Warhammer3, bool forceValidateServiceScopes = false)
+        public AssetEditorTestRunner(Game game = Game.Warhammer3, bool forceValidateServiceScopes = false)
         {
-            Boot(null, gameEnum, forceValidateServiceScopes);
+            Boot(null, game, forceValidateServiceScopes);
         }
 
         /// <summary>Boots core, <paramref name="plugins"/> and the plugins their assemblies reference, such as
         /// Editors.Shared.Core's, so an editor's tests also show it doesn't need the other editors.</summary>
-        public AssetEditorTestRunner(IEnumerable<AssetEditorPlugin> plugins, GameTypeEnum gameEnum = GameTypeEnum.Warhammer3, bool forceValidateServiceScopes = false)
+        public AssetEditorTestRunner(IEnumerable<AssetEditorPlugin> plugins, Game game = Game.Warhammer3, bool forceValidateServiceScopes = false)
         {
-            Boot(WithDependencies(plugins), gameEnum, forceValidateServiceScopes);
+            Boot(WithDependencies(plugins), game, forceValidateServiceScopes);
         }
 
         /// <summary>Boots core, every built-in plugin, and the plugins in <paramref name="pluginSearchPaths"/>' folders,
         /// as the app does with %USERPROFILE%\AssetEditor\Plugins. Other constructors load no plugin from a folder.</summary>
-        public static AssetEditorTestRunner WithFolderPlugins(IReadOnlyList<string> pluginSearchPaths, GameTypeEnum gameEnum = GameTypeEnum.Warhammer3)
-            => new(pluginSearchPaths, gameEnum);
+        public static AssetEditorTestRunner WithFolderPlugins(IReadOnlyList<string> pluginSearchPaths, Game game = Game.Warhammer3)
+            => new(pluginSearchPaths, game);
 
-        AssetEditorTestRunner(IReadOnlyList<string> pluginSearchPaths, GameTypeEnum gameEnum)
+        AssetEditorTestRunner(IReadOnlyList<string> pluginSearchPaths, Game game)
         {
-            Boot(null, gameEnum, false, pluginSearchPaths);
+            Boot(null, game, false, pluginSearchPaths);
         }
 
         /// <summary><paramref name="plugins"/> in order, each after the plugins its assembly references, directly
@@ -89,7 +89,7 @@ namespace Test.TestingUtility.Shared
         }
 
         [MemberNotNull(nameof(_serviceProvider), nameof(PackFileService), nameof(CommandFactory), nameof(ScopeRepository), nameof(Keyboard))]
-        void Boot(IReadOnlyList<AssetEditorPlugin>? plugins, GameTypeEnum gameEnum, bool forceValidateServiceScopes, IReadOnlyList<string>? pluginSearchPaths = null)
+        void Boot(IReadOnlyList<AssetEditorPlugin>? plugins, Game game, bool forceValidateServiceScopes, IReadOnlyList<string>? pluginSearchPaths = null)
         {
             var config = new DependencyInjectionConfig(false, plugins, pluginSearchPaths);
             _serviceProvider = config.Build(forceValidateServiceScopes, MockServices);
@@ -100,11 +100,11 @@ namespace Test.TestingUtility.Shared
                 throw new InvalidOperationException("Plugins failed to register: " + string.Join("; ", failed.Select(x => $"{x.Id}: {x.Message}")));
 
             var settings = ServiceProvider.GetRequiredService<ApplicationSettingsService>();
-            settings.CurrentSettings.CurrentGame = gameEnum;
+            settings.CurrentSettings.CurrentGame = game;
 
-            var game = ServiceProvider.GetRequiredService<IWpfGame>();
+            var wpfGame = ServiceProvider.GetRequiredService<IWpfGame>();
             var resourceLibrary = ServiceProvider.GetRequiredService<ResourceLibrary>();
-            resourceLibrary.Initialize(game.GraphicsDevice, game.Content);
+            resourceLibrary.Initialize(wpfGame.GraphicsDevice, wpfGame.Content);
 
             PackFileService = ServiceProvider.GetRequiredService<IPackFileService>();
             CommandFactory = ServiceProvider.GetRequiredService<IUiCommandFactory>();
@@ -127,7 +127,7 @@ namespace Test.TestingUtility.Shared
 
         public IPackFileContainer? CreateCaContainer()
         {
-            var game = ServiceProvider.GetRequiredService<ApplicationSettingsService>().Game.Type;
+            var game = ServiceProvider.GetRequiredService<ApplicationSettingsService>().GameInformation.Game;
             var caConainter = PackFileContainer.CreateCaPackFile("CA", game, @"c:\files\game\ca.pack");
             PackFileService.AddContainer(caConainter, false);
             return caConainter;

@@ -1,10 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Drawing.Printing;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using GameWorld.Core.Services.SceneSaving;
+﻿using GameWorld.Core.Services.SceneSaving;
 using GameWorld.Core.Services.SceneSaving.Geometry;
 using GameWorld.Core.Services.SceneSaving.Lod;
 using GameWorld.Core.Services.SceneSaving.Material;
@@ -20,7 +14,7 @@ namespace GameWorld.Core.Test.Services.SceneSaving
         public void Initialize_Wh3()
         {
             // Arrange
-            var gameSettings = new ApplicationSettingsService(GameTypeEnum.Warhammer3);
+            var gameSettings = new ApplicationSettingsService(Game.Warhammer3);
 
             // Act
             var saveSettings = new GeometrySaveSettings(gameSettings);
@@ -35,7 +29,7 @@ namespace GameWorld.Core.Test.Services.SceneSaving
         public void Initialize_OldGame()
         {
             // Arrange
-            var gameSettings = new ApplicationSettingsService(GameTypeEnum.Rome2);
+            var gameSettings = new ApplicationSettingsService(Game.Rome2);
 
             // Act
             var saveSettings = new GeometrySaveSettings(gameSettings);
@@ -51,7 +45,7 @@ namespace GameWorld.Core.Test.Services.SceneSaving
         public void InitializeLodSettings_2_LodsFromHeader()
         {
             // Arrange
-            var gameSettings = new ApplicationSettingsService(GameTypeEnum.Rome2);
+            var gameSettings = new ApplicationSettingsService(Game.Rome2);
             RmvLodHeader[] lodHeader = [
                 new Mock<RmvLodHeader>().Object,
                 new Mock<RmvLodHeader>().Object];
@@ -68,7 +62,7 @@ namespace GameWorld.Core.Test.Services.SceneSaving
         public void InitializeLodSettings_4_LodsFromHeader()
         {
             // Arrange
-            var gameSettings = new ApplicationSettingsService(GameTypeEnum.Rome2);
+            var gameSettings = new ApplicationSettingsService(Game.Rome2);
             RmvLodHeader[] lodHeader = [
                 new Mock<RmvLodHeader>().Object,
                 new Mock<RmvLodHeader>().Object,
@@ -88,7 +82,7 @@ namespace GameWorld.Core.Test.Services.SceneSaving
         public void InitializeLodSettings_RefreshNumberOfLods_2()
         {
             // Arrange
-            var gameSettings = new ApplicationSettingsService(GameTypeEnum.Rome2);
+            var gameSettings = new ApplicationSettingsService(Game.Rome2);
             RmvLodHeader[] lodHeader = [
                 new Mock<RmvLodHeader>().Object,
                 new Mock<RmvLodHeader>().Object,
@@ -109,7 +103,7 @@ namespace GameWorld.Core.Test.Services.SceneSaving
         public void InitializeLodSettings_RefreshNumberOfLods_5()
         {
             // Arrange
-            var gameSettings = new ApplicationSettingsService(GameTypeEnum.Rome2);
+            var gameSettings = new ApplicationSettingsService(Game.Rome2);
             RmvLodHeader[] lodHeader = [
                 new Mock<RmvLodHeader>().Object,
                 new Mock<RmvLodHeader>().Object,
@@ -131,7 +125,7 @@ namespace GameWorld.Core.Test.Services.SceneSaving
         public void RefreshLodSettings_4_Lods_UsesVanillaDefaults()
         {
             // Arrange
-            var saveSettings = new GeometrySaveSettings(new ApplicationSettingsService(GameTypeEnum.Warhammer3));
+            var saveSettings = new GeometrySaveSettings(new ApplicationSettingsService(Game.Warhammer3));
             saveSettings.NumberOfLodsToGenerate = 4;
 
             // Act
@@ -151,7 +145,7 @@ namespace GameWorld.Core.Test.Services.SceneSaving
         public void RefreshLodSettings_LastLodIsUsedAtAnyDistance(int lodCount)
         {
             // Arrange
-            var saveSettings = new GeometrySaveSettings(new ApplicationSettingsService(GameTypeEnum.Warhammer3));
+            var saveSettings = new GeometrySaveSettings(new ApplicationSettingsService(Game.Warhammer3));
             saveSettings.NumberOfLodsToGenerate = lodCount;
 
             // Act
@@ -164,9 +158,9 @@ namespace GameWorld.Core.Test.Services.SceneSaving
             Assert.That(lods.Select(x => x.LodRectionFactor), Is.Ordered.Descending);
         }
 
-        [TestCase(GameTypeEnum.Rome2)]
-        [TestCase(GameTypeEnum.Attila)]
-        public void RefreshLodSettings_Rmv6Game_UsesRome2EraDistances(GameTypeEnum game)
+        [TestCase(Game.Rome2)]
+        [TestCase(Game.Attila)]
+        public void RefreshLodSettings_Rmv6Game_UsesRome2EraDistances(Game game)
         {
             // Arrange
             var saveSettings = new GeometrySaveSettings(new ApplicationSettingsService(game));

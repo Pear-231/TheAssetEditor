@@ -12,6 +12,7 @@ using Shared.GameFormats.RigidModel.Types;
 using Shared.GameFormats.WsModel;
 using Shared.TestUtility;
 using Test.TestingUtility.TestUtility;
+using Game = Shared.Core.Settings.Game;
 namespace GameWorld.Core.Test.Rendering.Shaders.MetalRough
 {
     internal class EmissiveMaterialTest
@@ -23,7 +24,7 @@ namespace GameWorld.Core.Test.Rendering.Shaders.MetalRough
         [SetUp]
         public void Setup()
         {
-            var selectedGame = GameTypeEnum.Warhammer3;
+            var selectedGame = Game.Warhammer3;
             var appSettings = new ApplicationSettingsService(selectedGame);
             _pfs = PackFileServiceTestHelper.Create();
             _pfs.EnforceGameFilesMustBeLoaded = false;
