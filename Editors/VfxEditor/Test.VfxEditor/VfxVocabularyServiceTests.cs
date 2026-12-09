@@ -3,18 +3,17 @@ using Moq;
 using Shared.Core.PackFiles;
 using Shared.Core.PackFiles.Models;
 using Shared.Core.PackFiles.Models.FileSources;
-using Shared.Core.PackFiles.Utility;
-using Shared.Core.Settings;
+using Shared.TestUtility;
 
 namespace Test.VfxEditor
 {
     class VfxVocabularyServiceTests
     {
-        static PackFileService Service() => new(null) { EnforceGameFilesMustBeLoaded = false };
+        static PackFileService Service() => PackFileServiceTestHelper.Create(enforceGameFilesMustBeLoaded: false);
 
         static void AddCaPack(PackFileService service, params PackFile[] files)
         {
-            var pack = service.CreateNewPackFileContainer("ca", PackFileVersion.PFH5, PackFileCAType.RELEASE);
+            var pack = service.CreateNewPackFileContainer("ca", PackFileCAType.RELEASE);
             service.AddFilesToPack(pack, files.Select(f => new NewPackFileEntry("vfx", f)).ToList());
             pack.IsCaPackFile = true;
         }

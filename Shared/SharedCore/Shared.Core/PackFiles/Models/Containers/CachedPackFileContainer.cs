@@ -77,6 +77,13 @@ namespace Shared.Core.PackFiles.Models.Containers
         /// </summary>
         public void Save(string fingerprint, PackFileContainer source)
         {
+            var game = source.PackFileSettings.GameVersion;
+            GameInformationDatabase.GetGameById(game);
+            foreach (var file in source.GetAllFiles().Values)
+            {
+                if (file.DataSource is PackedFileSource packed)
+                    packed.Parent.EnsureGame(game);
+            }
             _logger.Here().Information($"Saving cache for '{source.Name}' with {source.GetFileCount()} files");
 
             // Use EF to create the schema
@@ -227,6 +234,8 @@ namespace Shared.Core.PackFiles.Models.Containers
                 return null;
             }
 
+            GameInformationDatabase.GetGameById((GameTypeEnum)cacheInfo.GameVersion);
+
             var container = new CachedPackFileContainer(cacheInfo.ContainerName, dbOptions)
             {
                 SystemFilePath = cacheInfo.SystemFilePath,
@@ -285,15 +294,13 @@ namespace Shared.Core.PackFiles.Models.Containers
             string containerName,
             (string RelativePath, string FileName, long Offset, long Size, bool IsEncrypted, bool IsCompressed, CompressionFormat CompressionFormat, uint UncompressedSize)[] files,
             bool useInMemoryDb,
+            GameTypeEnum gameVersion,
             string? dbFilePath = null,
             string systemFilePath = "",
-            string? sourcePackFilePath = null,
-            GameTypeEnum gameVersion = GameTypeEnum.Warhammer3)
+            string? sourcePackFilePath = null)
         {
+            var source = PackFileContainer.CreateReadOnlyPackFile(containerName, gameVersion, systemFilePath);
             var packParent = new PackedFileSourceParent { FilePath = sourcePackFilePath ?? @"c:\game\data\pack1.pack", GameType = gameVersion };
-
-            var source = PackFileContainer.CreateReadOnlyPackFile(containerName, systemFilePath);
-            source.PackFileSettings.GameVersion = gameVersion;
 
             if (sourcePackFilePath != null)
                 source.SourcePackFilePaths.Add(sourcePackFilePath);

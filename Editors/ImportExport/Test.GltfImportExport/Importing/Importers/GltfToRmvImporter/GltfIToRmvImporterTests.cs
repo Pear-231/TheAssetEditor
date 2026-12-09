@@ -1,19 +1,13 @@
-﻿using Editors.TextureImportExport.Exporting.Exporters.DdsToMaterialPng;
-using Editors.TextureImportExport.Exporting.Exporters.DdsToNormalPng;
-using Editors.GltfImportExport.Exporting.Exporters.RmvToGltf.Helpers;
+﻿using Editors.GltfImportExport.Exporting.Exporters.RmvToGltf.Helpers;
 using Editors.GltfImportExport.Importing.Importers.GltfToRmv;
 using Editors.GltfImportExport.Importing.Importers.GltfToRmv.Helper;
 using GameWorld.Core.Services;
 using Moq;
-using Shared.Core.ErrorHandling;
 using Shared.Core.Events;
 using Shared.Core.PackFiles;
-using Shared.Core.PackFiles.Models;
-using Shared.Core.PackFiles.Models.Containers;
 using Shared.Core.Services;
 using Shared.GameFormats.RigidModel;
 using Shared.TestUtility;
-using Test.GltfImportExport.Exporting.Exporters.RmvToGlft;
 using Test.TestingUtility.TestUtility;
 
 namespace Test.GltfImportExport.Importing.Importers.GltfImporterTest
@@ -51,10 +45,10 @@ namespace Test.GltfImportExport.Importing.Importers.GltfImporterTest
         [Test]
         public void ImportsKarlIntoOneRmvInTheDestinationFolder()
         {
-            var pfs = PackFileSerivceTestHelper.Create(TestData.InputPack);
+            var pfs = PackFileServiceTestHelper.CreateFromFolder(TestData.InputPack);
             using var skeletonLookupHelper = new SkeletonAnimationLookUpHelper(pfs, new Mock<IGlobalEventHub>().Object);
             var importer = new GltfImporter(pfs, skeletonLookupHelper, new RmvMaterialBuilder());
-            var packFileContainer = PackFileContainer.CreatePackFile("new");
+            var packFileContainer = PackFileServiceTestHelper.CreatePackFile("new");
             var settings = new GltfImporterSettings(TestData.InputGtlfFile, "skeletons", packFileContainer, Shared.Core.Settings.GameTypeEnum.Warhammer3, true, true, true, true, true, 20.0f);
 
             var result = importer.Import(settings);
@@ -92,7 +86,7 @@ namespace Test.GltfImportExport.Importing.Importers.GltfImporterTest
             var settings = new GltfImporterSettings(
                 Path.Combine(Path.GetTempPath(), $"{Guid.NewGuid():N}.gltf"),
                 "models",
-                PackFileContainer.CreatePackFile("new"),
+                PackFileServiceTestHelper.CreatePackFile("new"),
                 Shared.Core.Settings.GameTypeEnum.Warhammer3,
                 false,
                 false,
@@ -119,7 +113,7 @@ namespace Test.GltfImportExport.Importing.Importers.GltfImporterTest
         public void TestGltfApiLoad()
         {
             // Arrange 
-            var pfs = PackFileSerivceTestHelper.Create(TestData.InputPack);
+            var pfs = PackFileServiceTestHelper.CreateFromFolder(TestData.InputPack);
 
             var meshBuilder = new GltfMeshBuilder();
             var eventHub = new Mock<IGlobalEventHub>();
@@ -130,7 +124,7 @@ namespace Test.GltfImportExport.Importing.Importers.GltfImporterTest
             var materialBuilder = new RmvMaterialBuilder();
             var sceneLoader = new GltfSceneLoader(standardDialog.Object);
             var skeletonFile = skeletontonLookupHelper.GetSkeletonFileFromName(TestData.Rmv2Expected.skeletonName);
-            var packFileContainer = PackFileContainer.CreatePackFile("new");
+            var packFileContainer = PackFileServiceTestHelper.CreatePackFile("new");
             var settings = new GltfImporterSettings(TestData.InputGtlfFile, "skeletons", packFileContainer, Shared.Core.Settings.GameTypeEnum.Warhammer3, true, true, true, true, true, 20.0f);
 
             // Act....          
@@ -153,7 +147,7 @@ namespace Test.GltfImportExport.Importing.Importers.GltfImporterTest
         public void TestRmvMesgBuilder()
         {
             //  Arrange *
-            var pfs = PackFileSerivceTestHelper.Create(TestData.InputPack);
+            var pfs = PackFileServiceTestHelper.CreateFromFolder(TestData.InputPack);
 
             var meshBuilder = new GltfMeshBuilder();
             var eventHub = new Mock<IGlobalEventHub>();
@@ -164,7 +158,7 @@ namespace Test.GltfImportExport.Importing.Importers.GltfImporterTest
             var materialBuilder = new RmvMaterialBuilder();
             var sceneLoader = new GltfSceneLoader(standardDialog.Object);
             var skeletonFile = skeletontonLookupHelper.GetSkeletonFileFromName(TestData.Rmv2Expected.skeletonName);
-            var packFileContainer = PackFileContainer.CreatePackFile("new");
+            var packFileContainer = PackFileServiceTestHelper.CreatePackFile("new");
             var settings = new GltfImporterSettings(TestData.InputGtlfFile, "skeletons", packFileContainer, Shared.Core.Settings.GameTypeEnum.Warhammer3, true, true, true, true, true, 20.0f);
 
             //  Act 

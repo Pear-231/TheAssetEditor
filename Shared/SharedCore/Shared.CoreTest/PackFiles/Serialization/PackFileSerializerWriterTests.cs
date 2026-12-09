@@ -5,6 +5,7 @@ using Shared.Core.PackFiles.Models.FileSources;
 using Shared.Core.PackFiles.Serialization;
 using Shared.Core.PackFiles.Utility;
 using Shared.Core.Settings;
+using Shared.TestUtility;
 
 namespace Shared.CoreTest.PackFiles.Serialization
 {
@@ -21,9 +22,9 @@ namespace Shared.CoreTest.PackFiles.Serialization
         [Test]
         public void SaveToByteArray_IgnoresFilesConfiguredInContainerSettings()
         {
-            var gameInfo = GameInformationDatabase.GetGameById(GameTypeEnum.Warhammer3);
+            var gameInfo = PackFileServiceTestHelper.PackGame;
             var outputContainerName = @"c:\fullpath\to\ignored-test.pack";
-            var container = PackFileContainer.CreatePackFile("test", "test.pack", PackFileVersion.PFH5);
+            var container = PackFileServiceTestHelper.CreatePackFile("test", "test.pack", PackFileVersion.PFH5);
 
             container.AddOrUpdateFile("folder\\keep.txt", PackFile.CreateFromASCII("keep.txt", "KEEP"));
             container.AddOrUpdateFile("folder\\ignore.txt", PackFile.CreateFromASCII("ignore.txt", "IGNORE"));
@@ -46,9 +47,9 @@ namespace Shared.CoreTest.PackFiles.Serialization
         [Test]
         public void SaveToByteArray_CorruptionDetectionEnabled_AddsDetectionFiles()
         {
-            var gameInfo = GameInformationDatabase.GetGameById(GameTypeEnum.Warhammer3);
+            var gameInfo = PackFileServiceTestHelper.PackGame;
             var outputContainerName = @"c:\fullpath\to\corruption-detection-test.pack";
-            var container = PackFileContainer.CreatePackFile("test", "test.pack", PackFileVersion.PFH5);
+            var container = PackFileServiceTestHelper.CreatePackFile("test", "test.pack", PackFileVersion.PFH5);
             container.PackFileSettings.EnablePackFileCorruptionDetection = true;
             container.AddOrUpdateFile("folder\\keep.txt", PackFile.CreateFromASCII("keep.txt", "KEEP"));
 
@@ -67,9 +68,9 @@ namespace Shared.CoreTest.PackFiles.Serialization
         [Test]
         public void SaveToByteArray_CorruptionDetectionEnabled_ReplacesExistingDetectionFiles()
         {
-            var gameInfo = GameInformationDatabase.GetGameById(GameTypeEnum.Warhammer3);
+            var gameInfo = PackFileServiceTestHelper.PackGame;
             var outputContainerName = @"c:\fullpath\to\corruption-detection-replace-test.pack";
-            var container = PackFileContainer.CreatePackFile("test", "test.pack", PackFileVersion.PFH5);
+            var container = PackFileServiceTestHelper.CreatePackFile("test", "test.pack", PackFileVersion.PFH5);
             container.PackFileSettings.EnablePackFileCorruptionDetection = true;
             container.AddOrUpdateFile(CorruptionDetectionFiles[0].Path, PackFile.CreateFromASCII(Path.GetFileName(CorruptionDetectionFiles[0].Path), "stale"));
 
@@ -89,7 +90,7 @@ namespace Shared.CoreTest.PackFiles.Serialization
         public void SaveToByteArray_TroyPfh6PackWithFlag_SavesAsPfh5()
         {
             var gameInfo = GameInformationDatabase.GetGameById(GameTypeEnum.Troy);
-            var container = PackFileContainer.CreatePackFile("test", "test.pack", PackFileVersion.PFH6);
+            var container = PackFileContainer.CreatePackFile("test", gameInfo.Type, "test.pack", PackFileVersion.PFH6);
             container.Header.ByteMask |= PFHFlags.HAS_INDEX_WITH_TIMESTAMPS;
             container.AddOrUpdateFile("file.txt", PackFile.CreateFromASCII("file.txt", "content"));
 
@@ -142,7 +143,7 @@ namespace Shared.CoreTest.PackFiles.Serialization
 
             // Create packfile with the above files
             var outputContainerName = @"c:\fullpath\to\packfile.pack";
-            var container = PackFileContainer.CreatePackFile("test", "test.pack", outputPackFileVersion);
+            var container = PackFileContainer.CreatePackFile("test", game, "test.pack", outputPackFileVersion);
 
             foreach (var fileInfo in expectedFileInfo)
                 container.AddOrUpdateFile(fileInfo.FilePath, PackFile.CreateFromASCII(fileInfo.FileName, new string(fileInfo.Content, fileInfo.Length)));
@@ -207,13 +208,13 @@ namespace Shared.CoreTest.PackFiles.Serialization
 
         private static (MemoryStream Stream, BinaryWriter Writer, IReadOnlyList<PackFileSourceUpdate> Written) WriteSmallPack()
         {
-            var container = PackFileContainer.CreatePackFile("test", "test.pack", PackFileVersion.PFH5);
+            var container = PackFileServiceTestHelper.CreatePackFile("test", "test.pack", PackFileVersion.PFH5);
             container.AddOrUpdateFile(@"db\units_tables\mymod", PackFile.CreateFromASCII("mymod", new string('D', 300)));
             container.AddOrUpdateFile(@"variantmeshes\unit.rigid_model_v2", PackFile.CreateFromASCII("unit.rigid_model_v2", new string('M', 300)));
 
             var stream = new MemoryStream();
             var writer = new BinaryWriter(stream);
-            var written = PackFileSerializerWriter.SaveToByteArray(VerifyPackName, container, writer, GameInformationDatabase.GetGameById(GameTypeEnum.Warhammer3));
+            var written = PackFileSerializerWriter.SaveToByteArray(VerifyPackName, container, writer, PackFileServiceTestHelper.PackGame);
             return (stream, writer, written);
         }
 
@@ -223,7 +224,7 @@ namespace Shared.CoreTest.PackFiles.Serialization
             var (stream, writer, written) = WriteSmallPack();
             stream.SetLength(stream.Length - 4);
 
-            Assert.Throws<InvalidDataException>(() => PackFileSerializerWriter.VerifyWrittenPack(VerifyPackName, writer, written, GameTypeEnum.Warhammer3));
+            Assert.Throws<InvalidDataException>(() => PackFileSerializerWriter.VerifyWrittenPack(VerifyPackName, writer, written, PackFileServiceTestHelper.PackGame.Type));
         }
 
         [Test]
@@ -235,7 +236,7 @@ namespace Shared.CoreTest.PackFiles.Serialization
                 .Select((x, i) => i == 0 ? x with { NewSource = new PackedFileSource(first.Parent, first.Offset + 1, first.Size, false, first.IsCompressed, first.CompressionFormat, first.UncompressedSize) } : x)
                 .ToList();
 
-            Assert.Throws<InvalidDataException>(() => PackFileSerializerWriter.VerifyWrittenPack(VerifyPackName, writer, shifted, GameTypeEnum.Warhammer3));
+            Assert.Throws<InvalidDataException>(() => PackFileSerializerWriter.VerifyWrittenPack(VerifyPackName, writer, shifted, PackFileServiceTestHelper.PackGame.Type));
         }
 
         [Test]
@@ -244,7 +245,7 @@ namespace Shared.CoreTest.PackFiles.Serialization
             var (_, writer, written) = WriteSmallPack();
             var withExtra = written.Append(written[0] with { Path = @"variantmeshes\not_written.wsmodel" }).ToList();
 
-            Assert.Throws<InvalidDataException>(() => PackFileSerializerWriter.VerifyWrittenPack(VerifyPackName, writer, withExtra, GameTypeEnum.Warhammer3));
+            Assert.Throws<InvalidDataException>(() => PackFileSerializerWriter.VerifyWrittenPack(VerifyPackName, writer, withExtra, PackFileServiceTestHelper.PackGame.Type));
         }
 
         // Writes a pack then parses it by hand, following the layout of the file entries in each version
@@ -255,7 +256,7 @@ namespace Shared.CoreTest.PackFiles.Serialization
         {
             var gameInfo = new GameInformation
             {
-                Type = GameTypeEnum.Unknown,
+                Type = GameTypeEnum.Warhammer3,
                 DisplayName = "Test game",
                 PackFileVersion = version,
                 DefaultCompressionFormat = CompressionFormat.Lz4,
@@ -269,7 +270,7 @@ namespace Shared.CoreTest.PackFiles.Serialization
                 ["noextension"] = new string('C', 1000),
             };
 
-            var container = PackFileContainer.CreatePackFile("test", "test.pack", version);
+            var container = PackFileServiceTestHelper.CreatePackFile("test", "test.pack", version);
             foreach (var (path, content) in files)
                 container.AddOrUpdateFile(path, PackFile.CreateFromASCII(Path.GetFileName(path), content));
 

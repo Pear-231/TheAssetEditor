@@ -14,6 +14,7 @@ namespace Shared.Core.PackFiles
     {
         private readonly ILogger _logger = Logging.Create<PackFileService>();
         private readonly IGlobalEventHub? _globalEventHub;
+        private readonly ApplicationSettingsService _settingsService;
 
         private readonly List<IPackFileContainerInternal> _packFileContainers = [];
         private IPackFileContainerInternal? _packFileContainerSelectedForEdit;
@@ -23,9 +24,10 @@ namespace Shared.Core.PackFiles
         public bool EnableFileLookUpEvents { get; set; } = false;
         public bool EnforceGameFilesMustBeLoaded { get; set; } = true;
 
-        public PackFileService(IGlobalEventHub? globalEventHub)
+        public PackFileService(IGlobalEventHub? globalEventHub, ApplicationSettingsService settingsService)
         {
             _globalEventHub = globalEventHub;
+            _settingsService = settingsService;
         }
 
         internal static IPackFileContainerInternal CastContainer(IPackFileContainer container) => (IPackFileContainerInternal)container;
@@ -60,6 +62,8 @@ namespace Shared.Core.PackFiles
         public IPackFileContainer? AddContainer(IPackFileContainer container, bool setToMainPackIfFirst = false)
         {
             var pf = CastContainer(container);
+            var game = _settingsService.Game;
+            GameInformationDatabase.ValidateGame(game, pf.PackFileSettings.GameVersion);
             if (EnforceGameFilesMustBeLoaded)
             {
                 var caPacksLoaded = _packFileContainers.Count(x => x.IsCaPackFile);
@@ -116,13 +120,16 @@ namespace Shared.Core.PackFiles
             }
         }
 
-        public IPackFileContainer CreateNewPackFileContainer(string name, PackFileVersion packFileVersion, PackFileCAType type, bool setEditablePack = false)
+        public IPackFileContainer CreateNewPackFileContainer(string name, PackFileCAType type, bool setEditablePack = false)
         {
             if (string.IsNullOrWhiteSpace(name))
                 throw new Exception("Name can not be empty");
 
+            var information = _settingsService.Game;
+            var packFileVersion = information.GetPackFileVersion(type);
             var versionString = PackFileVersionConverter.ToString(packFileVersion);
-            var newPackFile = PackFileContainer.CreatePackFile(name, null, packFileVersion);
+            var newPackFile = PackFileContainer.CreatePackFile(name, information.Type, null, packFileVersion);
+            newPackFile.Header.ByteMask = (int)type;
 
             _logger.Here().Information($"Creating new pack file container '{name}' with version '{versionString}' and type '{type}'");
             AddContainerInternal(newPackFile, setEditablePack);
@@ -132,6 +139,8 @@ namespace Shared.Core.PackFiles
 
         public void AddFilesToPack(IPackFileContainer container, List<NewPackFileEntry> newFiles)
         {
+            var game = _settingsService.Game;
+            GameInformationDatabase.ValidateGame(game, container.PackFileSettings.GameVersion);
             var pf = CastContainer(container);
             if (pf.IsReadOnly)
                 throw new Exception("Can not add files to readonly pack file");
@@ -144,6 +153,9 @@ namespace Shared.Core.PackFiles
 
         public void CopyFileFromOtherPackFile(IPackFileContainer source, string path, IPackFileContainer target)
         {
+            var game = _settingsService.Game;
+            GameInformationDatabase.GetGameById(source.PackFileSettings.GameVersion);
+            GameInformationDatabase.ValidateGame(game, target.PackFileSettings.GameVersion);
             var pf = CastContainer(target);
             if (pf.IsReadOnly)
                 throw new Exception("Can not add files to readonly pack file");
@@ -218,11 +230,13 @@ namespace Shared.Core.PackFiles
 
         public void ReloadPackContainer(IPackFileContainer pf)
         {
+            var game = _settingsService.Game;
+            GameInformationDatabase.ValidateGame(game, pf.PackFileSettings.GameVersion);
             if (CastContainer(pf) is not PackFileContainer container)
                 throw new InvalidOperationException($"Only packs opened from a .pack file can be reloaded ('{DescribeContainer(pf)}')");
 
             _logger.Here().Information($"Reloading '{DescribeContainer(container)}' from disk");
-            var keptUnsaved = container.ReloadFromDisk();
+            var keptUnsaved = container.ReloadFromDisk(game.Type);
             _logger.Here().Information($"Reloaded '{DescribeContainer(container)}': {container.GetFileCount()} files, {keptUnsaved.Count} unsaved AE edit(s) kept");
             _globalEventHub?.PublishGlobalEvent(new PackFileContainerReloadedEvent(container, keptUnsaved));
         }
@@ -266,6 +280,8 @@ namespace Shared.Core.PackFiles
 
         public void DeleteFolder(IPackFileContainer pf, string folder)
         {
+            var game = _settingsService.Game;
+            GameInformationDatabase.ValidateGame(game, pf.PackFileSettings.GameVersion);
             var container = CastContainer(pf);
             if (container.IsReadOnly)
                 throw new Exception("Can not delete folder inside readonly pack file");
@@ -277,6 +293,8 @@ namespace Shared.Core.PackFiles
 
         public void DeleteFile(IPackFileContainer pf, PackFile file)
         {
+            var game = _settingsService.Game;
+            GameInformationDatabase.ValidateGame(game, pf.PackFileSettings.GameVersion);
             var container = CastContainer(pf);
             if (container.IsReadOnly)
                 throw new Exception("Can not delete files inside readonly pack file");
@@ -288,6 +306,8 @@ namespace Shared.Core.PackFiles
 
         public void MoveFile(IPackFileContainer pf, PackFile file, string newFolderPath)
         {
+            var game = _settingsService.Game;
+            GameInformationDatabase.ValidateGame(game, pf.PackFileSettings.GameVersion);
             var container = CastContainer(pf);
             if (container.IsReadOnly)
                 throw new Exception("Can not move files inside readonly pack file");
@@ -301,6 +321,8 @@ namespace Shared.Core.PackFiles
 
         public void RenameDirectory(IPackFileContainer pf, string currentNodeName, string newName)
         {
+            var game = _settingsService.Game;
+            GameInformationDatabase.ValidateGame(game, pf.PackFileSettings.GameVersion);
             var container = CastContainer(pf);
             if (container.IsReadOnly)
                 throw new Exception("Can not rename in readonly pack file");
@@ -315,6 +337,8 @@ namespace Shared.Core.PackFiles
 
         public void RenameFile(IPackFileContainer pf, PackFile file, string newName)
         {
+            var game = _settingsService.Game;
+            GameInformationDatabase.ValidateGame(game, pf.PackFileSettings.GameVersion);
             var container = CastContainer(pf);
             if (container.IsReadOnly)
                 throw new Exception("Can not rename file in readonly pack file");
@@ -333,6 +357,8 @@ namespace Shared.Core.PackFiles
             var pf = _packFileContainerSelectedForEdit;
             if (pf == null)
                 throw new Exception("No editable pack file is set");
+            var game = _settingsService.Game;
+            GameInformationDatabase.ValidateGame(game, pf.PackFileSettings.GameVersion);
             if (pf.IsReadOnly)
                 throw new Exception("Can not save readonly pack file");
 
@@ -342,8 +368,10 @@ namespace Shared.Core.PackFiles
             _globalEventHub?.PublishGlobalEvent(new PackFileSavedEvent(file));
         }
 
-        public void SavePackContainer(IPackFileContainer pf, string path, bool createBackup, GameInformation gameInformation)
+        public void SavePackContainer(IPackFileContainer pf, string path, bool createBackup)
         {
+            var gameInformation = _settingsService.Game;
+            GameInformationDatabase.ValidateGame(gameInformation, pf.PackFileSettings.GameVersion);
             var container = CastContainer(pf);
             if (container.IsReadOnly)
                 throw new Exception("Can not save readonly pack file");

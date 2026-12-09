@@ -1,12 +1,11 @@
-﻿using Editors.Shared.Core.ImportExport.Importing;
-using Editors.GltfImportExport.Importing;
+﻿using Editors.GltfImportExport.Importing;
 using Editors.GltfImportExport.Importing.Importers.GltfToRmv;
 using Editors.GltfImportExport.Importing.Presentation.RmvToGltf;
+using Editors.Shared.Core.ImportExport.Importing;
 using Shared.Core.PackFiles.Models;
 using Shared.Core.PackFiles.Models.FileSources;
-using Shared.Core.PackFiles.Models.Containers;
-using Shared.Core.Services;
 using Shared.Core.Settings;
+using Shared.TestUtility;
 using SharpGLTF.Schema2;
 
 namespace Test.GltfImportExport.Importing.Presentation;
@@ -158,7 +157,7 @@ public class GltfToRmvImporterViewModelTests
         {
             File.WriteAllBytes(inputPath, []);
             viewModel.Initialize(
-                PackFileContainer.CreatePackFile("test"),
+                PackFileServiceTestHelper.CreatePackFile("test"),
                 "models",
                 inputPath);
 
@@ -186,7 +185,7 @@ public class GltfToRmvImporterViewModelTests
         {
             File.WriteAllBytes(inputPath, []);
             viewModel.Initialize(
-                PackFileContainer.CreatePackFile("test"),
+                PackFileServiceTestHelper.CreatePackFile("test"),
                 "models",
                 inputPath);
             var importTask = viewModel.ImportAsync();

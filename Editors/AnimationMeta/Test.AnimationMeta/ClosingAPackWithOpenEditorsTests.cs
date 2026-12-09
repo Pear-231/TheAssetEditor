@@ -1,4 +1,4 @@
-using AssetEditor.Services;
+﻿using AssetEditor.Services;
 using Editors.AnimationMeta;
 using Editors.AnimationMeta.Presentation;
 using Microsoft.Extensions.DependencyInjection;

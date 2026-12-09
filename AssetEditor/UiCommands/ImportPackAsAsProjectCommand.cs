@@ -5,7 +5,6 @@ using Shared.Core.PackFiles;
 using Shared.Core.PackFiles.Models;
 using Shared.Core.PackFiles.Utility;
 using Shared.Core.Services;
-using Shared.Core.Settings;
 
 namespace AssetEditor.UiCommands
 {
@@ -15,20 +14,17 @@ namespace AssetEditor.UiCommands
         private readonly IPackFileContainerLoader _packFileContainerLoader;
         private readonly ISystemFolderContainerFactory _systemFolderContainerFactory;
         private readonly IStandardDialogs _standardDialogs;
-        private readonly ApplicationSettingsService _applicationSettingsService;
 
         public ImportPackAsAsProjectCommand(
             IPackFileService packFileService,
             IPackFileContainerLoader packFileContainerLoader,
             ISystemFolderContainerFactory systemFolderContainerFactory,
-            IStandardDialogs standardDialogs,
-            ApplicationSettingsService applicationSettingsService)
+            IStandardDialogs standardDialogs)
         {
             _packFileService = packFileService;
             _packFileContainerLoader = packFileContainerLoader;
             _systemFolderContainerFactory = systemFolderContainerFactory;
             _standardDialogs = standardDialogs;
-            _applicationSettingsService = applicationSettingsService;
         }
 
         public void Execute()
@@ -84,8 +80,6 @@ namespace AssetEditor.UiCommands
             }
 
             var systemContainer = _systemFolderContainerFactory.Create(destinationFolder);
-            if (systemContainer.PackFileSettings.GameVersion == GameTypeEnum.Unknown)
-                systemContainer.PackFileSettings.GameVersion = _applicationSettingsService.CurrentSettings.CurrentGame;
 
             systemContainer.PackFileSettings.SaveLocationPath = outputPackPath;
             systemContainer.PackFileSettings.EnablePackFileCorruptionDetection = window.EnablePackFileCorruptionDetection;

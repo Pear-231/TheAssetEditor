@@ -1,6 +1,7 @@
 ﻿using Shared.Core.PackFiles.Models.Containers;
 using Shared.Core.PackFiles.Models.FileSources;
 using Shared.Core.Settings;
+using Shared.TestUtility;
 
 namespace Shared.CoreTest.PackFiles.Models.Containers
 {
@@ -20,10 +21,10 @@ namespace Shared.CoreTest.PackFiles.Models.Containers
                     dbFilePath: dbFilePath,
                     systemFilePath: @"c:\game\data",
                     sourcePackFilePath: @"c:\game\data\pack1.pack",
-                    gameVersion: GameTypeEnum.Warhammer3);
+                    gameVersion: PackFileServiceTestHelper.PackGame.Type);
 
                 Assert.That(container.PackFileSettings.SaveLocationPath, Is.EqualTo(dbFilePath));
-                Assert.That(container.PackFileSettings.GameVersion, Is.EqualTo(GameTypeEnum.Warhammer3));
+                Assert.That(container.PackFileSettings.GameVersion, Is.EqualTo(PackFileServiceTestHelper.PackGame.Type));
             }
             finally
             {

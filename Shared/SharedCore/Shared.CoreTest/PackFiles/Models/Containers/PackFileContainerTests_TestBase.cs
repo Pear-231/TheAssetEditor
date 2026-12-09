@@ -3,7 +3,7 @@ using Shared.Core.PackFiles.Models.Containers;
 using Shared.Core.PackFiles.Models.FileSources;
 using Shared.Core.PackFiles.Utility;
 using Shared.Core.Services;
-using Shared.Core.Settings;
+using Shared.TestUtility;
 
 namespace Shared.CoreTest.PackFiles.Models.Containers
 {
@@ -49,7 +49,7 @@ namespace Shared.CoreTest.PackFiles.Models.Containers
         {
             if (_containerType == typeof(CachedPackFileContainer))
             {
-                _container = CachedPackFileContainer.CreateFromFileList("TestCache", TestFiles, useInMemoryDb: true, systemFilePath: @"c:\game\data", sourcePackFilePath: @"c:\game\data\pack1.pack");
+                _container = CachedPackFileContainer.CreateFromFileList("TestCache", TestFiles, useInMemoryDb: true, systemFilePath: @"c:\game\data", sourcePackFilePath: @"c:\game\data\pack1.pack", gameVersion: PackFileServiceTestHelper.PackGame.Type);
             }
             else if (_containerType == typeof(SystemFolderContainer))
             {
@@ -66,12 +66,12 @@ namespace Shared.CoreTest.PackFiles.Models.Containers
                     File.WriteAllBytes(absolutePath, content);
                 }
 
-                _container = new SystemFolderContainer(_tempDir, new FileSystemAccess());
+                _container = PackFileServiceTestHelper.OpenProject(_tempDir, new FileSystemAccess());
             }
             else
             {
-                var parent = new PackedFileSourceParent { FilePath = @"c:\game\data\pack1.pack", GameType = GameTypeEnum.Warhammer3 };
-                var sourceContainer = PackFileContainer.CreateCaPackFile("TestCache", @"c:\game\data");
+                var parent = new PackedFileSourceParent { FilePath = @"c:\game\data\pack1.pack", GameType = PackFileServiceTestHelper.PackGame.Type };
+                var sourceContainer = PackFileServiceTestHelper.CreateGamePack("TestCache", @"c:\game\data");
                 sourceContainer.SourcePackFilePaths.Add(@"c:\game\data\pack1.pack");
 
                 foreach (var file in TestFiles)

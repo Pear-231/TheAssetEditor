@@ -1,9 +1,7 @@
 ﻿using System.IO;
-using Serilog;
 using Shared.Core.ErrorHandling;
 using Shared.Core.PackFiles;
 using Shared.Core.PackFiles.ErrorHandling;
-using Shared.Core.PackFiles.Models.Containers;
 using Shared.Core.PackFiles.Models;
 using Shared.Core.Services;
 using Shared.Core.Settings;
@@ -79,8 +77,7 @@ namespace Shared.Ui.BaseDialogs.PackFileTree.ContextMenu.Commands
 
         private void Save(IPackFileContainer container, string systemPath, string packDescription)
         {
-            var gameInformation = GameInformationDatabase.GetGameById(applicationSettingsService.CurrentSettings.CurrentGame);
-            var backupFailure = TrySave(container, systemPath, packDescription, ShouldKeepBackup(container), gameInformation);
+            var backupFailure = TrySave(container, systemPath, packDescription, ShouldKeepBackup(container));
             if (backupFailure == null)
                 return;
 
@@ -93,7 +90,7 @@ namespace Shared.Ui.BaseDialogs.PackFileTree.ContextMenu.Commands
                 return;
             }
 
-            TrySave(container, systemPath, packDescription, false, gameInformation);
+            TrySave(container, systemPath, packDescription, false);
         }
 
         // A .pack edited directly keeps its previous version as .pack1 on its first save. A project's
@@ -107,14 +104,14 @@ namespace Shared.Ui.BaseDialogs.PackFileTree.ContextMenu.Commands
         }
 
         // Shows any error except a failed backup, which is returned so the user can be asked about it
-        private PackBackupFailedException? TrySave(IPackFileContainer container, string systemPath, string packDescription, bool createBackup, GameInformation gameInformation)
+        private PackBackupFailedException? TrySave(IPackFileContainer container, string systemPath, string packDescription, bool createBackup)
         {
             using (standardDialogs.ShowWaitCursor())
             {
                 try
                 {
                     _logger.Here().Information($"Saving pack file container '{packDescription}' to '{systemPath}'");
-                    packFileService.SavePackContainer(container, systemPath, createBackup, gameInformation);
+                    packFileService.SavePackContainer(container, systemPath, createBackup);
                     _logger.Here().Information($"Saved pack file container '{packDescription}' to '{systemPath}'");
                     return null;
                 }

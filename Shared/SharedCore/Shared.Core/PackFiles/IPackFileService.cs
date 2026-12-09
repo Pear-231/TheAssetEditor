@@ -1,5 +1,4 @@
 ﻿using Shared.Core.PackFiles.Models;
-using Shared.Core.Settings;
 
 namespace Shared.Core.PackFiles
 {
@@ -11,7 +10,7 @@ namespace Shared.Core.PackFiles
         IPackFileContainer? AddContainer(IPackFileContainer container, bool setToMainPackIfFirst = false);
         void AddFilesToPack(IPackFileContainer container, List<NewPackFileEntry> newFiles);
         void CopyFileFromOtherPackFile(IPackFileContainer source, string path, IPackFileContainer target);
-        IPackFileContainer CreateNewPackFileContainer(string name, PackFileVersion packFileVersion, PackFileCAType type, bool setEditablePack = false);
+        IPackFileContainer CreateNewPackFileContainer(string name, PackFileCAType type, bool setEditablePack = false);
         void DeleteFile(IPackFileContainer pf, PackFile file);
         void DeleteFolder(IPackFileContainer pf, string folder);
         PackFile? FindFile(string path, IPackFileContainer? container = null);
@@ -26,7 +25,7 @@ namespace Shared.Core.PackFiles
         void SaveFile(PackFile file, byte[] data);
         // createBackup: a .pack edited directly keeps the version it replaces as <name>.pack1 on its first save
         // after opening or reloading, and throws PackBackupFailedException, with nothing written, if it can't
-        void SavePackContainer(IPackFileContainer pf, string path, bool createBackup, GameInformation gameInformation);
+        void SavePackContainer(IPackFileContainer pf, string path, bool createBackup);
         void SetEditablePack(IPackFileContainer? pf);
         void UnloadPackContainer(IPackFileContainer pf);
 

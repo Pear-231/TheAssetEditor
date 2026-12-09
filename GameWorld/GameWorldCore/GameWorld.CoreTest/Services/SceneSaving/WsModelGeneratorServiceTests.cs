@@ -42,16 +42,15 @@ namespace GameWorld.Core.Test.Services.SceneSaving
         [SetUp]
         public void Setup()
         {
-            _pfs = TestPackFileService.Create();
-            _vanillaPack = _pfs.CreateNewPackFileContainer("vanilla", PackFileVersion.PFH5, PackFileCAType.RELEASE, false);
+            _pfs = PackFileServiceTestHelper.Create();
+            _vanillaPack = _pfs.CreateNewPackFileContainer("vanilla", PackFileCAType.RELEASE, false);
             _vanillaPack.IsCaPackFile = true;
-            _otherPack = _pfs.CreateNewPackFileContainer("other_mod", PackFileVersion.PFH5, PackFileCAType.MOD, false);
+            _otherPack = _pfs.CreateNewPackFileContainer("other_mod", PackFileCAType.MOD, false);
             _otherPack.IsReadOnly = true;
-            _vanillaPack.PackFileSettings.GameVersion = _game;
-            _warhammer2Pack = _pfs.CreateNewPackFileContainer("warhammer2", PackFileVersion.PFH5, PackFileCAType.RELEASE, false);
+            _warhammer2Pack = _pfs.CreateNewPackFileContainer("warhammer2", PackFileCAType.RELEASE, false);
             _warhammer2Pack.IsCaPackFile = true;
             _warhammer2Pack.PackFileSettings.GameVersion = GameTypeEnum.Warhammer2;
-            _editablePack = _pfs.CreateNewPackFileContainer("output", PackFileVersion.PFH5, PackFileCAType.MOD, true);
+            _editablePack = _pfs.CreateNewPackFileContainer("output", PackFileCAType.MOD, true);
 
             _saveService = new FileSaveService(_pfs, null, MockScopedLogger.Create());
             _generator = new WsModelGeneratorService(_pfs, _saveService, MockScopedLogger.Create());
@@ -104,7 +103,9 @@ namespace GameWorld.Core.Test.Services.SceneSaving
             var isCaPackFile = pack.IsCaPackFile;
             pack.IsCaPackFile = false;
             pack.IsReadOnly = false;
-            _pfs.AddFilesToPack(pack, [new NewPackFileEntry(folder, file)]);
+            var settings = new ApplicationSettingsService(pack.PackFileSettings.GameVersion);
+            var service = PackFileServiceTestHelper.Create(settingsService: settings);
+            service.AddFilesToPack(pack, [new NewPackFileEntry(folder, file)]);
             pack.IsReadOnly = true;
             pack.IsCaPackFile = isCaPackFile;
         }
@@ -126,10 +127,11 @@ namespace GameWorld.Core.Test.Services.SceneSaving
             return materialPath;
         }
 
-        // As the scene loader does for a mesh whose wsmodel material loaded
-        CapabilityMaterial LoadMaterial(string materialPath, UiVertexFormat vertexFormat = UiVertexFormat.Weighted)
+        // As the scene loader does for a mesh whose wsmodel material loaded. Another game's pack must be named:
+        // a lookup by path alone only searches the active game's packs
+        CapabilityMaterial LoadMaterial(string materialPath, UiVertexFormat vertexFormat = UiVertexFormat.Weighted, IPackFileContainer? container = null)
         {
-            var file = _pfs.FindFile(materialPath);
+            var file = _pfs.FindFile(materialPath, container);
             Assert.That(file, Is.Not.Null);
             var material = _materialFactory.Create(null!, new WsModelMaterialFile(file!));
             material.RememberLoadedFrom(materialPath, vertexFormat);
@@ -325,10 +327,10 @@ namespace GameWorld.Core.Test.Services.SceneSaving
         [Test]
         public void OtherGamesMaterial_Unchanged_IsGeneratedIntoTheMod()
         {
-            // File > Open Warhammer2 packs, to port a WH2 model to WH3
+            // Simulate a material reference retained from a different game.
             var warhammer2Path = AddVanillaMaterial("karl_body", "textures/karl_body.dds", pack: _warhammer2Pack);
 
-            Save(ElephantModel, ("shield", LoadMaterial(warhammer2Path)));
+            Save(ElephantModel, ("shield", LoadMaterial(warhammer2Path, container: _warhammer2Pack)));
 
             Assert.That(GetMaterialPath(ElephantModel, 0), Is.Not.EqualTo(warhammer2Path));
             Assert.That(GetShader(ElephantModel), Is.EqualTo("shaders/weighted2_character.xml.shader"));

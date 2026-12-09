@@ -16,7 +16,6 @@ using Shared.Core.Plugins;
 using Shared.Core.Services;
 using Shared.Core.Settings;
 using Shared.Core.ToolCreation;
-using Shared.Ui.BaseDialogs.StandardDialog;
 using Shared.Ui.Common.MenuSystem;
 using Test.TestingUtility.TestUtility;
 
@@ -122,13 +121,14 @@ namespace Test.TestingUtility.Shared
             PackFileService.AddContainer(container);
 
             if (createOutputPackFile)
-                return PackFileService.CreateNewPackFileContainer("TestOutput", PackFileVersion.PFH5, PackFileCAType.MOD, true);
+                return PackFileService.CreateNewPackFileContainer("TestOutput", PackFileCAType.MOD, true);
             return null;
         }
 
         public IPackFileContainer? CreateCaContainer()
         {
-            var caConainter = PackFileContainer.CreateCaPackFile("CA", @"c:\files\game\ca.pack");
+            var game = ServiceProvider.GetRequiredService<ApplicationSettingsService>().Game.Type;
+            var caConainter = PackFileContainer.CreateCaPackFile("CA", game, @"c:\files\game\ca.pack");
             PackFileService.AddContainer(caConainter, false);
             return caConainter;
         }
@@ -150,13 +150,13 @@ namespace Test.TestingUtility.Shared
 
         public IPackFileContainer CreateOutputPack()
         {
-            return PackFileService.CreateNewPackFileContainer("TestOutput", PackFileVersion.PFH5, PackFileCAType.MOD, true);
+            return PackFileService.CreateNewPackFileContainer("TestOutput", PackFileCAType.MOD, true);
         }
 
 
         public IPackFileContainer CreateEmptyPackFile(string packFileName, bool setAsEditable)
         {
-            return PackFileService.CreateNewPackFileContainer(packFileName, PackFileVersion.PFH5, PackFileCAType.MOD, setAsEditable);
+            return PackFileService.CreateNewPackFileContainer(packFileName, PackFileCAType.MOD, setAsEditable);
         }
 
         public void Dispose()
@@ -171,7 +171,7 @@ namespace Test.TestingUtility.Shared
             Replace<IKeyboardComponent>(services, _ => new Mock<IKeyboardComponent>().Object);
             Replace<IMouseComponent>(services, _ => new Mock<IMouseComponent>().Object);
             Replace<IWindowsKeyboard>(services, _ => new TestKeyboard());
-            Replace<ISystemFolderContainerFactory>(services, _ => new FolderSnapshotContainerFactory());
+            Replace<ISystemFolderContainerFactory>(services, provider => new FolderSnapshotContainerFactory(provider.GetRequiredService<ApplicationSettingsService>()));
 
             Dialogs = new Mock<IStandardDialogs>();
             Replace<IStandardDialogs>(services, _ => Dialogs.Object);

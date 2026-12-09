@@ -4,7 +4,6 @@ using Shared.Core.Events;
 using Shared.Core.PackFiles;
 using Shared.Core.PackFiles.Utility;
 using Shared.Core.Services;
-using Shared.Core.Settings;
 
 namespace AssetEditor.UiCommands
 {
@@ -13,18 +12,15 @@ namespace AssetEditor.UiCommands
         private readonly IPackFileService _packFileService;
         private readonly IStandardDialogs _standardDialogs;
         private readonly ISystemFolderContainerFactory _systemFolderContainerFactory;
-        private readonly ApplicationSettingsService _applicationSettingsService;
 
         public CreateNewProjectCommand(
             IPackFileService packFileService,
             IStandardDialogs standardDialogs,
-            ISystemFolderContainerFactory systemFolderContainerFactory,
-            ApplicationSettingsService applicationSettingsService)
+            ISystemFolderContainerFactory systemFolderContainerFactory)
         {
             _packFileService = packFileService;
             _standardDialogs = standardDialogs;
             _systemFolderContainerFactory = systemFolderContainerFactory;
-            _applicationSettingsService = applicationSettingsService;
         }
 
         public void Execute()
@@ -54,8 +50,6 @@ namespace AssetEditor.UiCommands
             var folderPack = _systemFolderContainerFactory.Create(window.SelectedFolderPath);
             folderPack.PackFileSettings.SaveLocationPath = outputPath;
             folderPack.PackFileSettings.EnablePackFileCorruptionDetection = window.EnablePackFileCorruptionDetection;
-            if (folderPack.PackFileSettings.GameVersion == GameTypeEnum.Unknown)
-                folderPack.PackFileSettings.GameVersion = _applicationSettingsService.CurrentSettings.CurrentGame;
             folderPack.SaveSettings();
             // Refused, e.g. already open or no game packs loaded: don't make a project that isn't loaded the editable pack
             if (_packFileService.AddContainer(folderPack) == null)

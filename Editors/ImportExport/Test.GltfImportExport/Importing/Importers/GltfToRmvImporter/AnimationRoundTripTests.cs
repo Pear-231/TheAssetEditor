@@ -1,4 +1,4 @@
-using Editors.GltfImportExport.Exporting.Exporters.RmvToGltf;
+﻿using Editors.GltfImportExport.Exporting.Exporters.RmvToGltf;
 using Editors.GltfImportExport.Exporting.Exporters.RmvToGltf.Helpers;
 using Editors.GltfImportExport.Importing.Importers.GltfToRmv;
 using Editors.GltfImportExport.Importing.Importers.GltfToRmv.Helper;
@@ -7,8 +7,6 @@ using GameWorld.Core.Services;
 using Moq;
 using Shared.Core.PackFiles.Models;
 using Shared.Core.PackFiles.Models.FileSources;
-using Shared.Core.PackFiles.Models.Containers;
-using Shared.Core.Services;
 using Shared.Core.Settings;
 using Shared.GameFormats.Animation;
 using Shared.GameFormats.RigidModel;
@@ -34,7 +32,7 @@ public class AnimationRoundTripTests
     [Test]
     public void ExportThenImport_RealHumanoidAnimation_PreservesLocalBoneTransforms()
     {
-        var packFileService = PackFileSerivceTestHelper.Create(
+        var packFileService = PackFileServiceTestHelper.CreateFromFolder(
             PathHelper.GetDataFolder("Data\\Karl_and_celestialgeneral_Pack"));
         var skeletonPackFile = packFileService.FindFile(SkeletonPath);
         var animationPackFile = packFileService.FindFile(AnimationPath);
@@ -67,7 +65,7 @@ public class AnimationRoundTripTests
                 modelRoot,
                 skeleton.Header.SkeletonName,
                 originalAnimation.Header.FrameRate,
-                PackFileContainer.CreatePackFile("roundtrip"),
+                PackFileServiceTestHelper.CreatePackFile("roundtrip"),
                 "animations"),
             skeleton,
             modelRoot.LogicalAnimations.Single());
@@ -78,7 +76,7 @@ public class AnimationRoundTripTests
     [Test]
     public void ExportThenImport_RealHumanoidModel_PreservesNumericDataAndDoesNotCopySkeleton()
     {
-        var packFileService = PackFileSerivceTestHelper.Create(
+        var packFileService = PackFileServiceTestHelper.CreateFromFolder(
             PathHelper.GetDataFolder(@"Data\Karl_and_celestialgeneral_Pack"));
         var modelPackFile = packFileService.FindFile(ModelPath);
         var skeletonPackFile = packFileService.FindFile(SkeletonPath);
@@ -126,7 +124,7 @@ public class AnimationRoundTripTests
             exporter.Export(exportSettings);
             sceneSaver.ModelRoot!.SaveGLB(glbPath);
 
-            var destination = PackFileContainer.CreatePackFile("roundtrip");
+            var destination = PackFileServiceTestHelper.CreatePackFile("roundtrip");
             var importer = new GltfImporter(
                 packFileService,
                 skeletonLookup.Object,
@@ -183,7 +181,7 @@ public class AnimationRoundTripTests
     [Test]
     public void ExportThenImport_NonUnitBindQuaternion_DoesNotCreateBoneScale()
     {
-        var packFileService = PackFileSerivceTestHelper.Create(
+        var packFileService = PackFileServiceTestHelper.CreateFromFolder(
             PathHelper.GetDataFolder("Data\\Karl_and_celestialgeneral_Pack"));
         var skeleton = CreateSkeletonWithNonUnitBindQuaternion();
         var modelRoot = ModelRoot.CreateModel();
@@ -206,7 +204,7 @@ public class AnimationRoundTripTests
         try
         {
             modelRoot.SaveGLB(glbPath);
-            var destination = PackFileContainer.CreatePackFile("roundtrip");
+            var destination = PackFileServiceTestHelper.CreatePackFile("roundtrip");
             var importer = new GltfImporter(
                 packFileService,
                 Mock.Of<ISkeletonAnimationLookUpHelper>(),
@@ -246,7 +244,7 @@ public class AnimationRoundTripTests
     [Test]
     public void ExportThenImport_NonUnitAnimationQuaternion_DoesNotCreateBoneScale()
     {
-        var packFileService = PackFileSerivceTestHelper.Create(
+        var packFileService = PackFileServiceTestHelper.CreateFromFolder(
             PathHelper.GetDataFolder("Data\\Karl_and_celestialgeneral_Pack"));
         var skeleton = CreateSingleBoneAnimation(1.0f);
         var animation = CreateSingleBoneAnimation(0.99995f);
@@ -282,7 +280,7 @@ public class AnimationRoundTripTests
                 modelRoot,
                 skeleton.Header.SkeletonName,
                 animation.Header.FrameRate,
-                PackFileContainer.CreatePackFile("roundtrip"),
+                PackFileServiceTestHelper.CreatePackFile("roundtrip"),
                 "animations"),
             skeleton,
             gltfAnimation);
@@ -308,7 +306,7 @@ public class AnimationRoundTripTests
     [Test]
     public void ExportThenImport_ClipNamedAfterAnimFile_DoesNotDoubleTheExtension()
     {
-        var packFileService = PackFileSerivceTestHelper.Create(
+        var packFileService = PackFileServiceTestHelper.CreateFromFolder(
             PathHelper.GetDataFolder("Data\\Karl_and_celestialgeneral_Pack"));
         var skeleton = CreateSingleBoneAnimation(1.0f);
         var animationBytes = AnimationFile.ConvertToBytes(CreateSingleBoneAnimation(1.0f));
@@ -331,7 +329,7 @@ public class AnimationRoundTripTests
         try
         {
             modelRoot.SaveGLB(glbPath);
-            var destination = PackFileContainer.CreatePackFile("roundtrip");
+            var destination = PackFileServiceTestHelper.CreatePackFile("roundtrip");
             var skeletonLookup = new Mock<ISkeletonAnimationLookUpHelper>();
             skeletonLookup
                 .Setup(lookup => lookup.GetSkeletonFileFromName("single_bone"))

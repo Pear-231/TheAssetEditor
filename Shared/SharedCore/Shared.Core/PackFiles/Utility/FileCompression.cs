@@ -250,6 +250,7 @@ namespace Shared.Core.PackFiles.Utility
 
         public static CompressionFormat GetCompressionFormat(GameInformation gameInformation, string fileName)
         {
+            GameInformationDatabase.GetGameById(gameInformation.Type);
             if (!gameInformation.SupportsCompression())
                 return CompressionFormat.None;
 

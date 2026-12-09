@@ -1,4 +1,4 @@
-using GameWorld.Core.Animation;
+﻿using GameWorld.Core.Animation;
 using GameWorld.Core.Services;
 using Microsoft.Xna.Framework;
 using Moq;
@@ -6,11 +6,11 @@ using Shared.ByteParsing;
 using Shared.Core.Events;
 using Shared.Core.PackFiles;
 using Shared.Core.PackFiles.Models;
-using Shared.Core.PackFiles.Models.Containers;
 using Shared.Core.PackFiles.Models.FileSources;
 using Shared.Core.PackFiles.Utility;
 using Shared.GameFormats.Animation;
 using Shared.GameFormats.RigidModel.Transforms;
+using Shared.TestUtility;
 
 namespace GameWorld.Core.Test.Services
 {
@@ -76,9 +76,9 @@ namespace GameWorld.Core.Test.Services
 
         static SkeletonAnimationLookUpHelper Create(HeldSource held)
         {
-            var loaded = PackFileContainer.CreatePackFile("loaded");
+            var loaded = PackFileServiceTestHelper.CreatePackFile("loaded");
             loaded.AddOrUpdateFile(LoadedAnimation, new PackFile("idle.anim", new MemorySource(AnimBytes("human_skeleton"))));
-            var heldPack = PackFileContainer.CreatePackFile("held");
+            var heldPack = PackFileServiceTestHelper.CreatePackFile("held");
             heldPack.AddOrUpdateFile(HeldAnimation, new PackFile("idle.anim", held));
 
             var packFileService = new Mock<IPackFileService>(MockBehavior.Strict);
@@ -107,10 +107,10 @@ namespace GameWorld.Core.Test.Services
         [Test]
         public async Task InitialLoad_IndexesTheNextPack_AfterShortAndEmptyAnimations()
         {
-            var broken = PackFileContainer.CreatePackFile("broken");
+            var broken = PackFileServiceTestHelper.CreatePackFile("broken");
             broken.AddOrUpdateFile(@"animations\battle\new\empty.anim", new PackFile("empty.anim", new MemorySource([])));
             broken.AddOrUpdateFile(@"animations\battle\new\stub.anim", new PackFile("stub.anim", new MemorySource([1, 2, 3])));
-            var good = PackFileContainer.CreatePackFile("good");
+            var good = PackFileServiceTestHelper.CreatePackFile("good");
             good.AddOrUpdateFile(LoadedAnimation, new PackFile("idle.anim", new MemorySource(AnimBytes("human_skeleton"))));
             var packFileService = new Mock<IPackFileService>(MockBehavior.Strict);
             packFileService.Setup(x => x.GetAllPackfileContainers()).Returns([broken, good]);
@@ -125,9 +125,9 @@ namespace GameWorld.Core.Test.Services
         [Test]
         public async Task InitialLoad_IndexesTheNextPack_AfterOneThatCantBeRead()
         {
-            var unreadable = PackFileContainer.CreatePackFile("unreadable");
+            var unreadable = PackFileServiceTestHelper.CreatePackFile("unreadable");
             unreadable.AddOrUpdateFile(@"animations\battle\gone\idle.anim", new PackFile("idle.anim", new UnreadableSource()));
-            var good = PackFileContainer.CreatePackFile("good");
+            var good = PackFileServiceTestHelper.CreatePackFile("good");
             good.AddOrUpdateFile(LoadedAnimation, new PackFile("idle.anim", new MemorySource(AnimBytes("human_skeleton"))));
             var packFileService = new Mock<IPackFileService>(MockBehavior.Strict);
             packFileService.Setup(x => x.GetAllPackfileContainers()).Returns([unreadable, good]);
