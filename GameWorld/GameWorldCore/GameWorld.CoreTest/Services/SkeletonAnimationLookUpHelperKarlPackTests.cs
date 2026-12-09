@@ -24,7 +24,7 @@ namespace GameWorld.Core.Test.Services
             var containers = new List<IPackFileContainer>();
 
             var packFileService = new Mock<IPackFileService>(MockBehavior.Strict);
-            packFileService.Setup(x => x.GetAllPackfileContainers())
+            packFileService.Setup(x => x.GetActiveGamePackFileContainers())
                 .Returns(() => containers.ToList());
 
             var settingsService = new ApplicationSettingsService(GameTypeEnum.Warhammer3);

@@ -2,7 +2,6 @@
 using System.Collections.ObjectModel;
 using System.Diagnostics;
 using System.IO;
-using Serilog;
 using Shared.Core.Events;
 using Shared.Core.PackFiles;
 using Shared.Core.PackFiles.Events;
@@ -72,6 +71,10 @@ namespace GameWorld.Core.Services
 
         void PackfileContainerRefresh(IPackFileContainer packFileContainer)
         {
+            // Another game's packs, loaded for reference, must not supply this game's animations
+            if (_packFileService.GetActiveGamePackFileContainers().Contains(packFileContainer) == false)
+                return;
+
             RunContainerUpdateInBackground(() =>
             {
                 UnloadAnimationFromContainer(packFileContainer);
@@ -87,7 +90,7 @@ namespace GameWorld.Core.Services
         void LoadAllContainersInBackground()
         {
             var stopwatch = Stopwatch.StartNew();
-            var containers = _packFileService.GetAllPackfileContainers();
+            var containers = _packFileService.GetActiveGamePackFileContainers();
             foreach (var container in containers)
             {
                 if (_isDisposed)

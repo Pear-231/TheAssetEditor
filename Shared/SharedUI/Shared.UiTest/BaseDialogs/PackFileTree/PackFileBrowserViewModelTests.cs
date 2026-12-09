@@ -314,7 +314,7 @@ namespace Shared.UiTest.BaseDialogs.PackFileTree
             CreatePackfiles(("variantmeshes\\wh_variantmodels\\hu1\\emp\\emp_karl_franz\\emp_karl_franz.rigid_model_v2", "emp_karl_franz.rigid_model_v2"));
 
             var root = _viewModel.Files.First(x => x.Name == "test.pack");
-            var container = _packageFileService.GetAllPackfileContainers().Single(x => x.Name == "test.pack");
+            var container = _packageFileService.GetActiveGamePackFileContainers().Single(x => x.Name == "test.pack");
             var saveAsTargetFolder = @"variantmeshes\wh_variantmodels\hu1\emp\new";
             var saveAsTargetPath = saveAsTargetFolder + @"\emp_karl_franz.rigid_model_v2";
 
@@ -355,7 +355,7 @@ namespace Shared.UiTest.BaseDialogs.PackFileTree
             var folderA = PackFileBrowserViewModelTestHelper.GetFromPath(root, "foldera");
             Assert.That(folderA, Is.Not.Null);
 
-            var container = _packageFileService.GetAllPackfileContainers().Single(x => x.Name == "test.pack");
+            var container = _packageFileService.GetActiveGamePackFileContainers().Single(x => x.Name == "test.pack");
             _packageFileService.RenameDirectory(container, "foldera", "folderb");
 
             // Old path gone, new path available
@@ -379,7 +379,7 @@ namespace Shared.UiTest.BaseDialogs.PackFileTree
             Assert.That(parent, Is.Not.Null);
             parent.IsNodeExpanded = true;
 
-            var container = _packageFileService.GetAllPackfileContainers().Single(x => x.Name == "test.pack");
+            var container = _packageFileService.GetActiveGamePackFileContainers().Single(x => x.Name == "test.pack");
             _packageFileService.RenameDirectory(container, "parent\\child", "renamed");
 
             var newNode = PackFileBrowserViewModelTestHelper.GetFromPath(root, "parent\\renamed");
@@ -399,7 +399,7 @@ namespace Shared.UiTest.BaseDialogs.PackFileTree
             var folderA = PackFileBrowserViewModelTestHelper.GetFromPath(root, "foldera");
             Assert.That(folderA, Is.Not.Null);
 
-            var container = _packageFileService.GetAllPackfileContainers().Single(x => x.Name == "test.pack");
+            var container = _packageFileService.GetActiveGamePackFileContainers().Single(x => x.Name == "test.pack");
             _packageFileService.DeleteFolder(container, "foldera");
 
             var deletedNode = PackFileBrowserViewModelTestHelper.GetFromPath(root, "foldera");
@@ -415,7 +415,7 @@ namespace Shared.UiTest.BaseDialogs.PackFileTree
             CreatePackfiles(("foldera\\file.txt", "file.txt"));
             Assert.That(_viewModel.Files.Count, Is.EqualTo(1));
 
-            var container = _packageFileService.GetAllPackfileContainers().Single(x => x.Name == "test.pack");
+            var container = _packageFileService.GetActiveGamePackFileContainers().Single(x => x.Name == "test.pack");
             _packageFileService.UnloadPackContainer(container);
 
             Assert.That(_viewModel.Files.Count, Is.EqualTo(0));
@@ -457,7 +457,7 @@ namespace Shared.UiTest.BaseDialogs.PackFileTree
         {
             CreatePackfiles(("foldera\\file.txt", "file.txt"));
             var root = _viewModel.Files[0];
-            var container = _packageFileService.GetAllPackfileContainers().Single(x => x.Name == "test.pack");
+            var container = _packageFileService.GetActiveGamePackFileContainers().Single(x => x.Name == "test.pack");
 
             // Add a file to mark things as unsaved
             var newFile = PackFile.CreateFromASCII("new.txt", "data");
@@ -481,7 +481,7 @@ namespace Shared.UiTest.BaseDialogs.PackFileTree
         {
             CreatePackfiles(("foldera\\file.txt", "file.txt"));
             var root = _viewModel.Files[0];
-            var container = _packageFileService.GetAllPackfileContainers().Single(x => x.Name == "test.pack");
+            var container = _packageFileService.GetActiveGamePackFileContainers().Single(x => x.Name == "test.pack");
 
             var newFile = PackFile.CreateFromASCII("new.txt", "data");
             _packageFileService.AddFilesToPack(container, [new NewPackFileEntry("foldera", newFile)]);
@@ -507,7 +507,7 @@ namespace Shared.UiTest.BaseDialogs.PackFileTree
         {
             CreatePackfiles(("foldera\\sub\\deep\\file.txt", "file.txt"));
             var root = _viewModel.Files[0];
-            var container = _packageFileService.GetAllPackfileContainers().Single(x => x.Name == "test.pack");
+            var container = _packageFileService.GetActiveGamePackFileContainers().Single(x => x.Name == "test.pack");
 
             // Root is collapsed, but the eager tree is already built.
             Assert.That(root.IsNodeExpanded, Is.False);
@@ -607,7 +607,7 @@ namespace Shared.UiTest.BaseDialogs.PackFileTree
             CreatePackfiles(("source\\file.txt", "file.txt"), ("target\\other.txt", "other.txt"));
             var root = _viewModel.Files[0];
             root.IsNodeExpanded = true;
-            var container = _packageFileService.GetAllPackfileContainers().Single(x => x.Name == "test.pack");
+            var container = _packageFileService.GetActiveGamePackFileContainers().Single(x => x.Name == "test.pack");
 
             var sourceFolder = PackFileBrowserViewModelTestHelper.GetFromPath(root, "source");
             Assert.That(sourceFolder, Is.Not.Null);
@@ -792,7 +792,7 @@ namespace Shared.UiTest.BaseDialogs.PackFileTree
             // Arrange: file exists in a folder that is NOT expanded (lazy state).
             CreatePackfiles(("foldera\\file.txt", "file.txt"));
             var root = _viewModel.Files[0];
-            var container = _packageFileService.GetAllPackfileContainers().Single(x => x.Name == "test.pack");
+            var container = _packageFileService.GetActiveGamePackFileContainers().Single(x => x.Name == "test.pack");
 
             // Folder is collapsed, but the eager tree is already built.
             Assert.That(root.IsNodeExpanded, Is.False);
@@ -821,7 +821,7 @@ namespace Shared.UiTest.BaseDialogs.PackFileTree
             // Arrange: file exists in a folder that IS already expanded (children materialised).
             CreatePackfiles(("foldera\\file.txt", "file.txt"));
             var root = _viewModel.Files[0];
-            var container = _packageFileService.GetAllPackfileContainers().Single(x => x.Name == "test.pack");
+            var container = _packageFileService.GetActiveGamePackFileContainers().Single(x => x.Name == "test.pack");
 
             root.IsNodeExpanded = true;
             var folderA = PackFileBrowserViewModelTestHelper.GetFromPath(root, "foldera");

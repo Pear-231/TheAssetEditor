@@ -14,6 +14,7 @@ namespace Shared.Core.PackFiles
         void DeleteFile(IPackFileContainer pf, PackFile file);
         void DeleteFolder(IPackFileContainer pf, string folder);
         PackFile? FindFile(string path, IPackFileContainer? container = null);
+        List<IPackFileContainer> GetActiveGamePackFileContainers();
         List<IPackFileContainer> GetAllPackfileContainers();
         bool IsPackFileLoaded(string packFilePath);
         IPackFileContainer? GetEditablePack();

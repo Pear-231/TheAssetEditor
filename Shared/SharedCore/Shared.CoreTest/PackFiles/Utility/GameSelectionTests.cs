@@ -128,7 +128,7 @@ namespace Shared.CoreTest.PackFiles.Utility
             var container = PackFileContainer.CreatePackFile("test", GameTypeEnum.Warhammer2);
 
             Assert.Throws<InvalidOperationException>(() => service.AddContainer(container));
-            Assert.That(service.GetAllPackfileContainers(), Is.Empty);
+            Assert.That(service.GetActiveGamePackFileContainers(), Is.Empty);
             Assert.That(container.PackFileSettings.GameVersion, Is.EqualTo(GameTypeEnum.Warhammer2));
         }
 
@@ -142,7 +142,7 @@ namespace Shared.CoreTest.PackFiles.Utility
 
             Assert.Throws<InvalidOperationException>(() => service.AddContainer(container));
             Assert.That(container.PackFileSettings.GameVersion, Is.EqualTo(GameTypeEnum.Unknown));
-            Assert.That(service.GetAllPackfileContainers(), Is.Empty);
+            Assert.That(service.GetActiveGamePackFileContainers(), Is.Empty);
         }
 
         [Test]
@@ -166,7 +166,7 @@ namespace Shared.CoreTest.PackFiles.Utility
             var service = PackFileServiceTestHelper.Create(settingsService: new ApplicationSettingsService(GameTypeEnum.Unknown));
             var container = PackFileContainer.CreatePackFile("test", GameTypeEnum.Warhammer3);
             Assert.Throws<InvalidOperationException>(() => service.AddContainer(container));
-            Assert.That(service.GetAllPackfileContainers(), Is.Empty);
+            Assert.That(service.GetActiveGamePackFileContainers(), Is.Empty);
             Assert.That(container.PackFileSettings.GameVersion, Is.EqualTo(GameTypeEnum.Warhammer3));
         }
 

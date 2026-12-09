@@ -35,7 +35,7 @@ namespace CommonControls.Editors.AnimationBatchExporter
             _pfs = pfs;
             _skeletonAnimationLookUpHelper = skeletonAnimationLookUpHelper;
 
-            var containers = _pfs.GetAllPackfileContainers();
+            var containers = _pfs.GetActiveGamePackFileContainers();
             foreach (var item in containers)
             {
                 if (item == _pfs.GetEditablePack())

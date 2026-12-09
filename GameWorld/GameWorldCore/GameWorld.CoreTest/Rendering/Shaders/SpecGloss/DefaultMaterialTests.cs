@@ -13,7 +13,6 @@ using Shared.GameFormats.RigidModel.Types;
 using Shared.GameFormats.WsModel;
 using Shared.TestUtility;
 using Test.TestingUtility.TestUtility;
-
 namespace GameWorld.Core.Test.Rendering.Shaders.SpecGloss
 {
     internal class DefaultMaterialTests

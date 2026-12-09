@@ -79,7 +79,7 @@ namespace Shared.CoreTest.PackFiles
             var result = _pfs.AddContainer(container);
 
             Assert.That(result, Is.Not.Null);
-            Assert.That(_pfs.GetAllPackfileContainers(), Does.Contain(container));
+            Assert.That(_pfs.GetActiveGamePackFileContainers(), Does.Contain(container));
             _eventHub.Verify(x => x.PublishGlobalEvent(It.Is<PackFileContainerAddedEvent>(e => e.Container == container)), Times.Once);
         }
 
@@ -95,7 +95,7 @@ namespace Shared.CoreTest.PackFiles
             var result = _pfs.AddContainer(container2);
 
             Assert.That(result, Is.Null);
-            Assert.That(_pfs.GetAllPackfileContainers().Count, Is.EqualTo(1));
+            Assert.That(_pfs.GetActiveGamePackFileContainers().Count, Is.EqualTo(1));
             messageBox.Verify(x => x.ShowDialogBox(It.Is<string>(m => m.Contains("already loaded")), It.IsAny<string>()), Times.Once);
         }
 
@@ -109,7 +109,7 @@ namespace Shared.CoreTest.PackFiles
 
             _mockWatcher.VerifySet(w => w.EnableRaisingEvents = false);
             _mockWatcher.Verify(w => w.Dispose(), Times.Once);
-            Assert.That(_pfs.GetAllPackfileContainers(), Does.Not.Contain(container));
+            Assert.That(_pfs.GetActiveGamePackFileContainers(), Does.Not.Contain(container));
         }
 
         [Test]

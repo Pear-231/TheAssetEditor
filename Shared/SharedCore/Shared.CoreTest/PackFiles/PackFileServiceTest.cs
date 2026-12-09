@@ -34,7 +34,7 @@ namespace Shared.CoreTest.PackFiles
             var container = PackFileServiceTestHelper.CreateGamePack("MyTest", "SystemPath");
             pfs.AddContainer(container);
 
-            var containers = pfs.GetAllPackfileContainers();
+            var containers = pfs.GetActiveGamePackFileContainers();
             Assert.That(containers.First(), Is.EqualTo(container));
             Assert.That(pfs.GetEditablePack(), Is.Null);
             eventHub.Verify(m => m.PublishGlobalEvent(new PackFileContainerAddedEvent(container)), Times.Once);
@@ -51,7 +51,7 @@ namespace Shared.CoreTest.PackFiles
 
             pfs.AddContainer(reference, true);
 
-            Assert.That(pfs.GetAllPackfileContainers(), Does.Contain(reference));
+            Assert.That(pfs.GetActiveGamePackFileContainers(), Does.Contain(reference));
             Assert.That(pfs.GetEditablePack(), Is.EqualTo(editable));
         }
 
@@ -65,7 +65,7 @@ namespace Shared.CoreTest.PackFiles
             var container = PackFileServiceTestHelper.CreatePackFile("MyTest", "SystemPath");
             pfs.AddContainer(container);
 
-            var containers = pfs.GetAllPackfileContainers();
+            var containers = pfs.GetActiveGamePackFileContainers();
             Assert.That(containers.Count, Is.EqualTo(0));
             Assert.That(pfs.GetEditablePack(), Is.Null);
             eventHub.Verify(m => m.PublishGlobalEvent(new PackFileContainerAddedEvent(container)), Times.Never);
@@ -83,7 +83,7 @@ namespace Shared.CoreTest.PackFiles
             pfs.AddContainer(caContainer);
             pfs.AddContainer(customContainer, true);
 
-            var containers = pfs.GetAllPackfileContainers();
+            var containers = pfs.GetActiveGamePackFileContainers();
             Assert.That(containers.Count, Is.EqualTo(2));
             Assert.That(pfs.GetEditablePack(), Is.EqualTo(customContainer));
             eventHub.Verify(m => m.PublishGlobalEvent(new PackFileContainerAddedEvent(caContainer)), Times.Once);
@@ -105,7 +105,7 @@ namespace Shared.CoreTest.PackFiles
             pfs.AddContainer(customContainer, true);
             pfs.AddContainer(customContainer);
 
-            var containers = pfs.GetAllPackfileContainers();
+            var containers = pfs.GetActiveGamePackFileContainers();
             Assert.That(containers.Count, Is.EqualTo(2));
             Assert.That(pfs.GetEditablePack(), Is.EqualTo(customContainer));
             dialogProvider.Verify(m => m.ShowDialogBox(It.IsAny<string>(), It.IsAny<string>()), Times.Once);
@@ -152,7 +152,7 @@ namespace Shared.CoreTest.PackFiles
 
             var emptyPackFileContainer = pfs.CreateNewPackFileContainer("Custom", PackFileCAType.MOD, true);
 
-            var containers = pfs.GetAllPackfileContainers();
+            var containers = pfs.GetActiveGamePackFileContainers();
             Assert.That(containers.Count(), Is.EqualTo(2));
             Assert.That(pfs.GetEditablePack(), Is.EqualTo(emptyPackFileContainer));
             eventHub.Verify(m => m.PublishGlobalEvent(new PackFileContainerAddedEvent(container)), Times.Once);
@@ -194,7 +194,7 @@ namespace Shared.CoreTest.PackFiles
             var result = pfs.AddContainer(container2);
 
             Assert.That(result, Is.Not.Null);
-            Assert.That(pfs.GetAllPackfileContainers().Count, Is.EqualTo(3));
+            Assert.That(pfs.GetActiveGamePackFileContainers().Count, Is.EqualTo(3));
         }
 
         [Test]
@@ -207,14 +207,14 @@ namespace Shared.CoreTest.PackFiles
             var result = pfs.AddContainer(container);
 
             Assert.That(result, Is.Not.Null);
-            Assert.That(pfs.GetAllPackfileContainers().Count, Is.EqualTo(1));
+            Assert.That(pfs.GetActiveGamePackFileContainers().Count, Is.EqualTo(1));
         }
 
         [Test]
         public void SetEditablePack_CaPack_Throws()
         {
             var pfs = CreateServiceWithCaPack();
-            var caPack = pfs.GetAllPackfileContainers().First();
+            var caPack = pfs.GetActiveGamePackFileContainers().First();
 
             Assert.Throws<Exception>(() => pfs.SetEditablePack(caPack));
         }
@@ -242,7 +242,7 @@ namespace Shared.CoreTest.PackFiles
 
             pfs.UnloadPackContainer(custom);
 
-            Assert.That(pfs.GetAllPackfileContainers().Count, Is.EqualTo(1));
+            Assert.That(pfs.GetActiveGamePackFileContainers().Count, Is.EqualTo(1));
             Assert.That(pfs.GetEditablePack(), Is.Null);
             eventHub.Verify(m => m.PublishGlobalEvent(It.IsAny<PackFileContainerRemovedEvent>()), Times.Once);
         }
@@ -259,7 +259,7 @@ namespace Shared.CoreTest.PackFiles
             pfs.UnloadPackContainer(pack2);
 
             Assert.That(pfs.GetEditablePack(), Is.EqualTo(pack1));
-            Assert.That(pfs.GetAllPackfileContainers().Count, Is.EqualTo(2));
+            Assert.That(pfs.GetActiveGamePackFileContainers().Count, Is.EqualTo(2));
         }
 
         [Test]
@@ -285,7 +285,7 @@ namespace Shared.CoreTest.PackFiles
         public void AddFilesToPack_CaPack_Throws()
         {
             var pfs = CreateServiceWithCaPack();
-            var caPack = pfs.GetAllPackfileContainers().First();
+            var caPack = pfs.GetActiveGamePackFileContainers().First();
             var newFiles = new List<NewPackFileEntry>
             {
                 new("folder", new PackFile("test.txt", new MemorySource([1])))
@@ -333,7 +333,7 @@ namespace Shared.CoreTest.PackFiles
         public void CopyFileFromOtherPackFile_TargetIsCaPack_Throws()
         {
             var pfs = CreateServiceWithCaPack();
-            var caPack = pfs.GetAllPackfileContainers().First();
+            var caPack = pfs.GetActiveGamePackFileContainers().First();
             var source = PackFileServiceTestHelper.CreatePackFile("Source", "source_path");
             source.AddOrUpdateFile("file.txt", new PackFile("file.txt", new MemorySource([1])));
             pfs.AddContainer(source);
@@ -361,7 +361,7 @@ namespace Shared.CoreTest.PackFiles
         public void DeleteFile_CaPack_Throws()
         {
             var pfs = CreateServiceWithCaPack();
-            var caPack = pfs.GetAllPackfileContainers().First();
+            var caPack = pfs.GetActiveGamePackFileContainers().First();
             var file = new PackFile("test.txt", new MemorySource([1]));
 
             Assert.Throws<Exception>(() => pfs.DeleteFile(caPack, file));
@@ -389,7 +389,7 @@ namespace Shared.CoreTest.PackFiles
         public void DeleteFolder_CaPack_Throws()
         {
             var pfs = CreateServiceWithCaPack();
-            var caPack = pfs.GetAllPackfileContainers().First();
+            var caPack = pfs.GetActiveGamePackFileContainers().First();
 
             Assert.Throws<Exception>(() => pfs.DeleteFolder(caPack, "folder"));
         }
@@ -414,7 +414,7 @@ namespace Shared.CoreTest.PackFiles
         public void MoveFile_CaPack_Throws()
         {
             var pfs = CreateServiceWithCaPack();
-            var caPack = pfs.GetAllPackfileContainers().First();
+            var caPack = pfs.GetActiveGamePackFileContainers().First();
             var file = new PackFile("test.txt", new MemorySource([1]));
 
             Assert.Throws<Exception>(() => pfs.MoveFile(caPack, file, "new"));
@@ -453,7 +453,7 @@ namespace Shared.CoreTest.PackFiles
         public void RenameFile_CaPack_Throws()
         {
             var pfs = CreateServiceWithCaPack();
-            var caPack = pfs.GetAllPackfileContainers().First();
+            var caPack = pfs.GetActiveGamePackFileContainers().First();
             var file = new PackFile("test.txt", new MemorySource([1]));
 
             Assert.Throws<Exception>(() => pfs.RenameFile(caPack, file, "new.txt"));
@@ -489,7 +489,7 @@ namespace Shared.CoreTest.PackFiles
         public void RenameDirectory_CaPack_Throws()
         {
             var pfs = CreateServiceWithCaPack();
-            var caPack = pfs.GetAllPackfileContainers().First();
+            var caPack = pfs.GetActiveGamePackFileContainers().First();
 
             Assert.Throws<Exception>(() => pfs.RenameDirectory(caPack, "folder", "new"));
         }

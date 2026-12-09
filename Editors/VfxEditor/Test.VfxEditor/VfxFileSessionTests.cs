@@ -7,7 +7,6 @@ using Shared.Core.PackFiles.Utility;
 using Shared.Core.Services;
 using Shared.TestUtility;
 using Test.TestingUtility.TestUtility;
-
 namespace Test.VfxEditor
 {
     class VfxFileSessionTests

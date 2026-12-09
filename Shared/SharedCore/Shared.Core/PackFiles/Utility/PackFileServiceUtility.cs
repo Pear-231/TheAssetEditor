@@ -28,7 +28,7 @@ namespace Shared.Core.PackFiles.Utility
             }
 
             var output = new List<(string, PackFile)>();
-            foreach (var pf in pfs.GetAllPackfileContainers())
+            foreach (var pf in pfs.GetActiveGamePackFileContainers())
             {
                 var container = PackFileService.CastContainer(pf);
                 output.AddRange(container.FindAllWithExtention(extention));

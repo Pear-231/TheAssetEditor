@@ -29,7 +29,7 @@ namespace Test.AnimationMeta
             runner.PackFileService.UnloadPackContainer(pack);
 
             Assert.That(asked, Is.EqualTo(1));
-            Assert.That(runner.PackFileService.GetAllPackfileContainers().Contains(pack), Is.EqualTo(!answer));
+            Assert.That(runner.PackFileService.GetActiveGamePackFileContainers().Contains(pack), Is.EqualTo(!answer));
             Assert.That(editors.CurrentEditorsList.Contains(editor), Is.EqualTo(!answer));
         }
     }
