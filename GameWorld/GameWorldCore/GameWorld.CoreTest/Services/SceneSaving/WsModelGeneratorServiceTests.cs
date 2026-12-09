@@ -49,7 +49,7 @@ namespace GameWorld.Core.Test.Services.SceneSaving
             _otherPack.IsReadOnly = true;
             _warhammer2Pack = _pfs.CreateNewPackFileContainer("warhammer2", PackFileCAType.RELEASE, false);
             _warhammer2Pack.IsCaPackFile = true;
-            _warhammer2Pack.PackFileSettings.GameVersion = Game.Warhammer2;
+            _warhammer2Pack.PackFileSettings.Game = Game.Warhammer2;
             _editablePack = _pfs.CreateNewPackFileContainer("output", PackFileCAType.MOD, true);
 
             _saveService = new FileSaveService(_pfs, null, MockScopedLogger.Create());
@@ -103,7 +103,7 @@ namespace GameWorld.Core.Test.Services.SceneSaving
             var isCaPackFile = pack.IsCaPackFile;
             pack.IsCaPackFile = false;
             pack.IsReadOnly = false;
-            var settings = new ApplicationSettingsService(pack.PackFileSettings.GameVersion);
+            var settings = new ApplicationSettingsService(pack.PackFileSettings.Game);
             var service = PackFileServiceTestHelper.Create(settingsService: settings);
             service.AddFilesToPack(pack, [new NewPackFileEntry(folder, file)]);
             pack.IsReadOnly = true;

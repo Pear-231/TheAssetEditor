@@ -105,7 +105,7 @@
         public void UpdateMetaTableDefinition(DbTableDefinition newTableDefinition)
         {
             if (!_gameAnimMetaDefinitions.ContainsKey(CurrentGame))
-                _gameAnimMetaDefinitions.Add(CurrentGame, new SchemaFile() { GameEnum = CurrentGame });
+                _gameAnimMetaDefinitions.Add(CurrentGame, new SchemaFile() { Game = CurrentGame });
 
             if (_gameAnimMetaDefinitions[CurrentGame].TableDefinitions.ContainsKey(newTableDefinition.TableName))
             {
@@ -245,7 +245,7 @@
     public class SchemaFile
     {
         [JsonConverter(typeof(StringEnumConverter))]
-        public Game GameEnum { get; set; }
+        public Game Game { get; set; }
         public int Version { get; set; } = 1;
         public Dictionary<string, List<DbTableDefinition>> TableDefinitions { get; set; } = new Dictionary<string, List<DbTableDefinition>>();
     }*/

@@ -133,7 +133,7 @@ namespace Shared.CoreTest.PackFiles
                 [],
                 useInMemoryDb: true,
                 systemFilePath: Path.GetDirectoryName(sourcePackPath),
-                sourcePackFilePath: sourcePackPath, gameVersion: PackFileServiceTestHelper.PackGame.Game);
+                sourcePackFilePath: sourcePackPath, game: PackFileServiceTestHelper.PackGame.Game);
             cached.IsCaPackFile = true;
             pfs.AddContainer(cached);
 
