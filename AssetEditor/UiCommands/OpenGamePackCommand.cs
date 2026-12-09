@@ -41,14 +41,12 @@ namespace AssetEditor.UiCommands
                 return;
             }
 
-            var packFileContainer = _packFileService.GetAllPackfileContainers();
-            foreach (var packFile in packFileContainer)
+            var isAlreadyLoaded = _packFileService.GetAllPackfileContainers()
+                .Any(container => container.IsCaPackFile && container.PackFileSettings.GameVersion == game.Type);
+            if (isAlreadyLoaded)
             {
-                if (packFile.SystemFilePath == gamePath.Path)
-                {
-                    MessageBox.Show($"Pack files for \"{game.DisplayName}\" are already loaded.", "Error");
-                    return;
-                }
+                MessageBox.Show($"Pack files for \"{game.DisplayName}\" are already loaded.", "Error");
+                return;
             }
 
             using (new WaitCursor())
