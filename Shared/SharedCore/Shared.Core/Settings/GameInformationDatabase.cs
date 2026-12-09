@@ -5,20 +5,19 @@ namespace Shared.Core.Settings
 {
     public enum Game
     {
-        Unknown = -1,
-        Arena = 0,
-        Attila,
+        Unknown,
         Empire,
         Napoleon,
-        RomeRemastered,
-        Rome2,
         Shogun2,
-        ThreeKingdoms,
-        ThronesOfBritannia,
+        Rome2,
+        Attila,
         Warhammer,
         Warhammer2,
-        Warhammer3,
+        ThronesOfBritannia,
+        ThreeKingdoms,
         Troy,
+        RomeRemastered,
+        Warhammer3,
         Pharaoh
     }
 
@@ -266,19 +265,18 @@ namespace Shared.Core.Settings
             return game switch
             {
                 Game.Unknown => "Unknown",
-                Game.Arena => "Arena",
-                Game.Attila => "Attila",
                 Game.Empire => "Empire",
                 Game.Napoleon => "Napoleon",
-                Game.RomeRemastered => "Rome Remastered",
-                Game.Rome2 => "Rome II",
                 Game.Shogun2 => "Shogun 2",
-                Game.ThreeKingdoms => "Three Kingdoms",
-                Game.ThronesOfBritannia => "Thrones of Britannia",
+                Game.Rome2 => "Rome II",
+                Game.Attila => "Attila",
                 Game.Warhammer => "Warhammer",
                 Game.Warhammer2 => "Warhammer II",
-                Game.Warhammer3 => "Warhammer III",
+                Game.ThronesOfBritannia => "Thrones of Britannia",
+                Game.ThreeKingdoms => "Three Kingdoms",
                 Game.Troy => "Troy",
+                Game.RomeRemastered => "Rome Remastered",
+                Game.Warhammer3 => "Warhammer III",
                 Game.Pharaoh => "Pharaoh",
                 _ => throw new Exception($"Unknown game - {game}"),
             };

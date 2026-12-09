@@ -16,7 +16,7 @@ namespace Shared.CoreTest.PackFiles.Utility
     internal class GameSelectionTests
     {
         [TestCase(Game.Unknown)]
-        [TestCase(Game.Arena)]
+        [TestCase(Game.RomeRemastered)]
         [TestCase((Game)999)]
         public void ReadHeader_InvalidGame_ThrowsBeforeReading(Game game)
         {
@@ -65,7 +65,7 @@ namespace Shared.CoreTest.PackFiles.Utility
         }
 
         [TestCase(Game.Unknown)]
-        [TestCase(Game.Arena)]
+        [TestCase(Game.RomeRemastered)]
         [TestCase((Game)999)]
         public void CreatePack_UnsupportedGame_Throws(Game game)
         {
@@ -95,7 +95,7 @@ namespace Shared.CoreTest.PackFiles.Utility
         }
 
         [TestCase(Game.Unknown)]
-        [TestCase(Game.Arena)]
+        [TestCase(Game.RomeRemastered)]
         [TestCase((Game)999)]
         public void ValidateGame_UnsupportedIntendedGame_Throws(Game game)
         {
@@ -105,7 +105,7 @@ namespace Shared.CoreTest.PackFiles.Utility
         }
 
         [TestCase(Game.Unknown)]
-        [TestCase(Game.Arena)]
+        [TestCase(Game.RomeRemastered)]
         [TestCase((Game)999)]
         public void ValidateGame_UnsupportedRecordedGame_Throws(Game recordedGame)
         {
