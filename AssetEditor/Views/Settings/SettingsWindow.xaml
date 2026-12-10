@@ -4,10 +4,11 @@
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="clr-namespace:AssetEditor.Views.Settings"
-          xmlns:loc="clr-namespace:Shared.Ui.Common;assembly=Shared.Ui"
+        xmlns:loc="clr-namespace:Shared.Ui.Common;assembly=Shared.Ui"
         mc:Ignorable="d"
-                Title="{loc:Loc SettingsWindow.Title}"
-        SizeToContent="WidthAndHeight"
+        Title="{loc:Loc SettingsWindow.Title}"
+        Width="1060"
+        Height="750"
         WindowStartupLocation="CenterScreen"
         ContentRendered="Window_OnContentRendered"
         Style="{StaticResource CustomWindowStyle}"
@@ -18,8 +19,8 @@
             <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
 
-        <local:SettingsView Grid.Row="0"/>
-        <Button Grid.Row="1" Content="{loc:Loc SettingsWindow.SaveButton}" Width="75" Margin="2, 10, 8, 2" HorizontalAlignment="Right" VerticalAlignment="Bottom" Command="{Binding SaveCommand}"  Click="Button_Click"/>
+        <local:SettingsView Grid.Row="0" />
+        <Button FocusVisualStyle="{x:Null}" Grid.Row="1" Content="{loc:Loc SettingsWindow.SaveButton}" Width="75" Margin="2, 5, 10, 10" HorizontalAlignment="Right" VerticalAlignment="Bottom" Command="{Binding SaveCommand}"  Click="Button_Click"/>
     </Grid>
 
 </Window>

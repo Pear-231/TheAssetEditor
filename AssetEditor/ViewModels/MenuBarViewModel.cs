@@ -7,6 +7,7 @@ using CommunityToolkit.Mvvm.Input;
 using Shared.Core.Events;
 using Shared.Core.Misc;
 using Shared.Core.PackFiles;
+using Shared.Core.PackFiles.Events;
 using Shared.Core.PackFiles.Models;
 using Shared.Core.PackFiles.Utility;
 using Shared.Core.Services;
@@ -23,13 +24,15 @@ namespace AssetEditor.ViewModels
         private readonly IEditorDatabase _editorDatabase;
         private readonly IUiCommandFactory _uiCommandFactory;
         private readonly TouchedFilesRecorder _touchedFilesRecorder;
-        private readonly IFileSaveService _packFileSaveService;
         private readonly IPackFileContainerLoader _packFileContainerLoader;
         private readonly IStandardDialogs _standardDialogs;
         private readonly LocalizationManager _localizationManager;
         private readonly MainMenuRegistry _mainMenuRegistry;
+        private readonly IEventHub _eventHub;
 
-        public IReadOnlyCollection<GameInformation> SupportedGames => GameInformationDatabase.Games.Values;
+        public IReadOnlyList<GameInformation> SupportedGames { get; } = GameInformationDatabase.Games.Values
+            .OrderBy(game => game.DisplayName)
+            .ToArray();
 
         public ObservableCollection<RecentPackFileItem> RecentPackFiles { get; set; } = [];
         /// <summary>Tools menu entries: <see cref="EditorShortcutViewModel"/>s, with a
@@ -41,26 +44,27 @@ namespace AssetEditor.ViewModels
             IEditorDatabase editorDatabase, 
             IUiCommandFactory uiCommandFactory,
             TouchedFilesRecorder touchedFilesRecorder, 
-            IFileSaveService packFileSaveService,
             IPackFileContainerLoader packFileContainerLoader,
             IStandardDialogs standardDialogs,
             LocalizationManager localizationManager,
-            MainMenuRegistry mainMenuRegistry)
+            MainMenuRegistry mainMenuRegistry,
+            IEventHub eventHub)
         {
             _packfileService = packfileService;
             _settingsService = settingsService;
             _editorDatabase = editorDatabase;
             _uiCommandFactory = uiCommandFactory;
             _touchedFilesRecorder = touchedFilesRecorder;
-            _packFileSaveService = packFileSaveService;
             _packFileContainerLoader = packFileContainerLoader;
             _standardDialogs = standardDialogs;
             _localizationManager = localizationManager;
             _mainMenuRegistry = mainMenuRegistry;
+            _eventHub = eventHub;
             var settings = settingsService.CurrentSettings;
             settings.RecentPackFiles.CollectionChanged += OnRecentPackFilePathsChanged;
             CreateRecentPackFilesItems();
             CreateTools();
+            _eventHub.Register<PackFileContainerSetAsMainEditableEvent>(this, _ => RefreshSaveCommands());
         }
 
         private void OnRecentPackFilePathsChanged(object? sender, System.Collections.Specialized.NotifyCollectionChangedEventArgs e)
@@ -71,9 +75,19 @@ namespace AssetEditor.ViewModels
         public void Dispose()
         {
             _settingsService.CurrentSettings.RecentPackFiles.CollectionChanged -= OnRecentPackFilePathsChanged;
+            _eventHub.UnRegister(this);
         }
 
-        [RelayCommand] private void OpenSettingsWindow() => _uiCommandFactory.Create<OpenSettingsDialogCommand>().Execute();
+        public event Action? SettingsDialogClosed;
+
+        [RelayCommand]
+        private void OpenSettingsWindow()
+        {
+            _uiCommandFactory.Create<OpenSettingsDialogCommand>().Execute();
+            RefreshSaveCommands();
+            SettingsDialogClosed?.Invoke();
+        }
+
         [RelayCommand] private void OpenProjectFolder() => _uiCommandFactory.Create<OpenProjectCommand>().Execute();
         [RelayCommand] private void ImportPackAsProject() => _uiCommandFactory.Create<ImportPackAsAsProjectCommand>().Execute();
         [RelayCommand] private void ImportReferencePack() => _uiCommandFactory.Create<ImportReferencePackCommand>().Execute();
@@ -81,12 +95,36 @@ namespace AssetEditor.ViewModels
         [RelayCommand] private void OpenPackForEditing() => _uiCommandFactory.Create<OpenPackForEditingCommand>().Execute();
         [RelayCommand] private void CreateNewPack() => _uiCommandFactory.Create<CreateNewPackCommand>().Execute();
 
-        // Read once: changing settings already asks for a restart. With direct editing on, the File menu
-        // leads with the pack items, Open Recent and Save; the project items follow.
+        // Changing this setting requires a restart.
         public bool IsDirectPackEditingEnabled => _settingsService.CurrentSettings.EnableDirectPackEditing;
         public bool IsDirectPackEditingDisabled => IsDirectPackEditingEnabled == false;
         
-        [RelayCommand] private void SaveActivePack() => _uiCommandFactory.Create<SavePackFileContainerCommand>().ExecuteForEditablePack();
+        [RelayCommand(CanExecute = nameof(CanSaveActiveProject))]
+        private void SaveActiveProject()
+        {
+            if (CanSaveActiveProject())
+                _uiCommandFactory.Create<SavePackFileContainerCommand>().ExecuteForEditablePack();
+        }
+
+        private bool CanSaveActiveProject() =>
+            _packfileService.GetEditablePack() is { ContainerType: PackFileContainerType.SystemFolder, IsReadOnly: false };
+
+        [RelayCommand(CanExecute = nameof(CanSaveActivePack))]
+        private void SaveActivePack()
+        {
+            if (CanSaveActivePack())
+                _uiCommandFactory.Create<SavePackFileContainerCommand>().ExecuteForEditablePack();
+        }
+
+        private bool CanSaveActivePack() =>
+            IsDirectPackEditingEnabled &&
+            _packfileService.GetEditablePack() is { ContainerType: PackFileContainerType.Normal, IsReadOnly: false };
+
+        private void RefreshSaveCommands()
+        {
+            SaveActiveProjectCommand.NotifyCanExecuteChanged();
+            SaveActivePackCommand.NotifyCanExecuteChanged();
+        }
 
 
         [RelayCommand] private void TouchedFileRecorderStart() => _touchedFilesRecorder.Start();

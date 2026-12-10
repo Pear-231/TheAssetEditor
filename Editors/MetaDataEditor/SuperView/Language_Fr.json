@@ -1,6 +1,6 @@
 {
   "MenuBar.Tools.SuperView_Editor":  "SuperView",
-  "MetadataEditor.Buttons.Refresh":  "Refresh",
+  "MetadataEditor.Buttons.Refresh":  "Actualiser",
   "SuperView.ShowVfx":  "Afficher les VFX",
   "SuperView.VfxFilter":  "Filtre VFX :",
   "SuperView.VfxFilter.Tooltip":  "Le vfx_filter_id de l'unité dans battle_entities. Une balise d'effet dont l'id n'est ni 0 ni celui-ci n'est pas jouée sur elle : une unité et son régiment de renom partagent souvent un même méta, avec les id 1 et 2.",
@@ -43,6 +43,6 @@
   "SuperView.EffectPreview.WeaponTooltip":  "The wind-up vfx in the caster's hand or staff while casting a spell. Cast animations carry EFFECT tags of type ability_weapon (2) as placeholders, and the game plays the spell's wind_up_weapon_vfx (special_ability_displays) there instead. Not the unit's weapon effects. Empty, they play the vfx they name",
   "SuperView.EffectPreview.Browse":  "Pick a vfx file from the packs",
   "SuperView.EffectPreview.Clear":  "Clear",
-  "MetadataEditor.Tabs.Persistent":  "Persistent",
-  "MetadataEditor.Tabs.Animation":  "Animation"
+  "MetadataEditor.Tabs.Persistent":  "Persistant",
+  "MetadataEditor.Tabs.Animation":  "Animations"
 }

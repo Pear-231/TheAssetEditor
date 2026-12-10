@@ -1,9 +1,12 @@
-using Test.TestingUtility.TestUtility;
 using Moq;
+using Shared.Core.PackFiles.Models;
 using Shared.Core.Services;
+using Shared.Core.Settings;
+using Shared.TestUtility;
 using Shared.Ui.BaseDialogs.PackFileTree;
 using Shared.Ui.BaseDialogs.PackFileTree.ContextMenu.Commands;
 using Shared.Ui.BaseDialogs.PackFileTree.Utility;
+using Test.TestingUtility.TestUtility;
 
 namespace Shared.UiTest.BaseDialogs.PackFileTree.ContextMenu.Commands
 {
@@ -20,7 +23,7 @@ namespace Shared.UiTest.BaseDialogs.PackFileTree.ContextMenu.Commands
             var viewModel = PackFileBrowser();
             var node = TreeNodeHelper.FindNode(viewModel, source, "folder\\file.txt");
 
-            var command = new CopyToEditablePackCommand(_packFileService, new Mock<IStandardDialogs>().Object, MockScopedLogger.Create());
+            var command = new CopyToEditablePackCommand(_packFileService, new Mock<IStandardDialogs>().Object, CreateSettings(true), new LocalizationManager(), MockScopedLogger.Create());
 
             Assert.That(command.ShouldAdd(node), Is.True);
         }
@@ -29,10 +32,12 @@ namespace Shared.UiTest.BaseDialogs.PackFileTree.ContextMenu.Commands
         public void IsEnabled_ReturnsTrue()
         {
             var source = AddPackFiles(false, "source", "c:\\source.pack", ["folder\\file.txt"]);
+            var target = AddPackFiles(false, "target", "c:\\target.pack", []);
+            _packFileService.SetEditablePack(target);
             var viewModel = PackFileBrowser();
             var node = TreeNodeHelper.FindNode(viewModel, source, "folder\\file.txt");
 
-            var command = new CopyToEditablePackCommand(_packFileService, new Mock<IStandardDialogs>().Object, MockScopedLogger.Create());
+            var command = new CopyToEditablePackCommand(_packFileService, new Mock<IStandardDialogs>().Object, CreateSettings(true), new LocalizationManager(), MockScopedLogger.Create());
 
             Assert.That(command.IsEnabled(node), Is.True);
         }
@@ -54,7 +59,7 @@ namespace Shared.UiTest.BaseDialogs.PackFileTree.ContextMenu.Commands
             dialogs.Setup(x => x.ShowWaitCursor()).Returns(waitCursor.Object);
 
             // Act
-            var command = new CopyToEditablePackCommand(_packFileService, dialogs.Object, MockScopedLogger.Create());
+            var command = new CopyToEditablePackCommand(_packFileService, dialogs.Object, CreateSettings(true), new LocalizationManager(), MockScopedLogger.Create());
             command.Configure(folder);
 
             command.Execute();
@@ -62,6 +67,53 @@ namespace Shared.UiTest.BaseDialogs.PackFileTree.ContextMenu.Commands
             // Assert
             var copiedFile = target.FindFile("folder\\file.txt");
             Assert.That(copiedFile, Is.Not.Null);
+        }
+
+        [TestCase(PackFileContainerType.SystemFolder, false, false, true, false)]
+        [TestCase(PackFileContainerType.SystemFolder, true, false, true, false)]
+        [TestCase(PackFileContainerType.Normal, true, false, false, true)]
+        [TestCase(PackFileContainerType.Normal, false, false, false, false)]
+        [TestCase(PackFileContainerType.Normal, true, true, false, false)]
+        [TestCase(PackFileContainerType.SystemFolder, true, true, false, false)]
+        [TestCase(PackFileContainerType.Database, true, false, false, false)]
+        public void Commands_OnlyCopyToTheirOwnActiveDestination(
+            PackFileContainerType destinationType, bool directEditingEnabled, bool destinationReadOnly, bool canCopyToProject, bool canCopyToPack)
+        {
+            var source = CreateContainer(isCa: true);
+            source.IsReadOnly = true;
+            var node = CreateNodePath(CreateRoot(source), "file.txt");
+            var destination = new Mock<IPackFileContainer>();
+            destination.SetupGet(item => item.ContainerType).Returns(destinationType);
+            destination.SetupGet(item => item.IsReadOnly).Returns(destinationReadOnly);
+            var packService = CreatePackFileService(source);
+            packService.Setup(service => service.GetEditablePack()).Returns(destination.Object);
+            var dialogs = new Mock<IStandardDialogs>();
+            dialogs.Setup(dialog => dialog.ShowWaitCursor()).Returns(new Mock<IWaitCursor>().Object);
+            var localisation = new LocalizationManager();
+            var logger = MockScopedLogger.Create();
+            var project = new CopyToActiveProjectCommand(packService.Object, dialogs.Object, localisation, logger);
+            var pack = new CopyToEditablePackCommand(packService.Object, dialogs.Object, CreateSettings(directEditingEnabled), localisation, logger);
+
+            Assert.That(project.ShouldAdd(node), Is.EqualTo(canCopyToProject));
+            Assert.That(pack.ShouldAdd(node), Is.EqualTo(canCopyToPack));
+
+            project.Configure(node);
+            project.Execute();
+            packService.Verify(service => service.CopyFileFromOtherPackFile(source, "file.txt", destination.Object),
+                canCopyToProject ? Times.Once() : Times.Never());
+
+            packService.Invocations.Clear();
+            pack.Configure(node);
+            pack.Execute();
+            packService.Verify(service => service.CopyFileFromOtherPackFile(source, "file.txt", destination.Object),
+                canCopyToPack ? Times.Once() : Times.Never());
+        }
+
+        private static ApplicationSettingsService CreateSettings(bool directEditingEnabled)
+        {
+            var settings = PackFileServiceTestHelper.CreateSettings();
+            settings.CurrentSettings.EnableDirectPackEditing = directEditingEnabled;
+            return settings;
         }
     }
 }

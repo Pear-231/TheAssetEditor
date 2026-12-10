@@ -1,4 +1,4 @@
-using System.IO;
+﻿using System.IO;
 using System.Reflection;
 using Shared.Core.Plugins;
 
@@ -12,6 +12,8 @@ namespace AssetEditor.Services
     {
         /// <summary>Both lists: the assemblies inside the exe, then those in the Plugins folder.</summary>
         public static IReadOnlyList<string> AllAssemblyNames => [.. AssemblyNames, .. PluginAssemblyNames];
+
+        internal static string GetDisplayName(string assemblyName) => PluginDisplayNames.GetValueOrDefault(assemblyName, assemblyName);
 
         /// <summary>Creates every built-in plugin, in the order AssetEditor.csproj lists their projects, loading each
         /// assembly by name. That finds the ones from the Plugins folder only where they're beside the caller, as in a

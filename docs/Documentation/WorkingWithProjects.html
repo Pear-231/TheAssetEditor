@@ -7,58 +7,55 @@
     <script src="DocumentationShared.js" defer></script>
 </head>
 <body>
-    <h1>PackFile handling</h1>
-    <p>Total War games uses a file format called Pack. This is a filesystem "packed" into a single file. The game uses multiple packfiles, while mods typically is just one packfile. AssetEditor has multiple ways to work with Packfiles and allows the user to open multiple at the same time.</p>
-    <p>While working in AE, the pack format is not used directly, instead a normal folder is created on disk. This is your "project". When saving a project, a packfile is generated. </p>
+    <h1>Working with projects</h1>
+    <p>Total War games use a file format called Pack. This is a filesystem "packed" into a single file. The game uses multiple packfiles, while mods typically is just one packfile. AssetEditor has multiple ways to work with Packfiles and allows the user to open multiple at the same time.</p>
+    <p>A project is a folder on disk. Saving a project generates a packfile. You can also edit a .pack file directly by enabling that option in Settings.</p>
     <p>
         General workflow:
         <br>
-        <b>Create project => Add, remove or modify files => Save project, which generates the packsfile</b>
+        <b>Create project => Add, remove or modify files => Save project, which generates the packfile</b>
     </p>
 
-    <h2>How to work with projects in AssetEditor</h2>
-    <img src="Images\AssetEditor_PackfileContextMenu.png">
-    <h3>Creating a new project</h3>
+    <img src="Images/AssetEditor_PackfileContextMenu.png">
+    <h2>Creating a new project</h2>
     <p>
         There are two ways to create a new project:<br />
-        1. Use the "New project/Pack" <b>(Option 1 in image)</b> which prompts the user to select a folder on disk. This is where your project will be created.<br />
-        2. Use the "Create project from PackFile" <b>(Option 2 in image)</b>, which will take an existing packfile and convert it to a folder on your computer. Pick an empty folder for the project: the pack's files are written into it. <br />
+        1. Choose <b>New Project</b> and select the folder where AssetEditor should create it.<br />
+        2. Choose <b>New Project from Pack</b> to extract an existing pack into an empty project folder.<br />
     </p>
-    <img src="Images\AssetEditor_PackFile_NewProject.png">
+    <img src="Images/AssetEditor_PackFile_NewProject.png">
     <p>
        After selecting where the project is placed, and where the packfile is generated to, press OK.
     </p>
 
     <h2>Opening an existing project</h2>
     <p>
-        An existing project can be opened by:<br />
-        1. Open an exising project by selecting "Open project". <b>(Option 3 in image)</b>
+        Choose <b>Open Project</b> and select the existing project folder.
     </p>
 
-    <h3>Accesssing files from other packfiles</h3>
+    <h3>Accessing files from other packfiles</h3>
     <p>
-        Game files can be loaded using the "Open game files"<b>(Option 4 in image)</b>. Loading a packfile this way will not make it editable, but the files can be copied to the main packfile. This is useful for modding, as you can copy files from the game into your mod.
+        Use <b>Open Game Packs (Read-Only)</b> to load an installed game’s packs. You can copy files from them into your active project or editable pack.
         AssetEditor requires a game packfile to be loaded before a project can be created. This is because the game files are required for a lot of the functionality in AssetEditor, and without them, the user would not be able to create a mod.
 
         Game files are typically located in the "data" folder of the game installation. The user can select the "data" folder, and AssetEditor will automatically load all packfiles in that folder for the prefered game.
     </p>
     <p>
-        Other packfiles/mods can be added as references using the "Open packfile" <b>(Option 5 in image)</b>. This will open a packfile and make it available for copying files from. The packfile will not be editable.
+        Use <b>Open Pack (Read-Only)</b> to browse an existing pack and copy files from it.
     </p>
 
-    <h3>The Editable pack</h3>
+    <h3>The active project or pack</h3>
     <p>
-        AssetEditor always have one main project/pack, which is the pack that is being edited. This pack is editable, and all changes are made to this pack. When a new packfile is opened, it becomes the main pack.
-        You can change the main pack by right clicking on a packfile in the packfile explorer and selecting "Set as main pack". The main pack is marked bold text in the packfile explore and the name displayed at the bottom.
+        Only one project or editable pack can be active at a time. Right-click its root in the Pack File Explorer and choose <b>Set as active project</b> or <b>Set as active pack</b>. The active item is marked in bold and has the <b>[Active]</b> tag.
     </p>
-    <img src="Images\AssetEditor_PackfileHandling.png">
+    <img src="Images/AssetEditor_editablePack.png">
 
     <h3>Editing a project</h3>
     <p>
         Files inside a packfile can be draged and dropped into new locations. New folder can be created by right clicking on a folder and selecting "Create new folder".
         Its possible to import files from disk by right clicking on a folder and selecting "Import file". This will import the file into the packfile in the same location as the folder. If a file with the same name already exists, it will be overwritten.
         Right clicking on a file or folder in the packfile explorer will open a context menu with options to delete or rename.
-        If a folder in a different packfile is selected, the user can right click and pick "Copy to main pack". This will copy the file or folder to the same location in the main pack. If a file with the same name already exists, it will be overwritten.
+        To copy files from another pack or project, right-click the source and choose <b>Copy to active project</b> or <b>Copy to active pack</b>. The files keep their paths and replace any files already at those paths in the destination.
 
         <br />
 
@@ -75,22 +72,19 @@
     <h3>Saving a Project/Generating packfile</h3>
     <p>
         When a packfile is edited, the name of the packfile is marked with an asterisk and the name changes to red.
-        When a project is saved, a new packfile is generated on disk. The packfile will be saved in the same location as the project folder, with the same name as the project folder. If a packfile with the same name already exists, it will be overwritten.</br>
+        Use <b>Save Active Project</b> to build the output pack for the active project. AssetEditor writes it to the configured output location and replaces any file already there.<br />
         When a packfile is saved, the asterisk is removed and the name changes back to black.<br />
     </p>
-    <img src="Images\AssetEditor_packfilewithchanges.png">
+    <img src="Images/AssetEditor_PackfileWithChanges.png">
 
     <h2>Editing .pack files directly (advanced)</h2>
     <p>
         If you would rather edit a .pack in place, for example because you also work on it in RPFM, turn on <b>Settings &rarr; Pack files &rarr; Also edit .pack files directly</b>.
-        Restart AssetEditor afterwards. Projects keep working as before; you can use both.<br />
-        The File menu then starts with <b>New Pack...</b>, <b>Open Pack...</b>, <b>Open Recent</b> and <b>Save active pack or project</b>, with the project items below them.
-        The status bar shows "Active pack (editing .pack directly)" and which game's rules a save follows.
+        Restart AssetEditor to enable <b>New Pack</b> and <b>Open Pack</b> in the File menu. You can still use projects.
     </p>
     <p>
-        Edits stay in AssetEditor until you save the pack (File &rarr; Save active pack or project, or right-click the pack &rarr; Save).
-        Files you didn't edit are written back exactly as they were stored. A pack AssetEditor can't write back safely
-        (encrypted, PFH6, an extended header, or the same file path listed twice) opens read-only, with a message saying why.
+        Use <b>File &rarr; Save Active Pack</b> or right-click the pack and choose <b>Save</b> to write your edits back to the .pack file.
+        AssetEditor uses the active game’s compression rules when saving. Encrypted packs and packs containing duplicate file paths open read-only, with a message explaining why.
     </p>
 
     <h3>Working alongside RPFM</h3>
@@ -111,7 +105,7 @@
         To restore it, close the pack in AssetEditor, delete or move the broken mymod.pack, and rename mymod.pack1 to mymod.pack.
         If a save went wrong, restore the backup <b>before</b> you save the pack again after reopening it: that save replaces the backup.<br />
         If AssetEditor can't make the backup (for example another program has the .pack1 open), nothing is saved, and you are asked whether to save without one.<br />
-        Backups are on by default. You can turn them off in Settings &rarr; Pack files; the status bar then says "no backup".
+        Backups are on by default. If you turn them off in <b>Settings &rarr; Pack files</b>, the status bar shows <b>Pack backups disabled</b> while you’re editing a pack directly.
     </p>
 
     <h3>Best practises</h3>
@@ -128,14 +122,14 @@
 
     <h3>Troubleshooting</h3>
     <ul>
-        <li><b>Cannot edit</b> - Verify selected root is writable and set as editable.</li>
+        <li><b>Cannot edit</b> - Verify selected root is writable and set as active.</li>
         <li><b>Save fails</b> - Check file lock (game/tool/antivirus) on target file.</li>
         <li><b>"was changed on disk by another program"</b> - The pack was saved by another tool after AssetEditor opened it. Right-click the pack &rarr; Reload from disk.</li>
         <li><b>Wrong output version</b> - Check project game version setting.</li>
         <li><b>Missing file after save</b> - Check ignored files list and normalized path.</li>
         <li>
             <b>Extra files after saving</b> - If packfile corruption detection is enabled, AE inserts some exstra files to verify that everything is working. <br />
-            <img src="Images\AssetEditor_PackFile_CorruptionDetection.png">
+            <img src="Images/AssetEditor_PackFile_CorruptionDetection.png">
         </li>
     </ul>
 

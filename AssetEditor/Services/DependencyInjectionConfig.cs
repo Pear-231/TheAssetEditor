@@ -3,7 +3,6 @@ using Microsoft.Extensions.DependencyInjection;
 using Shared.Core.DependencyInjection;
 using Shared.Core.Misc;
 using Shared.Core.Plugins;
-using Shared.Core.Services;
 using Shared.Core.ToolCreation;
 
 namespace AssetEditor.Services
@@ -102,7 +101,7 @@ namespace AssetEditor.Services
                 {
                     var (found, missing) = PluginDiscovery.FindBuiltIn(_builtInPluginsFolder, BuiltInPlugins.PluginAssemblyNames);
                     foreach (var name in missing)
-                        loader.RecordBuiltInFailure(name, new InvalidOperationException($"{name} isn't in {_builtInPluginsFolder}. Reinstalling AssetEditor, or building it again, puts it back."));
+                        loader.RecordBuiltInFailure(name, BuiltInPlugins.GetDisplayName(name), new InvalidOperationException($"{name} isn't in {_builtInPluginsFolder}. Reinstalling AssetEditor, or building it again, puts it back."));
                     loader.RegisterFolderPlugins(found, _disabledPlugins, PluginSource.BuiltIn);
                 }
             }
@@ -124,7 +123,7 @@ namespace AssetEditor.Services
                 if (plugin != null)
                     loader.RegisterBuiltIn(plugin);
                 else
-                    loader.RecordBuiltInFailure(assemblyName, error!);
+                    loader.RecordBuiltInFailure(assemblyName, BuiltInPlugins.GetDisplayName(assemblyName), error!);
             }
         }
     }

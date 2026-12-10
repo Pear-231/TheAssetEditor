@@ -1,10 +1,10 @@
 {
   "MenuBar.Tools.Twui_Editor":  "Twui Editor",
-  "TwuiEditor.HierarchyView.Filter":  "Filter",
-  "TwuiEditor.HierarchyView.SearchPlaceholder":  "Search...",
-  "TwuiEditor.HierarchyView.ToggleSelected":  "Toggle selected",
-  "TwuiEditor.Component.String":  "String",
-  "TwuiEditor.Component.Float":  "Float",
-  "TwuiEditor.Component.Vector2":  "Vector2",
-  "TwuiEditor.Component.Bool":  "Bool"
+  "TwuiEditor.HierarchyView.Filter":  "Filtrer",
+  "TwuiEditor.HierarchyView.SearchPlaceholder":  "Rechercher...",
+  "TwuiEditor.HierarchyView.ToggleSelected":  "Basculer la sélection",
+  "TwuiEditor.Component.String":  "Chaîne",
+  "TwuiEditor.Component.Float":  "Flotteur",
+  "TwuiEditor.Component.Vector2":  "Vecteur2",
+  "TwuiEditor.Component.Bool":  "Booléen"
 }

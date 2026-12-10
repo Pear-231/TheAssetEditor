@@ -48,22 +48,18 @@
 
             <MenuItem x:Name="FileMenu" Header="{loc:Loc MenuBar.File}" BorderThickness="1.5" WindowChrome.IsHitTestVisibleInChrome="True">
 
-                <!-- With direct pack editing on, the pack items lead like a standard File menu; the project items follow -->
+                <!-- Keep direct pack commands visible; place Open Recent here when direct editing is enabled. -->
                 <MenuItem Header="{loc:Loc MenuBar.File.NewPackDirect}" Command="{Binding MenuBar.CreateNewPackCommand}"
-                          Visibility="{Binding MenuBar.IsDirectPackEditingEnabled, Converter={StaticResource BoolToVisibility}}"/>
+                          IsEnabled="{Binding MenuBar.IsDirectPackEditingEnabled}"/>
                 <MenuItem Header="{loc:Loc MenuBar.File.OpenPackDirect}" Command="{Binding MenuBar.OpenPackForEditingCommand}"
-                          Visibility="{Binding MenuBar.IsDirectPackEditingEnabled, Converter={StaticResource BoolToVisibility}}"/>
+                          IsEnabled="{Binding MenuBar.IsDirectPackEditingEnabled}"/>
                 <MenuItem Header="{loc:Loc MenuBar.File.OpenRecentPacks}" Style="{StaticResource RecentPacksMenuItem}"
                           Visibility="{Binding MenuBar.IsDirectPackEditingEnabled, Converter={StaticResource BoolToVisibility}}"/>
-                <MenuItem Header="{loc:Loc MenuBar.File.SaveActive}" Command="{Binding MenuBar.SaveActivePackCommand}"
-                          Visibility="{Binding MenuBar.IsDirectPackEditingEnabled, Converter={StaticResource BoolToVisibility}}"/>
-                <Separator Visibility="{Binding MenuBar.IsDirectPackEditingEnabled, Converter={StaticResource BoolToVisibility}}"/>
+                <Separator/>
 
                 <MenuItem Header="{loc:Loc MenuBar.File.NewPack}" Command="{Binding MenuBar.CreateNewProjectCommand}"/>
                 <MenuItem Header="{loc:Loc MenuBar.File.ImportPackAsProject}" Command="{Binding MenuBar.ImportPackAsProjectCommand}"/>
-
-
-
+                <Separator/>
 
                 <MenuItem Header="{loc:Loc MenuBar.File.OpenProjectFolder}" Command="{Binding MenuBar.OpenProjectFolderCommand}"/>
                 <Separator Visibility="{Binding MenuBar.IsDirectPackEditingEnabled, Converter={StaticResource BoolToVisibility}}"/>
@@ -75,7 +71,7 @@
                         <Style TargetType="{x:Type MenuItem}" BasedOn="{StaticResource {x:Type MenuItem}}">
                             <Setter Property="Header" Value="{Binding DisplayName}"/>
                             <Setter Property="Command" Value="{Binding DataContext.MenuBar.OpenGamePacksCommand, RelativeSource={RelativeSource AncestorType={x:Type UserControl}}}"/>
-                            <Setter Property="CommandParameter" Value="{Binding Type}"/>
+                            <Setter Property="CommandParameter" Value="{Binding Game}"/>
                         </Style>
                     </MenuItem.ItemContainerStyle>
                 </MenuItem>
@@ -83,9 +79,9 @@
                 <MenuItem Header="{loc:Loc MenuBar.File.OpenRecentPacks}" Style="{StaticResource RecentPacksMenuItem}"
                           Visibility="{Binding MenuBar.IsDirectPackEditingDisabled, Converter={StaticResource BoolToVisibility}}"/>
 
-                <Separator Visibility="{Binding MenuBar.IsDirectPackEditingDisabled, Converter={StaticResource BoolToVisibility}}"/>
-                <MenuItem Header="{loc:Loc MenuBar.File.SaveActivePack}" Command="{Binding MenuBar.SaveActivePackCommand}"
-                          Visibility="{Binding MenuBar.IsDirectPackEditingDisabled, Converter={StaticResource BoolToVisibility}}"/>
+                <Separator/>
+                <MenuItem Header="{loc:Loc MenuBar.File.SaveActiveProject}" Command="{Binding MenuBar.SaveActiveProjectCommand}"/>
+                <MenuItem Header="{loc:Loc MenuBar.File.SaveActivePack}" Command="{Binding MenuBar.SaveActivePackCommand}"/>
                 <!-- Plugins' File items (such as New AnimPack) go after this, each group followed by a rule -->
                 <Separator x:Name="FileMenuPluginItems"/>
                 <MenuItem Header="{loc:Loc MenuBar.File.Settings}" Command="{Binding MenuBar.OpenSettingsWindowCommand}"/>

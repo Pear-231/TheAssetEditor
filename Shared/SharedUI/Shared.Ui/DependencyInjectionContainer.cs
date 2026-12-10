@@ -44,6 +44,7 @@ namespace Shared.Ui
             services.AddScoped<CopyNodePathCommand>();
             services.AddScoped<ChangeOutputLocationCommand>();
             services.AddScoped<ClosePackContainerFileCommand>();
+            services.AddScoped<CopyToActiveProjectCommand>();
             services.AddScoped<CopyToEditablePackCommand>();
             services.AddScoped<CreateFolderCommand>();
             services.AddScoped<CollapseNodeCommand>();
@@ -60,6 +61,7 @@ namespace Shared.Ui
             services.AddScoped<ReloadPackFromDiskCommand>();
             services.AddScoped<SaveAsPackFileContainerCommand>();
             services.AddScoped<SavePackFileContainerCommand>();
+            services.AddScoped<SetAsActiveProjectCommand>();
             services.AddScoped<SetAsEditablePackCommand>();
             services.AddScoped<ToggleIgnoredForSerializationCommand>();
         }
@@ -68,11 +70,13 @@ namespace Shared.Ui
         {
             // MainApplication context menu
             registry.RegisterPackFileContextMenuItem<ClosePackContainerFileCommand>(ContextMenuType.MainApplication, path: "", priority: 0, ContextMenuCluster.PackFileOperation);
+            registry.RegisterPackFileContextMenuItem<SetAsActiveProjectCommand>(ContextMenuType.MainApplication, path: "", priority: 10, ContextMenuCluster.PackFileOperation);
             registry.RegisterPackFileContextMenuItem<SetAsEditablePackCommand>(ContextMenuType.MainApplication, path: "", priority: 10, ContextMenuCluster.PackFileOperation);
             registry.RegisterPackFileContextMenuItem<SavePackFileContainerCommand>(ContextMenuType.MainApplication, path: "", priority: 20, ContextMenuCluster.PackFileOperation);
             registry.RegisterPackFileContextMenuItem<SaveAsPackFileContainerCommand>(ContextMenuType.MainApplication, path: "", priority: 30, ContextMenuCluster.PackFileOperation);
             registry.RegisterPackFileContextMenuItem<ChangeOutputLocationCommand>(ContextMenuType.MainApplication, path: "", priority: 40, ContextMenuCluster.PackFileOperation);
             registry.RegisterPackFileContextMenuItem<ReloadPackFromDiskCommand>(ContextMenuType.MainApplication, path: "", priority: 45, ContextMenuCluster.PackFileOperation);
+            registry.RegisterPackFileContextMenuItem<CopyToActiveProjectCommand>(ContextMenuType.MainApplication, path: "", priority: 50, ContextMenuCluster.PackFileOperation);
             registry.RegisterPackFileContextMenuItem<CopyToEditablePackCommand>(ContextMenuType.MainApplication, path: "", priority: 50, ContextMenuCluster.PackFileOperation);
 
             registry.RegisterPackFileContextMenuItem<ImportFileCommand>(ContextMenuType.MainApplication, path: "Import", priority: 0, ContextMenuCluster.FolderOperation);

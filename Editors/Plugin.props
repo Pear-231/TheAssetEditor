@@ -106,23 +106,28 @@
     </ItemGroup>
   </Target>
 
+  <Target Name="ResolvePluginDisplayName">
+    <PropertyGroup>
+      <_PluginManifestName Condition="'$(PluginName)' != ''">$(PluginName)</_PluginManifestName>
+      <_PluginManifestName Condition="'$(PluginName)' == ''">$(AssemblyName)</_PluginManifestName>
+    </PropertyGroup>
+  </Target>
+
   <!-- What the host's publish and other plugins need to know about this plugin. A project that doesn't import
        Plugin.props has no such target, so callers pass SkipNonexistentTargets. -->
-  <Target Name="GetPluginInfo" Returns="@(_PluginInfo)">
+  <Target Name="GetPluginInfo" DependsOnTargets="ResolvePluginDisplayName" Returns="@(_PluginInfo)">
     <ItemGroup>
-      <_PluginInfo Include="$(MSBuildProjectFullPath)" PluginId="$(PluginId)" OutputDirectory="$(TargetDir)" BuiltIn="$(AssetEditorBuiltInPlugin)" />
+      <_PluginInfo Include="$(MSBuildProjectFullPath)" PluginId="$(PluginId)" AssemblyName="$(AssemblyName)" EscapedPluginDisplayName="$(_PluginManifestName.Replace('\', '\\').Replace('&quot;', '\&quot;'))" OutputDirectory="$(TargetDir)" BuiltIn="$(AssetEditorBuiltInPlugin)" />
     </ItemGroup>
   </Target>
 
-  <Target Name="WritePluginManifest" AfterTargets="CopyFilesToOutputDirectory" Condition="'$(PluginId)' != ''">
+  <Target Name="WritePluginManifest" AfterTargets="CopyFilesToOutputDirectory" DependsOnTargets="ResolvePluginDisplayName" Condition="'$(PluginId)' != ''">
     <XmlPeek XmlInputPath="$(_AssetEditorHostProject)" Query="/Project/PropertyGroup/Version/text()">
       <Output TaskParameter="Result" PropertyName="_PluginHostVersion" />
     </XmlPeek>
     <Error Condition="'$(_PluginHostVersion)' == ''" Text="Couldn't read the Version of $(_AssetEditorHostProject) for plugin.json." />
 
     <PropertyGroup>
-      <_PluginManifestName Condition="'$(PluginName)' != ''">$(PluginName)</_PluginManifestName>
-      <_PluginManifestName Condition="'$(PluginName)' == ''">$(AssemblyName)</_PluginManifestName>
       <_PluginManifestPath>$(OutDir)plugin.json</_PluginManifestPath>
       <_PluginOptionalJson />
       <_PluginOptionalJson Condition="'$(PluginDescription)' != ''">$(_PluginOptionalJson),

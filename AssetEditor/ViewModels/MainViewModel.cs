@@ -18,8 +18,6 @@ namespace AssetEditor.ViewModels
     public partial class MainViewModel : ObservableObject, IDropTarget<IEditorInterface, bool>
     {
         private readonly IUiCommandFactory _uiCommandFactory;
-        private readonly ApplicationSettingsService _settingsService;
-        private readonly LocalizationManager _localizationManager;
 
         public PackFileBrowserViewModel FileTree { get; private set; }
         public MenuBarViewModel MenuBar { get; set; }
@@ -29,7 +27,7 @@ namespace AssetEditor.ViewModels
         [ObservableProperty] public partial bool IsClosingWithoutPrompt { get; set; }
         [ObservableProperty] public partial string ApplicationTitle { get; set; }
         [ObservableProperty] public partial string CurrentGame { get; set; }
-        [ObservableProperty] public partial string EditablePackFile { get; set; }
+        [ObservableProperty] public partial bool ShowPackBackupWarning { get; set; }
         [ObservableProperty] public partial bool IsPackFileExplorerVisible { get; set; } = true;
         [ObservableProperty] public partial GridLength FileTreeColumnWidth { get; set; } = new GridLength(0.28, GridUnitType.Star);
 
@@ -37,22 +35,18 @@ namespace AssetEditor.ViewModels
         public MainViewModel(
                 IEditorManager editorManager,
                 PackFileTreeViewFactory packFileBrowserBuilder,
-                MenuBarViewModel menuViewModel, 
-                IPackFileService packfileService, 
-                IEditorDatabase toolFactory, 
-                IUiCommandFactory uiCommandFactory, 
+                MenuBarViewModel menuViewModel,
+                IPackFileService packfileService,
+                IEditorDatabase toolFactory,
+                IUiCommandFactory uiCommandFactory,
                 IEventHub eventHub,
                 ApplicationSettingsService applicationSettingsService,
                 LocalizationManager localizationManager)
         {
             MenuBar = menuViewModel;
-            _settingsService = applicationSettingsService;
-            _localizationManager = localizationManager;
 
             EditorManager = editorManager;
             _uiCommandFactory = uiCommandFactory;
-
-            eventHub.Register<PackFileContainerSetAsMainEditableEvent>(this, SetStatusBarEditablePackFile);
 
             FileTree = packFileBrowserBuilder.Create(ContextMenuType.MainApplication, showCaFiles: true, showFoldersOnly: false);
             FileTree.FileOpen += OpenFile;
@@ -60,7 +54,20 @@ namespace AssetEditor.ViewModels
             ToolsFactory = toolFactory;
 
             ApplicationTitle = $"AssetEditor v{VersionChecker.GetCurrentVersion()}";
-            CurrentGame = $"Current game: {GameInformationDatabase.GetGameById(applicationSettingsService.CurrentSettings.CurrentGame).DisplayName}";
+            var game = GameInformationDatabase.GetGameById(applicationSettingsService.CurrentSettings.CurrentGame);
+            CurrentGame = $"{localizationManager.Get("MainWindow.StatusBar.ActiveGame")}: {game.DisplayName}";
+
+            eventHub.Register<PackFileContainerSetAsMainEditableEvent>(this, _ => RefreshPackBackupWarning());
+            menuViewModel.SettingsDialogClosed += RefreshPackBackupWarning;
+            RefreshPackBackupWarning();
+
+            void RefreshPackBackupWarning()
+            {
+                var settings = applicationSettingsService.CurrentSettings;
+                ShowPackBackupWarning = settings.EnableDirectPackEditing &&
+                    !settings.BackupPacksOnFirstSave &&
+                    packfileService.GetEditablePack() is { ContainerType: PackFileContainerType.Normal, IsReadOnly: false };
+            }
         }
 
         void OpenFile(PackFile file) => _uiCommandFactory.Create<OpenEditorCommand>().Execute(file);
@@ -89,22 +96,5 @@ namespace AssetEditor.ViewModels
 
         public bool AllowDrop(IEditorInterface node, IEditorInterface targetNode = default, bool insertAfterTargetNode = default) => true;
         public bool Drop(IEditorInterface node, IEditorInterface targetNode = default, bool insertAfterTargetNode = default) => EditorManager.Drop(node, targetNode, insertAfterTargetNode);
-
-        private void SetStatusBarEditablePackFile(PackFileContainerSetAsMainEditableEvent e)
-        {
-            var container = e.Container;
-            if (container == null || container.ContainerType != PackFileContainerType.Normal)
-            {
-                EditablePackFile = container != null ? $"Active project: {container.Name}" : "Active project: None set";
-                return;
-            }
-
-            // Editing a .pack in place: say so, which game's rules a save follows, and when there is no backup
-            var gameName = GameInformationDatabase.GetGameById(container.PackFileSettings.Game).DisplayName;
-            var text = string.Format(_localizationManager.Get("MainWindow.StatusBar.DirectPack"), container.Name, gameName);
-            if (_settingsService.CurrentSettings.BackupPacksOnFirstSave == false)
-                text += _localizationManager.Get("MainWindow.StatusBar.NoBackup");
-            EditablePackFile = text;
-        }
     }
 }

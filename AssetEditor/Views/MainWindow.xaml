@@ -271,8 +271,8 @@
                 <TextBlock Text="{Binding CurrentGame}" Margin="5, 0, 5, 5"/>
             </StatusBarItem>
 
-            <StatusBarItem Grid.Column="2">
-                <TextBlock Text="{Binding EditablePackFile}" Margin="5, 0, 5, 5"/>
+            <StatusBarItem Grid.Column="2" Visibility="{Binding ShowPackBackupWarning, Converter={StaticResource BoolToVisibilityConverter}}">
+                <TextBlock Text="{loc:Loc MainWindow.StatusBar.NoBackup}" Margin="5, 0, 5, 5"/>
             </StatusBarItem>
         </StatusBar>
     </Grid>

@@ -1,11 +1,7 @@
-﻿using System;
-using System.Windows;
+﻿using System.Windows;
 
 namespace AssetEditor.Views.Settings
 {
-    /// <summary>
-    /// Interaction logic for SettingsWindow.xaml
-    /// </summary>
     public partial class SettingsWindow : Window
     {
         public SettingsWindow()
@@ -24,10 +20,7 @@ namespace AssetEditor.Views.Settings
 
         private void Window_OnContentRendered(object sender, EventArgs e)
         {
-            // The window opens sized to the General tab. Keep that size, so switching to the Plugins tab doesn't resize it:
-            // the plugin list fills the same space instead.
-            SizeToContent = SizeToContent.Manual;
-            InvalidateVisual();
+            InvalidateMeasure();
         }
     }
 }
