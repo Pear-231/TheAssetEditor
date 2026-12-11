@@ -11,7 +11,7 @@
 //   - PackFileContainerFilesUpdatedEvent ? updates Name/UnsavedChanged on renamed files
 //   - PackFileContainerFolderRemovedEvent ? removes folder nodes and subtrees
 //   - PackFileContainerFolderRenamedEvent ? renames the target folder and marks its branch dirty
-//   - PackFileContainerSetAsMainEditableEvent ? toggles IsMainEditabelPack on roots
+//   - ActiveContainerChangedEvent ? toggles IsActive on roots
 //   - PackFileContainerSavedEvent ? clears UnsavedChanged across the loaded tree
 //
 // SearchFilter only changes visibility and expansion state. It no longer relies on node
@@ -20,11 +20,9 @@
 using System.IO;
 using Microsoft.Extensions.DependencyInjection;
 using Shared.Core.Events;
-using Shared.Core.Games;
 using Shared.Core.PackFiles;
 using Shared.Core.PackFiles.Events;
 using Shared.Core.PackFiles.Models;
-using Shared.Core.PackFiles.Models.Containers;
 using Shared.TestUtility;
 using Shared.Ui.BaseDialogs.PackFileTree;
 using Shared.Ui.BaseDialogs.PackFileTree.ContextMenu;
@@ -438,7 +436,7 @@ namespace Shared.UiTest.BaseDialogs.PackFileTree
         }
 
         [Test]
-        public void MainEditablePackChanged_UpdatesRootNode()
+        public void ActivePackChanged_UpdatesRootNode()
         {
             var container1 = _packageFileService.CreateNewPackFileContainer("pack1.pack", PackFileCAType.MOD, true);
             var container2 = _packageFileService.CreateNewPackFileContainer("pack2.pack", PackFileCAType.MOD);
@@ -446,13 +444,13 @@ namespace Shared.UiTest.BaseDialogs.PackFileTree
             var root1 = _viewModel.Files.First(x => x.Name == "pack1.pack");
             var root2 = _viewModel.Files.First(x => x.Name == "pack2.pack");
 
-            Assert.That(root1.IsMainEditabelPack, Is.True);
-            Assert.That(root2.IsMainEditabelPack, Is.False);
+            Assert.That(root1.IsActive, Is.True);
+            Assert.That(root2.IsActive, Is.False);
 
-            _packageFileService.SetEditablePack(container2);
+            _packageFileService.SetActivePack(container2);
 
-            Assert.That(root1.IsMainEditabelPack, Is.False);
-            Assert.That(root2.IsMainEditabelPack, Is.True);
+            Assert.That(root1.IsActive, Is.False);
+            Assert.That(root2.IsActive, Is.True);
         }
 
         [Test]
@@ -540,7 +538,7 @@ namespace Shared.UiTest.BaseDialogs.PackFileTree
         }
 
         [Test]
-        public void AddSecondRootFileAfterExpandingInitiallyEmptyEditablePack_UpdatesMaterializedTree()
+        public void AddSecondRootFileAfterExpandingInitiallyEmptyActivePack_UpdatesMaterializedTree()
         {
             var container = _packageFileService.CreateNewPackFileContainer("test.pack", PackFileCAType.MOD, true);
 
@@ -548,7 +546,7 @@ namespace Shared.UiTest.BaseDialogs.PackFileTree
             _packageFileService.AddFilesToPack(container, [new NewPackFileEntry("", firstFile)]);
 
             var root = _viewModel.Files.First(x => x.Name == "test.pack");
-            Assert.That(root.IsMainEditabelPack, Is.True, "The new pack should be the editable pack for this scenario");
+            Assert.That(root.IsActive, Is.True, "The new pack should be the active pack for this scenario");
 
             root.IsNodeExpanded = true;
 

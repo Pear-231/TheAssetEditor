@@ -64,7 +64,7 @@ namespace Shared.Ui.BaseDialogs.PackFileTree
 
             ShowFoldersOnly = showFoldersOnly;
 
-            _eventHub?.Register<PackFileContainerSetAsMainEditableEvent>(this, OnMainEditablePackChanged);
+            _eventHub?.Register<ActiveContainerChangedEvent>(this, OnActiveContainerChanged);
             _eventHub?.Register<PackFileContainerRemovedEvent>(this, OnPackFileContainerRemoved);
             _eventHub?.Register<PackFileContainerAddedEvent>(this, OnPackFileContainerAddedEvent);
             _eventHub?.Register<PackFileContainerFileRenamedEvent>(this, OnPackFileContainerFileRenamedEvent);
@@ -234,10 +234,10 @@ namespace Shared.Ui.BaseDialogs.PackFileTree
             _doubleClickCommand.Execute();
         }
 
-        private void OnMainEditablePackChanged(PackFileContainerSetAsMainEditableEvent e)
+        private void OnActiveContainerChanged(ActiveContainerChangedEvent e)
         {
             foreach (var item in Files)
-                item.IsMainEditabelPack = item.Owner == e.Container;
+                item.IsActive = item.Owner == e.Container;
         }
 
         private void OnPackFileContainerFilesAddedEvent(IPackFileContainer container, List<PackFile> files)
@@ -333,7 +333,7 @@ namespace Shared.Ui.BaseDialogs.PackFileTree
 
             var root = new RootTreeNode(container.Name, container);
             PackFileTreeBuilder.BuildTreeFromFiles(root, container, skipWemFiles);
-            root.IsMainEditabelPack = _packFileService.GetEditablePack() == container;
+            root.IsActive = _packFileService.GetActiveContainer() == container;
 
             if (index >= 0)
                 Files.Insert(index, root);

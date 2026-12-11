@@ -1,12 +1,9 @@
 using Editors.Audio.Shared.AudioProject;
-using Editors.Audio.Shared.AudioProject.Models;
-using Editors.Audio.Shared.GameInformation.Warhammer3;
 using Editors.MusicProjectEditor.GameInformation;
 using Editors.MusicProjectEditor.MusicProject;
 using Editors.MusicProjectEditor.MusicProject.Compiler;
 using Editors.MusicProjectEditor.MusicProject.Models;
 using Microsoft.Extensions.DependencyInjection;
-using Shared.Core.Games;
 using Shared.Core.PackFiles;
 using Shared.Core.PackFiles.Models;
 using Shared.Core.PackFiles.Utility;
@@ -43,7 +40,7 @@ namespace Test.MusicProjectEditor
             var packFileService = provider.GetRequiredService<IPackFileService>();
             foreach (var packName in new[] { "audio_base_bnk.pack", "audio_base.pack" })
                 VanillaBankReader.OpenPack(provider, VanillaBankReader.DataPack(packName));
-            packFileService.CreateNewPackFileContainer("araby_tree", PackFileCAType.MOD, setEditablePack: true);
+            packFileService.CreateNewPackFileContainer("araby_tree", PackFileCAType.MOD, setActive: true);
 
             var everywhereWav = ImportWav(packFileService, "araby_everywhere.wav");
             var specialWav = ImportWav(packFileService, "araby_special.wav");
@@ -113,7 +110,7 @@ namespace Test.MusicProjectEditor
             var packFileService = provider.GetRequiredService<IPackFileService>();
             foreach (var packName in new[] { "audio_base_bnk.pack", "audio_base.pack" })
                 VanillaBankReader.OpenPack(provider, VanillaBankReader.DataPack(packName));
-            packFileService.CreateNewPackFileContainer("araby_campaign_tree", PackFileCAType.MOD, setEditablePack: true);
+            packFileService.CreateNewPackFileContainer("araby_campaign_tree", PackFileCAType.MOD, setActive: true);
 
             var everywhereWav = ImportWav(packFileService, "araby_everywhere.wav");
             var specialWav = ImportWav(packFileService, "araby_special.wav");
@@ -216,7 +213,7 @@ namespace Test.MusicProjectEditor
         }
 
         static List<Shared.GameFormats.Wwise.Hirc.HircItem> ShippedHircs(IPackFileService packFileService) =>
-            [.. packFileService.GetEditablePack().GetAllFiles()
+            [.. packFileService.GetActivePack().GetAllFiles()
                 .Where(file => file.Key.EndsWith(".bnk", StringComparison.OrdinalIgnoreCase))
                 .SelectMany(file => BnkFile.CreateFromBytes(file.Value.DataSource.ReadData(), file.Key, false).HircChunk.HircItems)];
 
@@ -238,7 +235,7 @@ namespace Test.MusicProjectEditor
 
         static CAkMusicSwitchCntr_V136 ShippedContainer(IPackFileService packFileService, uint containerId)
         {
-            var banks = packFileService.GetEditablePack().GetAllFiles()
+            var banks = packFileService.GetActivePack().GetAllFiles()
                 .Where(file => file.Key.EndsWith(".bnk", StringComparison.OrdinalIgnoreCase));
             foreach (var (path, file) in banks)
             {

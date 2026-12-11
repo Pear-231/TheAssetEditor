@@ -18,7 +18,6 @@ using Shared.Core.Plugins;
 using Shared.Core.Services;
 using Shared.Core.Settings;
 using Shared.Core.ToolCreation;
-using Shared.Ui.BaseDialogs.StandardDialog;
 using Shared.Ui.Common;
 using Test.TestingUtility.TestUtility;
 
@@ -163,9 +162,9 @@ namespace Test.TestingUtility.Shared
         }
 
 
-        public IPackFileContainer CreateEmptyPackFile(string packFileName, bool setAsEditable)
+        public IPackFileContainer CreateEmptyPackFile(string packFileName, bool setActive)
         {
-            return PackFileService.CreateNewPackFileContainer(packFileName, PackFileCAType.MOD, setAsEditable);
+            return PackFileService.CreateNewPackFileContainer(packFileName, PackFileCAType.MOD, setActive);
         }
 
         public void Dispose()

@@ -18,6 +18,7 @@ using Test.TestingUtility.TestUtility;
 [assembly: InternalsVisibleTo("GameWorld.CoreTest")]
 [assembly: InternalsVisibleTo("Test.GltfImportExport")]
 [assembly: InternalsVisibleTo("Test.KitbashEditor")]
+[assembly: InternalsVisibleTo("Test.Audio")]
 [assembly: InternalsVisibleTo("Test.VfxEditor")]
 
 namespace Shared.TestUtility

@@ -35,7 +35,7 @@ namespace Test.KitbashEditor.SceneSaving
         IPackFileContainer _vanillaPack;
         IPackFileContainer _otherPack;
         IPackFileContainer _warhammer2Pack;
-        IPackFileContainer _editablePack;
+        IPackFileContainer _activePack;
         FileSaveService _saveService;
         WsModelGeneratorService _generator;
         MaterialToWsMaterialFactory _serializerFactory;
@@ -54,7 +54,7 @@ namespace Test.KitbashEditor.SceneSaving
             _warhammer2Pack = _pfs.CreateNewPackFileContainer("warhammer2", PackFileCAType.RELEASE, false);
             _warhammer2Pack.IsCaPackFile = true;
             _warhammer2Pack.PackFileSettings.Game = Game.Warhammer2;
-            _editablePack = _pfs.CreateNewPackFileContainer("output", PackFileCAType.MOD, true);
+            _activePack = _pfs.CreateNewPackFileContainer("output", PackFileCAType.MOD, true);
 
             _saveService = new FileSaveService(_pfs, null, MockScopedLogger.Create());
             _generator = new WsModelGeneratorService(_pfs, _saveService, MockScopedLogger.Create(), Mock.Of<IStandardDialogs>(), new LocalizationManager());
@@ -212,7 +212,7 @@ namespace Test.KitbashEditor.SceneSaving
 
             Assert.That(GetMaterialPath(ElephantModel, 0), Is.EqualTo(firstPath));
             Assert.That(GetBaseColour(ElephantModel), Is.EqualTo("textures/elephant_skin_v2.dds"));
-            Assert.That(_editablePack.GetFileCount(), Is.EqualTo(2)); // wsmodel + one material
+            Assert.That(_activePack.GetFileCount(), Is.EqualTo(2)); // wsmodel + one material
         }
 
         [Test]
@@ -251,7 +251,7 @@ namespace Test.KitbashEditor.SceneSaving
 
             Save(ElephantModel, ("shield", CreateMaterial("textures/elephant_skin.dds")));
 
-            Assert.That(_pfs.FindFile(vanillaPath, _editablePack), Is.Null);
+            Assert.That(_pfs.FindFile(vanillaPath, _activePack), Is.Null);
             Assert.That(GetBaseColour(ElephantModel), Is.EqualTo("textures/elephant_skin.dds"));
         }
 
@@ -267,7 +267,7 @@ namespace Test.KitbashEditor.SceneSaving
 
             var materialPath = GetMaterialPath(ElephantModel, 0);
             Assert.That(materialPath.Replace('\\', '/'), Does.StartWith(ModelFolder));
-            Assert.That(_pfs.FindFile(materialPath, _editablePack), Is.Not.Null);
+            Assert.That(_pfs.FindFile(materialPath, _activePack), Is.Not.Null);
         }
 
         [Test]
@@ -280,7 +280,7 @@ namespace Test.KitbashEditor.SceneSaving
             Save(ElephantModel, ("shield", material));
 
             Assert.That(GetMaterialPath(ElephantModel, 0).Replace('\\', '/'), Is.EqualTo(VanillaMaterialFolder + "/" + fileName));
-            Assert.That(_editablePack.GetFileCount(), Is.EqualTo(1)); // only the wsmodel
+            Assert.That(_activePack.GetFileCount(), Is.EqualTo(1)); // only the wsmodel
         }
 
         // Materials loaded from a file, and left alone, keep that file
@@ -296,7 +296,7 @@ namespace Test.KitbashEditor.SceneSaving
 
             Assert.That(GetMaterialPath(ElephantModel, 0), Is.EqualTo(tunedPath));
             Assert.That(ReadFile(tunedPath), Is.EqualTo(tunedContent));
-            Assert.That(_editablePack.GetFileCount(), Is.EqualTo(2)); // wsmodel + the tuned material
+            Assert.That(_activePack.GetFileCount(), Is.EqualTo(2)); // wsmodel + the tuned material
         }
 
         [Test]
@@ -308,7 +308,7 @@ namespace Test.KitbashEditor.SceneSaving
 
             Assert.That(GetMaterialPath(ElephantModel, 0), Is.EqualTo(vanillaPath));
             Assert.That(GetShader(ElephantModel), Is.EqualTo("shaders/weighted2_character_hair.xml.shader"));
-            Assert.That(_editablePack.GetFileCount(), Is.EqualTo(1)); // only the wsmodel
+            Assert.That(_activePack.GetFileCount(), Is.EqualTo(1)); // only the wsmodel
         }
 
         [Test]
@@ -322,7 +322,7 @@ namespace Test.KitbashEditor.SceneSaving
 
             var materialPath = GetMaterialPath(ElephantModel, 0);
             Assert.That(materialPath, Is.Not.EqualTo(otherPath));
-            Assert.That(_pfs.FindFile(materialPath, _editablePack), Is.Not.Null);
+            Assert.That(_pfs.FindFile(materialPath, _activePack), Is.Not.Null);
             Assert.That(GetShader(ElephantModel), Is.EqualTo("shaders/weighted2_character.xml.shader"));
             Assert.That(GetBaseColour(ElephantModel), Is.EqualTo("textures/karl_body.dds"));
             Assert.That(ReadFile(otherPath), Is.EqualTo(otherContent));
@@ -350,7 +350,7 @@ namespace Test.KitbashEditor.SceneSaving
 
             Save(ElephantModel, ("shield", material));
 
-            Assert.That(_pfs.FindFile(GetMaterialPath(ElephantModel, 0), _editablePack), Is.Not.Null);
+            Assert.That(_pfs.FindFile(GetMaterialPath(ElephantModel, 0), _activePack), Is.Not.Null);
         }
 
         [Test]
@@ -373,7 +373,7 @@ namespace Test.KitbashEditor.SceneSaving
 
             Assert.That(GetMaterialPath(ElephantModel, 0), Is.EqualTo(vanillaPath));
             Assert.That(GetMaterialPath(ElephantModel, 1), Is.EqualTo(vanillaPath));
-            Assert.That(_editablePack.GetFileCount(), Is.EqualTo(1));
+            Assert.That(_activePack.GetFileCount(), Is.EqualTo(1));
         }
 
         [Test]
@@ -418,7 +418,7 @@ namespace Test.KitbashEditor.SceneSaving
 
             Assert.That(GetMaterialPath(ElephantModel, 0), Is.EqualTo(materialPath));
             Assert.That(GetBaseColour(ElephantModel), Is.EqualTo("textures/elephant_skin_v2.dds"));
-            Assert.That(_editablePack.GetFileCount(), Is.EqualTo(2));
+            Assert.That(_activePack.GetFileCount(), Is.EqualTo(2));
         }
 
         [Test]
@@ -490,7 +490,7 @@ namespace Test.KitbashEditor.SceneSaving
         {
             var tunedPath = SaveThenHandTune(ElephantModel, "shield", "textures/elephant_skin.dds");
             var material = LoadMaterial(tunedPath);
-            _pfs.DeleteFile(_editablePack, _pfs.FindFile(tunedPath, _editablePack)!);
+            _pfs.DeleteFile(_activePack, _pfs.FindFile(tunedPath, _activePack)!);
 
             Save(ElephantModel, ("shield", material));
 

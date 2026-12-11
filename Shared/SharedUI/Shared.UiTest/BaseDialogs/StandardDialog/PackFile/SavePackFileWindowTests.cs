@@ -1,6 +1,7 @@
 ﻿using Moq;
+using Shared.Core.Games;
 using Shared.Core.PackFiles;
-using Shared.Core.PackFiles.Models.Containers;
+using Shared.Core.PackFiles.Models;
 using Shared.Core.PackFiles.Models.FileSources;
 using Shared.TestUtility;
 using Shared.Ui.BaseDialogs.PackFileTree;
@@ -61,15 +62,29 @@ namespace Shared.UiTest.BaseDialogs.StandardDialog.PackFile
         }
 
         [Test]
-        public void FindFileToReplace_LooksInTheEditablePack()
+        public void FindFileToReplace_LooksInTheActivePack()
         {
-            var editable = PackFileServiceTestHelper.CreatePackFile("test.pack", "test.pack");
+            var activePack = PackFileServiceTestHelper.CreatePackFile("test.pack", "test.pack");
+            AssertFindFileToReplaceLooksIn(activePack);
+        }
+
+        [Test]
+        public void FindFileToReplace_LooksInTheActiveProject()
+        {
+            var activeProject = new Mock<IPackFileContainer>();
+            activeProject.SetupGet(x => x.Name).Returns("project");
+            activeProject.SetupGet(x => x.ContainerType).Returns(PackFileContainerType.SystemFolder);
+            AssertFindFileToReplaceLooksIn(activeProject.Object);
+        }
+
+        private static void AssertFindFileToReplaceLooksIn(IPackFileContainer activeContainer)
+        {
             var existing = new Shared.Core.PackFiles.Models.PackFile("a.txt", new MemorySource([1]));
             var packFileService = new Mock<IPackFileService>();
             Assert.That(SavePackFileWindow.FindFileToReplace("a.txt", packFileService.Object), Is.Null);
 
-            packFileService.Setup(x => x.GetEditablePack()).Returns(editable);
-            packFileService.Setup(x => x.FindFile("a.txt", editable)).Returns(existing);
+            packFileService.Setup(x => x.GetActiveContainer()).Returns(activeContainer);
+            packFileService.Setup(x => x.FindFile("a.txt", activeContainer)).Returns(existing);
 
             Assert.That(SavePackFileWindow.FindFileToReplace("a.txt", packFileService.Object), Is.SameAs(existing));
             Assert.That(SavePackFileWindow.FindFileToReplace("b.txt", packFileService.Object), Is.Null);

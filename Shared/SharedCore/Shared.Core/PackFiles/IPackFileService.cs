@@ -1,4 +1,3 @@
-using Shared.Core.Games;
 using Shared.Core.PackFiles.Models;
 
 namespace Shared.Core.PackFiles
@@ -7,10 +6,10 @@ namespace Shared.Core.PackFiles
     {
         bool EnableFileLookUpEvents { get; set; }
 
-        IPackFileContainer? AddContainer(IPackFileContainer container, bool setToMainPackIfFirst = false);
+        IPackFileContainer? AddContainer(IPackFileContainer container, bool setToActive = false);
         void AddFilesToPack(IPackFileContainer container, List<NewPackFileEntry> newFiles);
         void CopyFileFromOtherPackFile(IPackFileContainer source, string path, IPackFileContainer target);
-        IPackFileContainer CreateNewPackFileContainer(string name, PackFileCAType type, bool setEditablePack = false);
+        IPackFileContainer CreateNewPackFileContainer(string name, PackFileCAType type, bool setActive = false);
         /// <summary>Whether the pack has a file or a folder at the path. Renaming and moving to such a path throws
         /// <see cref="ErrorHandling.PackPathTakenException"/>; adding a file there replaces the one it has.</summary>
         bool IsPathTaken(IPackFileContainer pf, string path);
@@ -20,7 +19,9 @@ namespace Shared.Core.PackFiles
         List<IPackFileContainer> GetActiveGamePackFileContainers();
         List<IPackFileContainer> GetAllPackfileContainers();
         bool IsPackFileLoaded(string packFilePath);
-        IPackFileContainer? GetEditablePack();
+        IPackFileContainer? GetActiveContainer();
+        IPackFileContainer? GetActivePack();
+        IPackFileContainer? GetActiveProject();
         // Throws when no loaded pack holds the file, e.g. one that was deleted while an editor had it open
         string GetFullPath(PackFile file, IPackFileContainer? container = null);
         // Null when no loaded pack holds the file
@@ -34,7 +35,9 @@ namespace Shared.Core.PackFiles
         // createBackup: a .pack edited directly keeps the version it replaces as <name>.pack1 on its first save
         // after opening or reloading, and throws PackBackupFailedException, with nothing written, if it can't
         void SavePackContainer(IPackFileContainer pf, string path, bool createBackup);
-        void SetEditablePack(IPackFileContainer? pf);
+        void SetActiveContainer(IPackFileContainer? pf);
+        void SetActivePack(IPackFileContainer pack);
+        void SetActiveProject(IPackFileContainer project);
         void UnloadPackContainer(IPackFileContainer pf);
 
         // For packs opened from a .pack file: whether another program has rewritten it since AE loaded or saved it

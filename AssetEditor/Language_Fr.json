@@ -19,7 +19,6 @@
     "PackFileTree.ContextMenu.CollapseAll": "Collapse all",
     "PackFileTree.ContextMenu.ExpandAll": "Expand all",
     "PackFileTree.ContextMenu.CopyFullPath": "Copy full path",
-    "PackFileTree.ContextMenu.CopyToActiveProject": "Copy to active project",
     "PackFileTree.ContextMenu.CreateFolder": "Create Folder",
     "PackFileTree.ContextMenu.Delete": "Delete",
     "PackFileTree.ContextMenu.Duplicate": "Duplicate",
@@ -30,7 +29,6 @@
     "PackFileTree.ContextMenu.Rename": "Rename",
     "PackFileTree.ContextMenu.SaveAs": "Save As",
     "PackFileTree.ContextMenu.Save": "Save",
-    "PackFileTree.ContextMenu.SetAsActiveProject": "Set as active project",
     "PackFileTree.ContextMenu.OpenInNotepad": "Open in Notepad++",
     "PackFileTree.ContextMenu.OpenInHxd": "Open in HxD",
     "PackFileTree.ContextMenu.RemoveFromIgnored": "Remove from Ignored Files",
@@ -42,7 +40,6 @@
     "PackFileTree.PackReadOnly": "This pack is read-only, so it can't be changed.",
     "PackFileTree.ConfirmClose": "Close this pack?",
     "PackFileTree.ConfirmDelete": "Delete '{0}'?",
-    "PackFileTree.NoActiveProject": "No active project is selected.",
     "PackFileTree.Exported": "{0} files exported.",
     "PackFileTree.AppNotFound": "'{0}' doesn't exist.",
     "PackFileTree.FileNotFound": "The selected file could not be found.",
@@ -314,7 +311,7 @@
   "Dialog.ErrorTitle": "Error",
   "Dialog.WarningTitle": "Warning",
   "Dialog.UnableToOpenFile": "Unable to open the file:\n{0}",
-  "Dialog.NoEditablePack": "No editable pack is selected. Set one as editable in the file tree first.",
+  "Dialog.NoActivePackOrProject": "No active pack or project is selected. Set one as active in the file tree first.",
   "Dialog.Filter.ConfirmClear": "Clear the selection?",
   "Dialog.Filter.ConfirmClearTitle": "Clear selection",
   "Dialog.SavePackFile.NoName": "Type a name for the file first.",
@@ -341,5 +338,10 @@
   "SettingsWindow.NotAGameFolder": "The selected folder holds no .pack files and no manifest.txt, so it is probably not a game's data folder.",
 
   "Viewport.BoneSelection.NoObject": "Select an object first, then its bones.",
-  "Viewport.BoneSelection.NoAnimation": "Load an animation and pick a frame with the controls under the viewport first."
+  "Viewport.BoneSelection.NoAnimation": "Load an animation and pick a frame with the controls under the viewport first.",
+
+    "FileExplorer.ContextMenu.SetAsActivePack":  "Définir comme pack actif",
+    "FileExplorer.ContextMenu.SetAsActiveProject":  "Définir comme projet actif",
+    "FileExplorer.ContextMenu.CopyToActivePack":  "Copier vers le pack actif",
+    "FileExplorer.ContextMenu.CopyToActiveProject":  "Copier vers le projet actif"
 }

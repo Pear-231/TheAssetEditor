@@ -100,7 +100,7 @@
   "AnimationKeyframeEditor.Interpolation.ApplyCurrent": "Apply to current frame",
   "AnimationKeyframeEditor.Interpolation.ApplyCurrent.ToolTip": "Set the current frame to the slider's blend of frames A and B",
   "AnimationKeyframeEditor.Buttons.Save": "Save",
-  "AnimationKeyframeEditor.Buttons.Save.ToolTip": "Save the animation over its own file, in the editable pack",
+  "AnimationKeyframeEditor.Buttons.Save.ToolTip": "Save the animation over its own file, in the active pack or project",
   "AnimationKeyframeEditor.Buttons.SaveAs": "Save as",
   "AnimationKeyframeEditor.Buttons.SaveAs.ToolTip": "Save the animation as a new file",
 

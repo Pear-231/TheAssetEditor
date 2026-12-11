@@ -2,13 +2,13 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Editors.AnimationMeta.Presentation;
+using Editors.Shared.Core.Common;
+using Editors.Shared.Core.Common.BaseControl;
+using Editors.Shared.Core.Common.ReferenceModel;
 using Editors.SuperView.Editing;
 using Editors.SuperView.Problems;
 using Editors.SuperView.Timeline;
 using Editors.SuperView.Visualisation;
-using Editors.Shared.Core.Common;
-using Editors.Shared.Core.Common.BaseControl;
-using Editors.Shared.Core.Common.ReferenceModel;
 using Microsoft.Xna.Framework;
 using Shared.Core.Events;
 using Shared.Core.PackFiles;
@@ -417,7 +417,7 @@ namespace Editors.SuperView
                 _sceneObjectBuilder.SetMetaFile(_asset.Data, _asset.Data.MetaData, file);
         }
 
-        // An empty version 2 META, the version WH3's files use, at the path the slot names, in the editable pack.
+        // An empty version 2 META, the version WH3's files use, at the path the slot names, in the active pack or project.
         PackFile? CreateEmptyMetaFile(string path)
         {
             var bytes = _metaDataFileParser.GenerateBytes(2, new ParsedMetadataFile { Version = 2 });

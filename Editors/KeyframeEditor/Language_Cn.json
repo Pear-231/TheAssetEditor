@@ -100,7 +100,7 @@
   "AnimationKeyframeEditor.Interpolation.ApplyCurrent": "应用到当前帧",
   "AnimationKeyframeEditor.Interpolation.ApplyCurrent.ToolTip": "把当前帧设为滑块所示的帧 A 与帧 B 的混合",
   "AnimationKeyframeEditor.Buttons.Save": "保存",
-  "AnimationKeyframeEditor.Buttons.Save.ToolTip": "把动画保存到它原来的文件，存入可编辑包",
+  "AnimationKeyframeEditor.Buttons.Save.ToolTip": "把动画保存到它原来的文件，存入当前包或项目",
   "AnimationKeyframeEditor.Buttons.SaveAs": "另存为",
   "AnimationKeyframeEditor.Buttons.SaveAs.ToolTip": "把动画保存为新文件",
 

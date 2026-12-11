@@ -25,7 +25,7 @@
   "VfxEditor.Open": "打开",
   "VfxEditor.PickAVfxXmlFromThe": "从已加载的 Pack 中选择一个 vfx\\*.xml",
   "VfxEditor.Save": "保存",
-  "VfxEditor.CtrlSIntoTheEditablePack": "Ctrl+S：保存到可编辑 Pack 中此文件的路径",
+  "VfxEditor.CtrlSIntoTheActivePackOrProject": "Ctrl+S：保存到当前包或项目中此文件的路径",
   "VfxEditor.SaveAs": "另存为",
   "VfxEditor.Undo": "撤销",
   "VfxEditor.CtrlZ": "Ctrl+Z",

@@ -7,7 +7,6 @@ using Shared.Core.Commands;
 using Shared.Core.PackFiles;
 using Shared.Core.PackFiles.Models;
 using Shared.Core.PackFiles.Models.FileSources;
-using Shared.Core.Services;
 using Shared.GameFormats.Animation;
 using Test.TestingUtility.Shared;
 using Test.TestingUtility.TestUtility;
@@ -126,7 +125,7 @@ namespace Test.SkeletonEditor
         {
             skeletonEditor.SaveSkeletonAction();
 
-            var moddingPack = runner.PackFileService.GetEditablePack();
+            var moddingPack = runner.PackFileService.GetActivePack();
             var invFile = runner.PackFileService.FindFile(@"animations\skeletons\humanoid01.bone_inv_trans_mats", moddingPack);
             var skeletonFile = runner.PackFileService.FindFile(@"animations\skeletons\humanoid01.anim", moddingPack);
 

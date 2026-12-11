@@ -26,17 +26,20 @@ namespace Shared.Core.PackFiles.Utility
             _localizationManager = localizationManager;
         }
 
-        public void SaveEditablePack()
+        public void SaveActivePack() => SaveActive(_packFileService.GetActivePack(), "pack");
+
+        public void SaveActiveProject() => SaveActive(_packFileService.GetActiveProject(), "project");
+
+        private void SaveActive(IPackFileContainer? container, string containerKind)
         {
-            var pack = _packFileService.GetEditablePack();
-            if (pack == null)
+            if (container == null)
             {
-                _logger.Here().Warning("Save requested without an editable pack selected");
-                _standardDialogs.ShowDialogBox("No editable pack selected, cant save", "Error");
+                _logger.Here().Warning($"Save requested without an active {containerKind} selected");
+                _standardDialogs.ShowDialogBox($"No active {containerKind} selected.", "Error");
                 return;
             }
 
-            Save(pack);
+            Save(container);
         }
 
         public void Save(IPackFileContainer container)

@@ -1,0 +1,70 @@
+using Shared.Core.PackFiles;
+using Shared.Core.PackFiles.Models;
+using Shared.Core.Services;
+using Shared.Ui.BaseDialogs.PackFileTree.Utility;
+
+namespace Shared.Ui.BaseDialogs.PackFileTree.ContextMenu.Commands
+{
+    public abstract class CopyToActiveContainerCommand(
+        IPackFileService packFileService,
+        IStandardDialogs standardDialogs,
+        LocalizationManager localizationManager,
+        ILogger logger,
+        Func<IPackFileContainer?> getActiveDestination,
+        string destinationKind,
+        string displayNameKey) : IContextMenuCommand
+    {
+        private TreeNode _node = null!;
+
+        protected virtual bool IsAvailable => true;
+
+        public string GetDisplayName(TreeNode node) => localizationManager.Get(displayNameKey);
+
+        public bool ShouldAdd(TreeNode node)
+        {
+            var destination = GetEligibleDestination();
+            var source = TreeNodeHelper.GetPackFileContainer(node);
+            return destination != null && source != null && source != destination;
+        }
+
+        public bool IsEnabled(TreeNode node) => ShouldAdd(node);
+
+        public void Configure(TreeNode node) => _node = node;
+
+        public void Execute()
+        {
+            var destination = GetEligibleDestination();
+            if (destination == null)
+            {
+                logger.Here().Warning($"Copy blocked because there is no active writable {destinationKind} for '{CommandLoggingHelper.DescribeNode(_node)}'");
+                standardDialogs.ShowDialogBox(localizationManager.Get("Dialog.NoActivePackOrProject"), localizationManager.Get("Dialog.ErrorTitle"));
+                return;
+            }
+
+            var source = NodePack.Find(_node, standardDialogs, localizationManager, logger);
+            if (source == null || source == destination)
+                return;
+
+            var files = _node.GetAllChildFileNodes();
+            if (ReplaceFilesQuestion.MayReplace(destination, files.Select(x => x.GetFullPath()), standardDialogs, localizationManager) == false)
+                return;
+
+            using (standardDialogs.ShowWaitCursor())
+            {
+                logger.Here().Information($"Copying {files.Count} file(s) from '{CommandLoggingHelper.DescribeNode(_node)}' to '{CommandLoggingHelper.DescribePack(destination)}'");
+                foreach (var file in files)
+                    packFileService.CopyFileFromOtherPackFile(source, file.GetFullPath(), destination);
+
+                logger.Here().Information($"Copied {files.Count} file(s) from '{CommandLoggingHelper.DescribeNode(_node)}' to '{CommandLoggingHelper.DescribePack(destination)}'");
+            }
+        }
+
+        private IPackFileContainer? GetEligibleDestination()
+        {
+            if (!IsAvailable || getActiveDestination() is not { IsReadOnly: false, IsCaPackFile: false } destination)
+                return null;
+
+            return destination;
+        }
+    }
+}

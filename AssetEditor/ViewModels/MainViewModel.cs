@@ -58,7 +58,7 @@ namespace AssetEditor.ViewModels
             EditorManager = editorManager;
             _uiCommandFactory = uiCommandFactory;
 
-            eventHub.Register<PackFileContainerSetAsMainEditableEvent>(this, SetStatusBarEditablePackFile);
+            eventHub.Register<ActiveContainerChangedEvent>(this, SetStatusBarEditablePackFile);
 
             FileTree = packFileBrowserBuilder.Create(ContextMenuType.MainApplication, showCaFiles: true, showFoldersOnly: false);
             FileTree.FileOpen += OpenFile;
@@ -110,7 +110,7 @@ namespace AssetEditor.ViewModels
         public bool AllowDrop(IEditorInterface node, IEditorInterface targetNode = default, bool insertAfterTargetNode = default) => true;
         public bool Drop(IEditorInterface node, IEditorInterface targetNode = default, bool insertAfterTargetNode = default) => EditorManager.Drop(node, targetNode, insertAfterTargetNode);
 
-        private void SetStatusBarEditablePackFile(PackFileContainerSetAsMainEditableEvent e)
+        private void SetStatusBarEditablePackFile(ActiveContainerChangedEvent e)
         {
             var container = e.Container;
             if (container == null || container.ContainerType != PackFileContainerType.Normal)

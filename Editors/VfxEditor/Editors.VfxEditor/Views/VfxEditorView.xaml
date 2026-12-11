@@ -88,7 +88,7 @@
             <Button Content="{loc:Loc VfxEditor.New}" Command="{Binding NewFileCommand}" ToolTip="{loc:Loc VfxEditor.ANewEffectWithNothingIn}"/>
             <Button Content="{loc:Loc VfxEditor.Open}" Command="{Binding OpenFileCommand}" ToolTip="{loc:Loc VfxEditor.PickAVfxXmlFromThe}"/>
             <Separator/>
-            <Button Content="{loc:Loc VfxEditor.Save}" Command="{Binding SaveFileCommand}" ToolTip="{loc:Loc VfxEditor.CtrlSIntoTheEditablePack}"/>
+            <Button Content="{loc:Loc VfxEditor.Save}" Command="{Binding SaveFileCommand}" ToolTip="{loc:Loc VfxEditor.CtrlSIntoTheActivePackOrProject}"/>
             <Button Content="{loc:Loc VfxEditor.SaveAs}" Command="{Binding SaveFileAsCommand}"/>
             <Separator/>
             <Button Content="{loc:Loc VfxEditor.Undo}" Command="{Binding UndoCommand}" ToolTip="{loc:Loc VfxEditor.CtrlZ}"/>

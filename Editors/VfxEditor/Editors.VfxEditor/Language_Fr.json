@@ -24,7 +24,7 @@
   "VfxEditor.Open":  "Open",
   "VfxEditor.PickAVfxXmlFromThe":  "Pick a vfx\\*.xml from the loaded packs",
   "VfxEditor.Save":  "Save",
-  "VfxEditor.CtrlSIntoTheEditablePack":  "Ctrl+S: into the editable pack, at this file's path",
+  "VfxEditor.CtrlSIntoTheActivePackOrProject":  "Ctrl+S: into the active pack or project, at this file's path",
   "VfxEditor.SaveAs":  "Save As",
   "VfxEditor.Undo":  "Undo",
   "VfxEditor.CtrlZ":  "Ctrl+Z",
