@@ -8,11 +8,12 @@ using Shared.Ui.BaseDialogs.PackFileTree.Utility;
 
 namespace Shared.Ui.BaseDialogs.PackFileTree.ContextMenu.Commands
 {
-    public class DuplicateFileCommand(IPackFileService packFileService, IStandardDialogs standardDialogs, IScopedLogger scopedLogger) : IContextMenuCommand
+    public class DuplicateFileCommand(IPackFileService packFileService, IStandardDialogs standardDialogs, LocalizationManager localizationManager, IScopedLogger scopedLogger) : IContextMenuCommand
     {
         private readonly ILogger _logger = scopedLogger.ForContext<DuplicateFileCommand>();
 
-        public string GetDisplayName(TreeNode node) => "Duplicate";
+        public string GetDisplayName(TreeNode node) => localizationManager.Get("PackFileTree.ContextMenu.Duplicate");
+
         public bool ShouldAdd(TreeNode node)
         {
             var container = TreeNodeHelper.GetPackFileContainer(node);
@@ -55,11 +56,11 @@ namespace Shared.Ui.BaseDialogs.PackFileTree.ContextMenu.Commands
 
         private void ReadAndSave(string newName, PackFile item)
         {
-            var editablePack = packFileService.GetEditablePack();
-            if (editablePack == null)
+            var activeContainer = packFileService.GetActiveContainer();
+            if (activeContainer == null)
             {
-                _logger.Here().Warning($"Duplicate requested for '{item.Name}' but no editable pack is selected");
-                standardDialogs.ShowDialogBox("No editable pack selected.");
+                _logger.Here().Warning($"Duplicate requested for '{item.Name}' but no active project or pack is selected");
+                standardDialogs.ShowDialogBox("No active project or pack selected.");
                 return;
             }
 
@@ -70,8 +71,8 @@ namespace Shared.Ui.BaseDialogs.PackFileTree.ContextMenu.Commands
             var duplicatePath = string.IsNullOrWhiteSpace(path) ? newName : $"{path}\\{newName}";
 
             var fileEntry = new NewPackFileEntry(path, packFile);
-            packFileService.AddFilesToPack(editablePack, [fileEntry]);
-            _logger.Here().Information($"Duplicated file '{parentPath}' as '{duplicatePath}' in editable pack '{CommandLoggingHelper.DescribePack(editablePack)}'");
+            packFileService.AddFilesToPack(activeContainer, [fileEntry]);
+            _logger.Here().Information($"Duplicated file '{parentPath}' as '{duplicatePath}' in active container '{CommandLoggingHelper.DescribePack(activeContainer)}'");
         }
     }
 }

@@ -51,7 +51,7 @@ namespace Shared.Core.Settings
         Unknown = 0,
         Version1,
         Version2,
-        Version3,
+        Version3
     }
 
     public enum EncryptionKeystream
@@ -59,7 +59,7 @@ namespace Shared.Core.Settings
         Unknown = 0,
         None,
         ThirtyTwoBitComplement,
-        SixtyFourBitComplement,
+        SixtyFourBitComplement
     }
 
     public class GameInformation
@@ -105,7 +105,7 @@ namespace Shared.Core.Settings
             var rome2 = new GameInformation
             {
                 Game = Game.Rome2,
-                DisplayName = "Rome II",
+                DisplayName = "Total War: ROME II",
                 PackFileVersion = PackFileVersion.PFH4,
                 EncryptionKeystream = EncryptionKeystream.ThirtyTwoBitComplement,
             };
@@ -113,7 +113,7 @@ namespace Shared.Core.Settings
             var attila = new GameInformation
             {
                 Game = Game.Attila,
-                DisplayName = "Attila",
+                DisplayName = "Total War: ATTILA",
                 PackFileVersion = PackFileVersion.PFH4,
                 EncryptionKeystream = EncryptionKeystream.ThirtyTwoBitComplement,
                 BankGeneratorVersion = GameBnkVersion.Attila,
@@ -122,7 +122,7 @@ namespace Shared.Core.Settings
             var warhammer = new GameInformation
             {
                 Game = Game.Warhammer,
-                DisplayName = "Warhammer",
+                DisplayName = "Total War: WARHAMMER",
                 PackFileVersion = PackFileVersion.PFH4,
                 EncryptionKeystream = EncryptionKeystream.SixtyFourBitComplement,
                 WsModelVersion = WsModelVersion.Unknown,
@@ -131,7 +131,7 @@ namespace Shared.Core.Settings
             var warhammer2 = new GameInformation
             {
                 Game = Game.Warhammer2,
-                DisplayName = "Warhammer II",
+                DisplayName = "Total War: WARHAMMER II",
                 PackFileVersion = PackFileVersion.PFH5,
                 FileTypeCompressionFormats = new() { [CompressionFormat.Lzma1] = [".bin"] },
                 EncryptionKeystream = EncryptionKeystream.SixtyFourBitComplement,
@@ -149,7 +149,7 @@ namespace Shared.Core.Settings
             var threeKingdoms = new GameInformation
             {
                 Game = Game.ThreeKingdoms,
-                DisplayName = "Three Kingdoms",
+                DisplayName = "Total War: THREE KINGDOMS",
                 PackFileVersion = PackFileVersion.PFH5,
                 WsModelVersion = WsModelVersion.Version1,
             };
@@ -157,7 +157,7 @@ namespace Shared.Core.Settings
             var troy = new GameInformation
             {
                 Game = Game.Troy,
-                DisplayName = "Troy",
+                DisplayName = "A Total War Saga: TROY",
                 PackFileVersion = PackFileVersion.PFH5,
                 // Mod packs are PFH6 in Troy per RPFM
                 ModPackFileVersion = PackFileVersion.PFH6,
@@ -168,7 +168,7 @@ namespace Shared.Core.Settings
             var warhammer3 = new GameInformation
             {
                 Game = Game.Warhammer3,
-                DisplayName = "Warhammer III",
+                DisplayName = "Total War: WARHAMMER III",
                 PackFileVersion = PackFileVersion.PFH5,
                 DefaultCompressionFormat = CompressionFormat.Zstd,
                 FileTypeCompressionFormats = new()
@@ -222,7 +222,7 @@ namespace Shared.Core.Settings
             var pharaoh = new GameInformation
             {
                 Game = Game.Pharaoh,
-                DisplayName = "Pharaoh",
+                DisplayName = "Total War: PHARAOH",
                 PackFileVersion = PackFileVersion.PFH5,
                 EncryptionKeystream = EncryptionKeystream.SixtyFourBitComplement,
                 WsModelVersion = WsModelVersion.Unknown,
@@ -258,28 +258,6 @@ namespace Shared.Core.Settings
                 throw new InvalidOperationException($"The pack or project has no supported game recorded ({recordedGame}).");
             if (recordedGame != intendedGame.Game)
                 throw new InvalidOperationException($"This pack or project is configured for {recordedGameInformation.DisplayName}, but the active game is {intendedGame.DisplayName}. Select the matching game and restart the application.");
-        }
-
-        public static string GetEnumAsString(Game game)
-        {
-            return game switch
-            {
-                Game.Unknown => "Unknown",
-                Game.Empire => "Empire",
-                Game.Napoleon => "Napoleon",
-                Game.Shogun2 => "Shogun 2",
-                Game.Rome2 => "Rome II",
-                Game.Attila => "Attila",
-                Game.Warhammer => "Warhammer",
-                Game.Warhammer2 => "Warhammer II",
-                Game.ThronesOfBritannia => "Thrones of Britannia",
-                Game.ThreeKingdoms => "Three Kingdoms",
-                Game.Troy => "Troy",
-                Game.RomeRemastered => "Rome Remastered",
-                Game.Warhammer3 => "Warhammer III",
-                Game.Pharaoh => "Pharaoh",
-                _ => throw new Exception($"Unknown game - {game}"),
-            };
         }
     }
 }

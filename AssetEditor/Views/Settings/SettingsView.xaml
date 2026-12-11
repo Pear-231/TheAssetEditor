@@ -1,10 +1,9 @@
 ﻿<UserControl x:Class="AssetEditor.Views.Settings.SettingsView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
-             xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
-             xmlns:System="clr-namespace:System;assembly=mscorlib" 
-             xmlns:gameinfo="clr-namespace:Shared.Core.Services;assembly=Shared.Core" 
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:componentModel="clr-namespace:System.ComponentModel;assembly=WindowsBase"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:behaviors="clr-namespace:Shared.Ui.Common.Behaviors;assembly=Shared.Ui"
              xmlns:loc="clr-namespace:Shared.Ui.Common;assembly=Shared.Ui"
              xmlns:local="clr-namespace:AssetEditor.Views.Settings" xmlns:viewmodels="clr-namespace:AssetEditor.ViewModels"
@@ -13,133 +12,429 @@
              mc:Ignorable="d" >
 
     <UserControl.Resources>
-        <ObjectDataProvider x:Key="Games" MethodName="GetValues" ObjectType="{x:Type System:Enum}">
-            <ObjectDataProvider.MethodParameters>
-                <x:Type TypeName="gameinfo:Game"/>
-            </ObjectDataProvider.MethodParameters>
-        </ObjectDataProvider>
-
         <local:SettingsEnumConverter x:Key="SettingsEnumConverter"/>
         <DataTemplate x:Key="SettingsEnumConverterTemplate">
             <TextBlock Text="{Binding Converter={StaticResource SettingsEnumConverter}}"/>
         </DataTemplate>
+
+        <Style x:Key="SettingItemPanel" TargetType="StackPanel">
+            <Setter Property="Margin" Value="5, 14, 10, 0"/>
+        </Style>
+
+        <Style x:Key="SettingLabel" TargetType="TextBlock">
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="FontSize" Value="13"/>
+        </Style>
+
+        <Style x:Key="SettingDescription" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="{StaticResource ABrush.Foreground.Disabled}"/>
+            <Setter Property="TextWrapping" Value="Wrap"/>
+            <Setter Property="Margin" Value="0, 2, 0, 6"/>
+        </Style>
+
+        <Style x:Key="SettingGroupHeader" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="23"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Margin" Value="5, 16, 0, 0"/>
+            <Setter Property="Padding" Value="0, 10, 0, 10"/>
+        </Style>
+
+        <Style x:Key="PluginRowHeader" TargetType="ToggleButton">
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ToggleButton">
+                        <Border Background="Transparent" Padding="3,0,8,0">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="16"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <Path x:Name="Chevron" Data="M 0 0 L 4 4 L 0 8" Stroke="{DynamicResource ABrush.Foreground.Static}"
+                                      HorizontalAlignment="Left" VerticalAlignment="Center"/>
+                                <ContentPresenter Grid.Column="1" VerticalAlignment="Center"/>
+                            </Grid>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="Chevron" Property="Data" Value="M 0 0 L 4 4 L 8 0"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="PluginRow" TargetType="Expander">
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Expander">
+                        <StackPanel>
+                            <Grid x:Name="HeaderRow" MinHeight="27" Background="Transparent">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="25"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <CheckBox FocusVisualStyle="{x:Null}" HorizontalAlignment="Center" VerticalAlignment="Center" AutomationProperties.Name="{Binding Name}"
+                                          IsChecked="{Binding IsEnabled, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                          IsEnabled="{Binding CanToggle}"/>
+                                <ToggleButton Grid.Column="1" Style="{StaticResource PluginRowHeader}" Content="{TemplateBinding Header}"
+                                              AutomationProperties.Name="{Binding Name}" AutomationProperties.ItemStatus="{Binding Status}"
+                                              IsChecked="{Binding IsExpanded, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}"/>
+                            </Grid>
+                            <ContentPresenter x:Name="Details" Visibility="Collapsed"/>
+                        </StackPanel>
+                        <ControlTemplate.Triggers>
+                            <DataTrigger Binding="{Binding Path=(ItemsControl.AlternationIndex), RelativeSource={RelativeSource AncestorType=ContentPresenter}}" Value="1">
+                                <Setter TargetName="HeaderRow" Property="Background" Value="{DynamicResource ABrush.Tone4.Background.Static}"/>
+                            </DataTrigger>
+                            <Trigger Property="IsExpanded" Value="True">
+                                <Setter TargetName="Details" Property="Visibility" Value="Visible"/>
+                                <Setter TargetName="HeaderRow" Property="Background" Value="{DynamicResource ABrush.Tone4.Background.Selected}"/>
+                            </Trigger>
+                            <Trigger SourceName="HeaderRow" Property="IsMouseOver" Value="True">
+                                <Setter TargetName="HeaderRow" Property="Background" Value="{DynamicResource ABrush.Tone4.Background.MouseOver}"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="TreeItemHeaderText" TargetType="TextBlock">
+            <Setter Property="TextWrapping" Value="Wrap"/>
+            <Setter Property="HorizontalAlignment" Value="Stretch"/>
+        </Style>
+
+        <Style x:Key="TreeExpanderToggleStyle" TargetType="ToggleButton">
+            <Setter Property="Focusable" Value="False"/>
+            <Setter Property="Width" Value="16"/>
+            <Setter Property="Height" Value="16"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ToggleButton">
+                        <Border Background="Transparent">
+                            <Path x:Name="arrow" Data="M 0 0 L 4 4 L 0 8" Stroke="{DynamicResource ABrush.Foreground.Static}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="arrow" Property="Data" Value="M 0 0 L 4 4 L 8 0"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="SettingsTreeItem" TargetType="TreeViewItem">
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+            <Setter Property="Foreground" Value="{DynamicResource ABrush.Foreground.Static}"/>
+            <Setter Property="Padding" Value="4, 4"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="TreeViewItem">
+                        <StackPanel>
+                            <Border x:Name="border" Background="Transparent" BorderBrush="Transparent" BorderThickness="1" CornerRadius="3">
+                                <Grid Margin="{TemplateBinding Padding}">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="16"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+
+                                    <ToggleButton x:Name="Expander" Grid.Column="0"
+                                                  IsChecked="{Binding IsExpanded, RelativeSource={RelativeSource TemplatedParent}}"
+                                                  ClickMode="Press"
+                                                  Visibility="Collapsed"
+                                                  Style="{StaticResource TreeExpanderToggleStyle}"/>
+                                    <ContentPresenter Grid.Column="1"
+                                                      Content="{TemplateBinding Header}"
+                                                      ContentTemplate="{TemplateBinding HeaderTemplate}"
+                                                      VerticalAlignment="Center"/>
+                                </Grid>
+                            </Border>
+                            <ItemsPresenter x:Name="ItemsHost" Margin="16, 0, 0, 0" Visibility="Collapsed"/>
+                        </StackPanel>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="HasItems" Value="True">
+                                <Setter TargetName="Expander" Property="Visibility" Value="Visible"/>
+                            </Trigger>
+                            <Trigger Property="IsExpanded" Value="True">
+                                <Setter TargetName="ItemsHost" Property="Visibility" Value="Visible"/>
+                            </Trigger>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter TargetName="border" Property="Background" Value="{DynamicResource ABrush.Tone4.Background.Selected}"/>
+                                <Setter TargetName="border" Property="BorderBrush" Value="{DynamicResource ABrush.AccentTone2.Border.Static}"/>
+                            </Trigger>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="border" Property="Background" Value="{DynamicResource ABrush.Tone4.Background.MouseOver}"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
     </UserControl.Resources>
 
-    <!-- The window sizes itself to the General tab when it opens, then keeps that size, so switching tabs doesn't resize it -->
-    <TabControl Margin="5, 5, 5, 0">
-        <TabItem Header="{loc:Loc SettingsWindow.General}">
-            <!-- Scrolls once the settings are taller than the screen; the window's code-behind caps its height -->
-            <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-                <Grid Height="Auto" Width="Auto" Margin="5,0,0,0">
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto"/>
-                        <RowDefinition Height="Auto"/>
-                        <RowDefinition Height="Auto"/>
-                        <RowDefinition Height="Auto"/>
-                    </Grid.RowDefinitions>
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="207"/>
+            <ColumnDefinition Width="Auto"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
 
-                    <Grid Grid.Row="0">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="230"/>
-                            <ColumnDefinition Width="Auto"/>
-                            <ColumnDefinition Width="*"/>
-                        </Grid.ColumnDefinitions>
+        <DockPanel Grid.Column="0" Margin="5, 10, 5, 0">
+            <TreeView FocusVisualStyle="{x:Null}" x:Name="SettingsTree" Background="Transparent" BorderThickness="0"
+                      ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                      SelectedItemChanged="SettingsTree_SelectedItemChanged"
+                      PreviewMouseDown="SettingsTree_PreviewMouseDown">
+                <TreeView.Resources>
+                    <Style TargetType="TreeViewItem" BasedOn="{StaticResource SettingsTreeItem}"/>
+                </TreeView.Resources>
+                <TreeView.ItemContainerStyle>
+                    <Style TargetType="TreeViewItem" BasedOn="{StaticResource SettingsTreeItem}"/>
+                </TreeView.ItemContainerStyle>
 
-                        <Grid.RowDefinitions>
-                            <RowDefinition Height="Auto"/>
-                            <RowDefinition Height="Auto"/>
-                            <RowDefinition Height="Auto"/>
-                            <RowDefinition Height="Auto"/>
-                            <RowDefinition Height="Auto"/>
-                            <RowDefinition Height="Auto"/>
-                            <RowDefinition Height="Auto"/>
-                            <RowDefinition Height="Auto"/>
-                            <RowDefinition Height="Auto"/>
-                            <RowDefinition Height="Auto"/>
-                            <RowDefinition Height="Auto"/>
-                        </Grid.RowDefinitions>
+                <TreeViewItem>
+                    <TreeViewItem.Tag>
+                        <local:SettingsNavTarget Group="{x:Reference ApplicationGroupPanel}"/>
+                    </TreeViewItem.Tag>
+                    <TreeViewItem.Header>
+                        <TextBlock Text="{loc:Loc SettingsWindow.Application}" Style="{StaticResource TreeItemHeaderText}"/>
+                    </TreeViewItem.Header>
+                    <TreeViewItem>
+                        <TreeViewItem.Tag>
+                            <local:SettingsNavTarget Group="{x:Reference ApplicationGroupPanel}" Setting="{x:Reference ActiveGamePanel}"/>
+                        </TreeViewItem.Tag>
+                        <TreeViewItem.Header>
+                            <TextBlock Text="{loc:Loc SettingsWindow.ActiveGame}" Style="{StaticResource TreeItemHeaderText}"/>
+                        </TreeViewItem.Header>
+                    </TreeViewItem>
+                    <TreeViewItem>
+                        <TreeViewItem.Tag>
+                            <local:SettingsNavTarget Group="{x:Reference ApplicationGroupPanel}" Setting="{x:Reference LoadGameFilesOnStartupPanel}"/>
+                        </TreeViewItem.Tag>
+                        <TreeViewItem.Header>
+                            <TextBlock Text="{loc:Loc SettingsWindow.LoadGameFilesOnStartup}" Style="{StaticResource TreeItemHeaderText}"/>
+                        </TreeViewItem.Header>
+                    </TreeViewItem>
+                </TreeViewItem>
 
-                        <TextBlock Grid.Row="0" Text="{loc:Loc SettingsWindow.Application}" Margin="5, 10, 0, 0" FontSize="15"/>
-                        <Separator Grid.Row="1" Grid.ColumnSpan="3" Height="1" Margin="5, 5, 10, 10"/>
+                <TreeViewItem>
+                    <TreeViewItem.Tag>
+                        <local:SettingsNavTarget Group="{x:Reference UIGroupPanel}"/>
+                    </TreeViewItem.Tag>
+                    <TreeViewItem.Header>
+                        <TextBlock Text="{loc:Loc SettingsWindow.UI}" Style="{StaticResource TreeItemHeaderText}"/>
+                    </TreeViewItem.Header>
+                    <TreeViewItem>
+                        <TreeViewItem.Tag>
+                            <local:SettingsNavTarget Group="{x:Reference UIGroupPanel}" Setting="{x:Reference LanguagePanel}"/>
+                        </TreeViewItem.Tag>
+                        <TreeViewItem.Header>
+                            <TextBlock Text="{loc:Loc SettingsWindow.Language}" Style="{StaticResource TreeItemHeaderText}"/>
+                        </TreeViewItem.Header>
+                    </TreeViewItem>
+                    <TreeViewItem>
+                        <TreeViewItem.Tag>
+                            <local:SettingsNavTarget Group="{x:Reference UIGroupPanel}" Setting="{x:Reference ThemePanel}"/>
+                        </TreeViewItem.Tag>
+                        <TreeViewItem.Header>
+                            <TextBlock Text="{loc:Loc SettingsWindow.Theme}" Style="{StaticResource TreeItemHeaderText}"/>
+                        </TreeViewItem.Header>
+                    </TreeViewItem>
+                    <TreeViewItem>
+                        <TreeViewItem.Tag>
+                            <local:SettingsNavTarget Group="{x:Reference UIGroupPanel}" Setting="{x:Reference StartMaximisedPanel}"/>
+                        </TreeViewItem.Tag>
+                        <TreeViewItem.Header>
+                            <TextBlock Text="{loc:Loc SettingsWindow.StartMaximised}" Style="{StaticResource TreeItemHeaderText}"/>
+                        </TreeViewItem.Header>
+                    </TreeViewItem>
+                    <TreeViewItem>
+                        <TreeViewItem.Tag>
+                            <local:SettingsNavTarget Group="{x:Reference UIGroupPanel}" Setting="{x:Reference ShowGameWemFilesPanel}"/>
+                        </TreeViewItem.Tag>
+                        <TreeViewItem.Header>
+                            <TextBlock Text="{loc:Loc SettingsWindow.ShowGameWemFiles}" Style="{StaticResource TreeItemHeaderText}"/>
+                        </TreeViewItem.Header>
+                    </TreeViewItem>
+                </TreeViewItem>
 
-                        <TextBlock Grid.Row="2" Text="{loc:Loc SettingsWindow.SelectedLanguage}" Margin="5, 0, 0, 0"/>
-                        <ComboBox Grid.Row="2" Grid.Column="1" Margin="0, 0, 0, 5" SelectedItem="{Binding SelectedLanguage, UpdateSourceTrigger=PropertyChanged, Mode=TwoWay}" 
-                                  ItemsSource="{Binding AvailableLangauges}"/>
+                <TreeViewItem ItemsSource="{Binding GameDirectores}">
+                    <TreeViewItem.Tag>
+                        <local:SettingsNavTarget Group="{x:Reference GameGroupPanel}"/>
+                    </TreeViewItem.Tag>
+                    <TreeViewItem.Header>
+                        <TextBlock Text="{loc:Loc SettingsWindow.GameFiles}" Style="{StaticResource TreeItemHeaderText}"/>
+                    </TreeViewItem.Header>
+                    <TreeViewItem.ItemTemplate>
+                        <DataTemplate>
+                            <TextBlock Text="{Binding GameName}" Style="{StaticResource TreeItemHeaderText}"/>
+                        </DataTemplate>
+                    </TreeViewItem.ItemTemplate>
+                    <TreeViewItem.ItemContainerStyle>
+                        <Style TargetType="TreeViewItem" BasedOn="{StaticResource SettingsTreeItem}">
+                            <Setter Property="AutomationProperties.Name" Value="{Binding GameName}"/>
+                        </Style>
+                    </TreeViewItem.ItemContainerStyle>
+                </TreeViewItem>
 
-                        <TextBlock Grid.Row="3" Text="{loc:Loc SettingsWindow.Theme}" Margin="5, 0, 0, 0"/>
-                        <ComboBox Grid.Row="3" Grid.Column="1" Margin="0, 0, 0, 5" SelectedItem="{Binding CurrentTheme, UpdateSourceTrigger=PropertyChanged, Mode=TwoWay}" 
-                                  ItemsSource="{Binding AvailableThemes}" ItemTemplate="{StaticResource SettingsEnumConverterTemplate}"/>
+                <TreeViewItem>
+                    <TreeViewItem.Tag>
+                        <local:SettingsNavTarget Group="{x:Reference RenderingGroupPanel}"/>
+                    </TreeViewItem.Tag>
+                    <TreeViewItem.Header>
+                        <TextBlock Text="{loc:Loc SettingsWindow.Rendering}" Style="{StaticResource TreeItemHeaderText}"/>
+                    </TreeViewItem.Header>
+                    <TreeViewItem>
+                        <TreeViewItem.Tag>
+                            <local:SettingsNavTarget Group="{x:Reference RenderingGroupPanel}" Setting="{x:Reference CameraModePanel}"/>
+                        </TreeViewItem.Tag>
+                        <TreeViewItem.Header>
+                            <TextBlock Text="{loc:Loc SettingsWindow.CameraMode}" Style="{StaticResource TreeItemHeaderText}"/>
+                        </TreeViewItem.Header>
+                    </TreeViewItem>
+                    <TreeViewItem>
+                        <TreeViewItem.Tag>
+                            <local:SettingsNavTarget Group="{x:Reference RenderingGroupPanel}" Setting="{x:Reference RenderBackgroundPanel}"/>
+                        </TreeViewItem.Tag>
+                        <TreeViewItem.Header>
+                            <TextBlock Text="{loc:Loc SettingsWindow.RenderBackground}" Style="{StaticResource TreeItemHeaderText}"/>
+                        </TreeViewItem.Header>
+                    </TreeViewItem>
+                    <TreeViewItem>
+                        <TreeViewItem.Tag>
+                            <local:SettingsNavTarget Group="{x:Reference RenderingGroupPanel}" Setting="{x:Reference GridSizePanel}"/>
+                        </TreeViewItem.Tag>
+                        <TreeViewItem.Header>
+                            <TextBlock Text="{loc:Loc SettingsWindow.GridSize}" Style="{StaticResource TreeItemHeaderText}"/>
+                        </TreeViewItem.Header>
+                    </TreeViewItem>
+                    <TreeViewItem>
+                        <TreeViewItem.Tag>
+                            <local:SettingsNavTarget Group="{x:Reference RenderingGroupPanel}" Setting="{x:Reference VertexSelectionColourPanel}"/>
+                        </TreeViewItem.Tag>
+                        <TreeViewItem.Header>
+                            <TextBlock Text="{loc:Loc SettingsWindow.VertexSelectionColour}" Style="{StaticResource TreeItemHeaderText}"/>
+                        </TreeViewItem.Header>
+                    </TreeViewItem>
+                    <TreeViewItem>
+                        <TreeViewItem.Tag>
+                            <local:SettingsNavTarget Group="{x:Reference RenderingGroupPanel}" Setting="{x:Reference OnlyLoadLod0Panel}"/>
+                        </TreeViewItem.Tag>
+                        <TreeViewItem.Header>
+                            <TextBlock Text="{loc:Loc SettingsWindow.OnlyLoadLod0}" Style="{StaticResource TreeItemHeaderText}"/>
+                        </TreeViewItem.Header>
+                    </TreeViewItem>
+                </TreeViewItem>
+                <TreeViewItem>
+                    <TreeViewItem.Tag>
+                        <local:SettingsNavTarget Group="{x:Reference PackFilesGroupPanel}"/>
+                    </TreeViewItem.Tag>
+                    <TreeViewItem.Header>
+                        <TextBlock Text="{loc:Loc SettingsWindow.PackFiles}" Style="{StaticResource TreeItemHeaderText}"/>
+                    </TreeViewItem.Header>
+                    <TreeViewItem>
+                        <TreeViewItem.Tag>
+                            <local:SettingsNavTarget Group="{x:Reference PackFilesGroupPanel}" Setting="{x:Reference EnableDirectPackEditingPanel}"/>
+                        </TreeViewItem.Tag>
+                        <TreeViewItem.Header>
+                            <TextBlock Text="{loc:Loc SettingsWindow.EnableDirectPackEditing}" Style="{StaticResource TreeItemHeaderText}"/>
+                        </TreeViewItem.Header>
+                    </TreeViewItem>
+                    <TreeViewItem>
+                        <TreeViewItem.Tag>
+                            <local:SettingsNavTarget Group="{x:Reference PackFilesGroupPanel}" Setting="{x:Reference BackupPacksOnFirstSavePanel}"/>
+                        </TreeViewItem.Tag>
+                        <TreeViewItem.Header>
+                            <TextBlock Text="{loc:Loc SettingsWindow.BackupPacksOnFirstSave}" Style="{StaticResource TreeItemHeaderText}"/>
+                        </TreeViewItem.Header>
+                    </TreeViewItem>
+                </TreeViewItem>
 
-                        <TextBlock Grid.Row="4" Grid.Column="0" Text="{loc:Loc SettingsWindow.StartMaximised}" Margin="5, 0, 0, 0"/>
-                        <CheckBox Grid.Row="4" Grid.Column="1" Margin="-1, 0, 0, 5" IsChecked="{Binding StartMaximised, UpdateSourceTrigger=PropertyChanged, Mode=TwoWay}"/>
 
-                        <TextBlock Grid.Row="5" Grid.Column="0"  Text="{loc:Loc SettingsWindow.SelectedGame}" Margin="5, 0, 0, 0"/>
-                        <ComboBox Grid.Row="5" Grid.Column="1" Width="150" Margin="0, 0, 0, 5" SelectedItem="{Binding CurrentGame, UpdateSourceTrigger=PropertyChanged, Mode=TwoWay}" 
+                <TreeViewItem>
+                    <TreeViewItem.Tag>
+                        <local:SettingsNavTarget Group="{x:Reference PluginsGroupPanel}"/>
+                    </TreeViewItem.Tag>
+                    <TreeViewItem.Header>
+                        <TextBlock Text="{loc:Loc SettingsWindow.Plugins}" Style="{StaticResource TreeItemHeaderText}"/>
+                    </TreeViewItem.Header>
+                </TreeViewItem>
+            </TreeView>
+        </DockPanel>
+
+        <Separator Grid.Column="1" Style="{StaticResource VerticalSeparator}" Margin="0, 10, 0, 0" VerticalAlignment="Stretch"/>
+
+        <ScrollViewer x:Name="ContentScrollViewer" Grid.Column="2" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"
+                      ScrollChanged="ContentScrollViewer_ScrollChanged">
+            <StackPanel x:Name="SettingsContentPanel" Margin="15,0,24,10" HorizontalAlignment="Left">
+
+                <!-- Application -->
+                <StackPanel x:Name="ApplicationGroupPanel">
+                    <TextBlock x:Name="ApplicationHeader" Style="{StaticResource SettingGroupHeader}" Text="{loc:Loc SettingsWindow.Application}"/>
+
+                    <StackPanel x:Name="ActiveGamePanel" Style="{StaticResource SettingItemPanel}">
+                        <TextBlock Style="{StaticResource SettingLabel}" Text="{loc:Loc SettingsWindow.ActiveGame}"/>
+                        <TextBlock Style="{StaticResource SettingDescription}" Text="{loc:Loc SettingsWindow.ActiveGame.Description}"/>
+                        <Grid Margin="0, 0, 0, 6">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+
+                            <Border Grid.Column="0" Background="#FFD28A00" Width="3" Margin="0, 0, 8, 0" HorizontalAlignment="Left" VerticalAlignment="Stretch"/>
+                            <TextBlock Grid.Column="1" Style="{StaticResource SettingDescription}" Text="{loc:Loc SettingsWindow.ActiveGame.Warning}" Margin="0"/>
+                        </Grid>
+
+                        <ComboBox FocusVisualStyle="{x:Null}" HorizontalAlignment="Left" Width="200" SelectedItem="{Binding CurrentGame, UpdateSourceTrigger=PropertyChanged, Mode=TwoWay}"
                                   ItemsSource="{Binding Games}" ItemTemplate="{StaticResource SettingsEnumConverterTemplate}"/>
+                    </StackPanel>
 
-                        <TextBlock Grid.Row="6" Grid.Column="0" Text="{loc:Loc SettingsWindow.LoadGameFileOnStartup}" Margin="5, 0, 0, 0"/>
-                        <CheckBox Grid.Row="6" Grid.Column="1" Margin="-1, 0, 0, 5" IsChecked="{Binding LoadCaPacksByDefault, UpdateSourceTrigger=PropertyChanged, Mode=TwoWay}"/>
+                    <StackPanel x:Name="LoadGameFilesOnStartupPanel" Style="{StaticResource SettingItemPanel}">
+                        <TextBlock Style="{StaticResource SettingLabel}" Text="{loc:Loc SettingsWindow.LoadGameFilesOnStartup}"/>
+                        <TextBlock Style="{StaticResource SettingDescription}" Text="{loc:Loc SettingsWindow.LoadGameFilesOnStartup.Description}"/>
+                        <CheckBox FocusVisualStyle="{x:Null}" HorizontalAlignment="Left" IsChecked="{Binding LoadCaPacksByDefault, UpdateSourceTrigger=PropertyChanged, Mode=TwoWay}"/>
+                    </StackPanel>
+                </StackPanel>
 
-                        <TextBlock Grid.Row="7" Grid.Column="0" Text="{loc:Loc SettingsWindow.ShowCaWems}" Margin="5, 0, 0, 0"/>
-                        <CheckBox Grid.Row="7" Grid.Column="1" Margin="-1, 0, 0, 5" IsChecked="{Binding ShowCAWemFiles, UpdateSourceTrigger=PropertyChanged, Mode=TwoWay}"/>
+                <!-- UI -->
+                <StackPanel x:Name="UIGroupPanel">
+                    <TextBlock x:Name="UIHeader" Style="{StaticResource SettingGroupHeader}" Text="{loc:Loc SettingsWindow.UI}"/>
 
-                        <TextBlock Grid.Row="8" Text="{loc:Loc SettingsWindow.CameraMode}" Margin="5, 0, 0, 0"/>
-                        <ComboBox Grid.Row="8" Grid.Column="1" Margin="0, 0, 0, 5" SelectedItem="{Binding SelectedCameraMode, UpdateSourceTrigger=PropertyChanged, Mode=TwoWay}" 
-                                ItemsSource="{Binding CameraModes}"/>
-                    </Grid>
+                    <StackPanel x:Name="LanguagePanel" Style="{StaticResource SettingItemPanel}">
+                        <TextBlock Style="{StaticResource SettingLabel}" Text="{loc:Loc SettingsWindow.Language}"/>
+                        <TextBlock Style="{StaticResource SettingDescription}" Text="{loc:Loc SettingsWindow.Language.Description}"/>
+                        <ComboBox FocusVisualStyle="{x:Null}" HorizontalAlignment="Left" Width="58" SelectedItem="{Binding SelectedLanguage, UpdateSourceTrigger=PropertyChanged, Mode=TwoWay}"
+                                  ItemsSource="{Binding AvailableLangauges}"/>
+                    </StackPanel>
 
+                    <StackPanel x:Name="ThemePanel" Style="{StaticResource SettingItemPanel}">
+                        <TextBlock Style="{StaticResource SettingLabel}" Text="{loc:Loc SettingsWindow.Theme}"/>
+                        <TextBlock Style="{StaticResource SettingDescription}" Text="{loc:Loc SettingsWindow.Theme.Description}"/>
+                        <ComboBox FocusVisualStyle="{x:Null}" HorizontalAlignment="Left" Width="70" SelectedItem="{Binding CurrentTheme, UpdateSourceTrigger=PropertyChanged, Mode=TwoWay}"
+                                  ItemsSource="{Binding AvailableThemes}" ItemTemplate="{StaticResource SettingsEnumConverterTemplate}"/>
+                    </StackPanel>
 
+                    <StackPanel x:Name="StartMaximisedPanel" Style="{StaticResource SettingItemPanel}">
+                        <TextBlock Style="{StaticResource SettingLabel}" Text="{loc:Loc SettingsWindow.StartMaximised}"/>
+                        <TextBlock Style="{StaticResource SettingDescription}" Text="{loc:Loc SettingsWindow.StartMaximised.Description}"/>
+                        <CheckBox FocusVisualStyle="{x:Null}" HorizontalAlignment="Left" IsChecked="{Binding StartMaximised, UpdateSourceTrigger=PropertyChanged, Mode=TwoWay}"/>
+                    </StackPanel>
 
-                    <Grid Grid.Row="1">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="230"/>
-                            <ColumnDefinition Width="Auto"/>
-                            <ColumnDefinition Width="*"/>
-                        </Grid.ColumnDefinitions>
+                    <StackPanel x:Name="ShowGameWemFilesPanel" Style="{StaticResource SettingItemPanel}">
+                        <TextBlock Style="{StaticResource SettingLabel}" Text="{loc:Loc SettingsWindow.ShowGameWemFiles}"/>
+                        <TextBlock Style="{StaticResource SettingDescription}" Text="{loc:Loc SettingsWindow.ShowGameWemFiles.Description}"/>
+                        <CheckBox FocusVisualStyle="{x:Null}" HorizontalAlignment="Left" IsChecked="{Binding ShowCAWemFiles, UpdateSourceTrigger=PropertyChanged, Mode=TwoWay}"/>
+                    </StackPanel>
+                </StackPanel>
 
-                        <Grid.RowDefinitions>
-                            <RowDefinition Height="Auto"/>
-                            <RowDefinition Height="Auto"/>
-                            <RowDefinition Height="Auto"/>
-                            <RowDefinition Height="Auto"/>
-                            <RowDefinition Height="Auto"/>
-                            <RowDefinition Height="Auto"/>
-                        </Grid.RowDefinitions>
+                <!-- Game Files -->
+                <StackPanel x:Name="GameGroupPanel">
+                    <TextBlock x:Name="GameHeader" Style="{StaticResource SettingGroupHeader}" Text="{loc:Loc SettingsWindow.GameFiles}"/>
 
-                        <TextBlock Grid.Row="0" Text="{loc:Loc SettingsWindow.Rendering}" Margin="5, 10, 0, 0" FontSize="15"/>
-                        <Separator Grid.Row="1" Grid.ColumnSpan="3" Height="1" Margin="5, 5, 10, 10"/>
-
-                        <TextBlock Grid.Row="2" Grid.Column="0" Text="{loc:Loc SettingsWindow.RenderBackground}" Margin="5, 0, 0, 0"/>
-                        <ComboBox Grid.Row="2" Grid.Column="1" Margin="0, 0, 0, 5" SelectedItem="{Binding CurrentRenderEngineBackgroundColour, UpdateSourceTrigger=PropertyChanged, Mode=TwoWay}" 
-                                  ItemsSource="{Binding RenderEngineBackgroundColours}" ItemTemplate="{StaticResource SettingsEnumConverterTemplate}"/>
-
-                        <TextBlock Grid.Row="3" Grid.Column="0" Text="{loc:Loc SettingsWindow.OnlyLoadLod0}" Margin="5, 0, 0, 0" ToolTip="{loc:Loc SettingsWindow.OnlyLoadLod0Tooltip}"/>
-                        <CheckBox Grid.Row="3" Grid.Column="1" Margin="-1, 0, 0, 5" IsChecked="{Binding OnlyLoadLod0ForReferenceMeshes, UpdateSourceTrigger=PropertyChanged, Mode=TwoWay}" />
-
-                        <TextBlock Grid.Row="4" Grid.Column="0" Text="{loc:Loc SettingsWindow.GridSize}" Margin="5, 0, 0, 0" ToolTip="{loc:Loc SettingsWindow.GridSizeTooltip}"/>
-                        <TextBox  Grid.Row="4" Grid.Column="1" Text="{Binding VisualEditorsGridSize, UpdateSourceTrigger=LostFocus}" MaxLength="4" Width="150" Margin="0, 0, 0, 5" HorizontalAlignment="Left" HorizontalContentAlignment="Right"/>
-
-                        <TextBlock Grid.Row="5" Grid.Column="0" Text="{loc:Loc SettingsWindow.VertexSelectionColour}" Margin="5, 0, 0, 0" ToolTip="{loc:Loc SettingsWindow.VertexSelectionColourTooltip}"/>
-                        <colourpickerbutton:ColourPickerButtonView Grid.Row="5" Grid.Column="1" DataContext="{Binding VertexSelectionColour}" Width="25" Height="25" Margin="0, 0, 0, 5" HorizontalAlignment="Left"/>
-
-
-
-                    </Grid>
-
-                    <Grid Grid.Row="2">
-                        <Grid.RowDefinitions>
-                            <RowDefinition Height="Auto"/>
-                            <RowDefinition Height="Auto"/>
-                            <RowDefinition Height="Auto"/>
-                            <RowDefinition Height="Auto"/>
-                            <RowDefinition Height="Auto"/>
-                            <RowDefinition Height="Auto"/>
-                        </Grid.RowDefinitions>
-
-                        <TextBlock Grid.Row="0" Text="{loc:Loc SettingsWindow.GameFiles}" Margin="5, 10, 0, 0" FontSize="15"/>
-                        <Separator Grid.Row="1" Height="1" Margin="5, 5, 10, 10"/>
-
-                        <ItemsControl Grid.Row="5" ItemsSource="{Binding GameDirectores}" >
+                    <StackPanel x:Name="GameDataLocationsPanel">
+                        <ItemsControl x:Name="GameFilesItemsControl" ItemsSource="{Binding GameDirectores}">
                             <ItemsControl.ItemContainerStyle>
                                 <Style TargetType="ContentPresenter">
                                     <Setter Property="VerticalAlignment" Value="Stretch" />
@@ -149,192 +444,217 @@
 
                             <ItemsControl.ItemTemplate >
                                 <DataTemplate>
-                                    <Grid Margin="0, 0, 0, 5">
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="200"/>
-                                            <ColumnDefinition Width="600"/>
-                                            <ColumnDefinition Width="40"/>
-                                        </Grid.ColumnDefinitions>
+                                    <StackPanel Style="{StaticResource SettingItemPanel}">
+                                        <TextBlock Style="{StaticResource SettingLabel}" Text="{Binding GameName}"/>
+                                        <Grid Margin="0, 6, 0, 0">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="9*"/>
+                                                <ColumnDefinition Width="1*"/>
+                                                <ColumnDefinition Width="45"/>
+                                            </Grid.ColumnDefinitions>
 
-                                        <TextBlock Grid.Column="0" Text="{Binding GameName}" Margin="5, 0, 0, 0"/>
-                                        <TextBox Grid.Column="1"
-                                                    Style="{StaticResource HintedTextBox}"                                     
-                                                    Text="{Binding Path}" 
-                                                    Tag="{loc:Loc SettingsWindow.GameDataPathHint}"
-                                                    IsReadOnly="True"
-                                                    Padding="2.5, 0, 0, 0"/>
-                                        <Button Grid.Column="2" Content="..." Command="{Binding BrowseCommand}" Margin="5, 0, 5, 0"/>
-                                    </Grid>
+                                            <TextBox FocusVisualStyle="{x:Null}" Grid.Column="0"
+                                                        Style="{StaticResource HintedTextBox}"
+                                                        Text="{Binding Path}"
+                                                        Tag="{Binding PathHint}"
+                                                        IsReadOnly="True"
+                                                        Margin="0, 0, 5, 0"
+                                                        Padding="2.5, 0, 0, 0"/>
+                                            <Button FocusVisualStyle="{x:Null}" Grid.Column="1" Grid.ColumnSpan="2" Content="..." Width="30" HorizontalAlignment="Left" Command="{Binding BrowseCommand}"/>
+                                        </Grid>
+                                    </StackPanel>
                                 </DataTemplate>
                             </ItemsControl.ItemTemplate>
                         </ItemsControl>
-                    </Grid>
+                    </StackPanel>
+                </StackPanel>
 
-                    <Grid Grid.Row="3">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="230"/>
-                            <ColumnDefinition Width="Auto"/>
-                            <ColumnDefinition Width="*"/>
-                        </Grid.ColumnDefinitions>
+                <!-- Rendering -->
+                <StackPanel x:Name="RenderingGroupPanel">
+                    <TextBlock x:Name="RenderingHeader" Style="{StaticResource SettingGroupHeader}" Text="{loc:Loc SettingsWindow.Rendering}"/>
 
-                        <Grid.RowDefinitions>
-                            <RowDefinition Height="Auto"/>
-                            <RowDefinition Height="Auto"/>
-                            <RowDefinition Height="Auto"/>
-                            <RowDefinition Height="Auto"/>
-                        </Grid.RowDefinitions>
+                    <StackPanel x:Name="CameraModePanel" Style="{StaticResource SettingItemPanel}">
+                        <TextBlock Style="{StaticResource SettingLabel}" Text="{loc:Loc SettingsWindow.CameraMode}"/>
+                        <TextBlock Style="{StaticResource SettingDescription}" Text="{loc:Loc SettingsWindow.CameraMode.Description}"/>
+                        <ComboBox FocusVisualStyle="{x:Null}" HorizontalAlignment="Left" Width="133" SelectedItem="{Binding SelectedCameraMode, UpdateSourceTrigger=PropertyChanged, Mode=TwoWay}"
+                                  ItemsSource="{Binding CameraModes}" ItemTemplate="{StaticResource SettingsEnumConverterTemplate}"/>
+                    </StackPanel>
 
-                        <TextBlock Grid.Row="0" Text="{loc:Loc SettingsWindow.PackFiles}" Margin="5, 10, 0, 0" FontSize="15"/>
-                        <Separator Grid.Row="1" Grid.ColumnSpan="3" Height="1" Margin="5, 5, 10, 10"/>
+                    <StackPanel x:Name="RenderBackgroundPanel" Style="{StaticResource SettingItemPanel}">
+                        <TextBlock Style="{StaticResource SettingLabel}" Text="{loc:Loc SettingsWindow.RenderBackground}"/>
+                        <TextBlock Style="{StaticResource SettingDescription}" Text="{loc:Loc SettingsWindow.RenderBackground.Description}"/>
+                        <ComboBox FocusVisualStyle="{x:Null}" HorizontalAlignment="Left" Width="101" SelectedItem="{Binding CurrentRenderEngineBackgroundColour, UpdateSourceTrigger=PropertyChanged, Mode=TwoWay}"
+                                  ItemsSource="{Binding RenderEngineBackgroundColours}" ItemTemplate="{StaticResource SettingsEnumConverterTemplate}"/>
+                    </StackPanel>
 
-                        <TextBlock Grid.Row="2" Grid.Column="0" Text="{loc:Loc SettingsWindow.EnableDirectPackEditing}" Margin="5, 0, 0, 0" ToolTip="{loc:Loc SettingsWindow.EnableDirectPackEditingTooltip}"/>
-                        <CheckBox Grid.Row="2" Grid.Column="1" Margin="-1, 0, 0, 5" IsChecked="{Binding EnableDirectPackEditing, UpdateSourceTrigger=PropertyChanged, Mode=TwoWay}" ToolTip="{loc:Loc SettingsWindow.EnableDirectPackEditingTooltip}"/>
+                    <StackPanel x:Name="GridSizePanel" Style="{StaticResource SettingItemPanel}">
+                        <TextBlock Style="{StaticResource SettingLabel}" Text="{loc:Loc SettingsWindow.GridSize}"/>
+                        <TextBlock Style="{StaticResource SettingDescription}" Text="{loc:Loc SettingsWindow.GridSize.Description}"/>
+                        <TextBox FocusVisualStyle="{x:Null}" Text="{Binding VisualEditorsGridSize, UpdateSourceTrigger=LostFocus}" MaxLength="4" Width="46" HorizontalAlignment="Left" HorizontalContentAlignment="Right"/>
+                    </StackPanel>
 
-                        <TextBlock Grid.Row="3" Grid.Column="0" Text="{loc:Loc SettingsWindow.BackupPacksOnFirstSave}" Margin="5, 0, 0, 0" ToolTip="{loc:Loc SettingsWindow.BackupPacksOnFirstSaveTooltip}"/>
-                        <CheckBox Grid.Row="3" Grid.Column="1" Margin="-1, 0, 0, 5" IsChecked="{Binding BackupPacksOnFirstSave, UpdateSourceTrigger=PropertyChanged, Mode=TwoWay}" IsEnabled="{Binding EnableDirectPackEditing}" ToolTip="{loc:Loc SettingsWindow.BackupPacksOnFirstSaveTooltip}"/>
-                    </Grid>
-                </Grid>
-            </ScrollViewer>
-        </TabItem>
+                    <StackPanel x:Name="VertexSelectionColourPanel" Style="{StaticResource SettingItemPanel}">
+                        <TextBlock Style="{StaticResource SettingLabel}" Text="{loc:Loc SettingsWindow.VertexSelectionColour}"/>
+                        <TextBlock Style="{StaticResource SettingDescription}" Text="{loc:Loc SettingsWindow.VertexSelectionColour.Description}"/>
+                        <colourpickerbutton:ColourPickerButtonView DataContext="{Binding VertexSelectionColour}" Width="25" Height="25" HorizontalAlignment="Left"/>
+                    </StackPanel>
 
-        <TabItem Header="{loc:Loc SettingsWindow.Plugins}">
-            <!-- Every plugin found at startup, and beside the list the selected one's details, after Blender's add-on
-                 details. Any plugin loaded from a folder, built-in ones in the install's Plugins folder included, can be
-                 turned off from the next start; one bundled inside the exe can't. -->
-            <Grid DataContext="{Binding PluginList}" Margin="5,0,0,0">
-                <Grid.RowDefinitions>
-                    <RowDefinition Height="Auto"/>
-                    <RowDefinition Height="*"/>
-                    <RowDefinition Height="Auto"/>
-                </Grid.RowDefinitions>
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*"/>
-                    <ColumnDefinition Width="300"/>
-                </Grid.ColumnDefinitions>
+                    <StackPanel x:Name="OnlyLoadLod0Panel" Style="{StaticResource SettingItemPanel}">
+                        <TextBlock Style="{StaticResource SettingLabel}" Text="{loc:Loc SettingsWindow.OnlyLoadLod0}"/>
+                        <TextBlock Style="{StaticResource SettingDescription}" Text="{loc:Loc SettingsWindow.OnlyLoadLod0.Description}"/>
+                        <CheckBox FocusVisualStyle="{x:Null}" HorizontalAlignment="Left" IsChecked="{Binding OnlyLoadLod0ForReferenceMeshes, UpdateSourceTrigger=PropertyChanged, Mode=TwoWay}"/>
+                    </StackPanel>
+                </StackPanel>
 
-                <TextBlock Grid.Row="0" Grid.ColumnSpan="2" Text="{loc:Loc SettingsWindow.Plugins.AccessNote}" Margin="5, 10, 0, 10" TextWrapping="Wrap"/>
+                <StackPanel x:Name="PackFilesGroupPanel">
+                    <TextBlock x:Name="PackFilesHeader" Style="{StaticResource SettingGroupHeader}" Text="{loc:Loc SettingsWindow.PackFiles}"/>
 
-                <!-- SortMemberPath makes the template columns sortable; without it their headers do nothing -->
-                <DataGrid Grid.Row="1" Grid.Column="0" ItemsSource="{Binding Plugins}" SelectedItem="{Binding SelectedPlugin, Mode=TwoWay}"
-                          AutoGenerateColumns="False" IsReadOnly="True"
-                          CanUserAddRows="False" CanUserDeleteRows="False" CanUserReorderColumns="False" CanUserResizeRows="False"
-                          HeadersVisibility="Column" GridLinesVisibility="None" SelectionMode="Single"
-                          Margin="5, 0, 5, 5">
-                    <DataGrid.Columns>
-                        <DataGridTemplateColumn Header="{loc:Loc SettingsWindow.Plugins.Enabled}" Width="Auto" SortMemberPath="IsEnabled">
-                            <DataGridTemplateColumn.CellTemplate>
+                    <StackPanel x:Name="EnableDirectPackEditingPanel" Style="{StaticResource SettingItemPanel}">
+                        <TextBlock Style="{StaticResource SettingLabel}" Text="{loc:Loc SettingsWindow.EnableDirectPackEditing}"/>
+                        <TextBlock Style="{StaticResource SettingDescription}" Text="{loc:Loc SettingsWindow.EnableDirectPackEditingTooltip}"/>
+                        <CheckBox FocusVisualStyle="{x:Null}" HorizontalAlignment="Left" IsChecked="{Binding EnableDirectPackEditing, UpdateSourceTrigger=PropertyChanged, Mode=TwoWay}"/>
+                    </StackPanel>
+
+                    <StackPanel x:Name="BackupPacksOnFirstSavePanel" Style="{StaticResource SettingItemPanel}">
+                        <TextBlock Style="{StaticResource SettingLabel}" Text="{loc:Loc SettingsWindow.BackupPacksOnFirstSave}"/>
+                        <TextBlock Style="{StaticResource SettingDescription}" Text="{loc:Loc SettingsWindow.BackupPacksOnFirstSaveTooltip}"/>
+                        <CheckBox FocusVisualStyle="{x:Null}" HorizontalAlignment="Left" IsChecked="{Binding BackupPacksOnFirstSave, UpdateSourceTrigger=PropertyChanged, Mode=TwoWay}"
+                                  IsEnabled="{Binding EnableDirectPackEditing}"/>
+                    </StackPanel>
+                </StackPanel>
+
+                <StackPanel x:Name="PluginsGroupPanel">
+                    <TextBlock x:Name="PluginsHeader" Style="{StaticResource SettingGroupHeader}" Text="{loc:Loc SettingsWindow.Plugins}"/>
+                    <StackPanel DataContext="{Binding PluginList}" Margin="5,0,10,0">
+                        <StackPanel.Resources>
+                            <CollectionViewSource x:Key="PluginsByName" Source="{Binding Plugins}">
+                                <CollectionViewSource.SortDescriptions>
+                                    <componentModel:SortDescription PropertyName="Name" Direction="Ascending"/>
+                                </CollectionViewSource.SortDescriptions>
+                            </CollectionViewSource>
+                        </StackPanel.Resources>
+                        <TextBlock Style="{StaticResource SettingDescription}" Text="{loc:Loc SettingsWindow.Plugins.Description}"/>
+
+                        <Border Background="{DynamicResource ABrush.Tone4.Background.Static}" Padding="44,5,8,5" Margin="0,2,0,0">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="140"/>
+                                    <ColumnDefinition Width="90"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Style="{StaticResource SettingLabel}" Text="{loc:Loc SettingsWindow.Plugins.Plugin}"/>
+                                <TextBlock Grid.Column="1" Style="{StaticResource SettingLabel}" Text="{loc:Loc SettingsWindow.Plugins.Source}"/>
+                                <TextBlock Grid.Column="2" Style="{StaticResource SettingLabel}" Text="{loc:Loc SettingsWindow.Plugins.Status}"/>
+                            </Grid>
+                        </Border>
+                        <ItemsControl ItemsSource="{Binding Source={StaticResource PluginsByName}}" AlternationCount="2">
+                            <ItemsControl.ItemTemplate>
                                 <DataTemplate>
-                                    <CheckBox IsChecked="{Binding IsEnabled, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding CanToggle}"
-                                              HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0, 2, 0, 0"/>
+                                    <Expander Style="{StaticResource PluginRow}" Expanded="Plugin_Expanded">
+                                        <Expander.Header>
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="*"/>
+                                                    <ColumnDefinition Width="140"/>
+                                                    <ColumnDefinition Width="90"/>
+                                                </Grid.ColumnDefinitions>
+                                                <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" Margin="0,0,8,0" ToolTip="{Binding Id}"/>
+                                                <TextBlock Grid.Column="1" Text="{Binding Source}" TextTrimming="CharacterEllipsis" Margin="0,0,8,0"
+                                                           Foreground="{DynamicResource ABrush.Foreground.Disabled}" ToolTip="{Binding SourceToolTip}"/>
+                                                <TextBlock Grid.Column="2" Foreground="{DynamicResource ABrush.Foreground.Disabled}" Text="{Binding Status}"/>
+                                            </Grid>
+                                        </Expander.Header>
+                                        <StackPanel Margin="44,8,8,12" Grid.IsSharedSizeScope="True">
+                                            <StackPanel.Resources>
+                                                <Style x:Key="PluginDetailLabel" TargetType="TextBlock">
+                                                    <Setter Property="Foreground" Value="{DynamicResource ABrush.Foreground.Deeper}"/>
+                                                    <Setter Property="HorizontalAlignment" Value="Right"/>
+                                                    <Setter Property="Margin" Value="0, 0, 8, 0"/>
+                                                </Style>
+                                                <Style x:Key="PluginDetailValue" TargetType="TextBlock">
+                                                    <Setter Property="Grid.Column" Value="1"/>
+                                                    <Setter Property="TextWrapping" Value="Wrap"/>
+                                                    <Setter Property="Foreground" Value="{DynamicResource ABrush.Foreground.Static}"/>
+                                                </Style>
+                                                <Style x:Key="PluginDetailRow" TargetType="Grid">
+                                                    <Setter Property="Margin" Value="0, 0, 0, 4"/>
+                                                </Style>
+                                            </StackPanel.Resources>
+
+                                            <TextBlock Style="{StaticResource SettingDescription}" Text="{Binding Description}" Margin="0,2,0,10"
+                                                       Visibility="{Binding Description, Converter={StaticResource NullToVisibilityConverter}}"/>
+
+                                            <Grid Style="{StaticResource PluginDetailRow}" Visibility="{Binding Location, Converter={StaticResource NullToVisibilityConverter}}">
+                                                <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" SharedSizeGroup="Label"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                                                <TextBlock Style="{StaticResource PluginDetailLabel}" Text="{loc:Loc SettingsWindow.Plugins.Location}"/>
+                                                <TextBlock Style="{StaticResource PluginDetailValue}" Text="{Binding Location}"/>
+                                            </Grid>
+                                            <Grid Style="{StaticResource PluginDetailRow}" Visibility="{Binding FileTypes, Converter={StaticResource NullToVisibilityConverter}}">
+                                                <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" SharedSizeGroup="Label"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                                                <TextBlock Style="{StaticResource PluginDetailLabel}" Text="{loc:Loc SettingsWindow.Plugins.FileTypes}"/>
+                                                <TextBlock Style="{StaticResource PluginDetailValue}" Text="{Binding FileTypes}"/>
+                                            </Grid>
+                                            <Grid Style="{StaticResource PluginDetailRow}" Visibility="{Binding Author, Converter={StaticResource NullToVisibilityConverter}}">
+                                                <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" SharedSizeGroup="Label"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                                                <TextBlock Style="{StaticResource PluginDetailLabel}" Text="{loc:Loc SettingsWindow.Plugins.Author}"/>
+                                                <TextBlock Style="{StaticResource PluginDetailValue}" Text="{Binding Author}"/>
+                                            </Grid>
+                                            <Grid Style="{StaticResource PluginDetailRow}">
+                                                <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" SharedSizeGroup="Label"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                                                <TextBlock Style="{StaticResource PluginDetailLabel}" Text="{loc:Loc SettingsWindow.Plugins.Version}"/>
+                                                <TextBlock Style="{StaticResource PluginDetailValue}" Text="{Binding Version}"/>
+                                            </Grid>
+                                            <Grid Style="{StaticResource PluginDetailRow}" Visibility="{Binding Record.BuiltForVersion, Converter={StaticResource NullToVisibilityConverter}}">
+                                                <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" SharedSizeGroup="Label"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                                                <TextBlock Style="{StaticResource PluginDetailLabel}" Text="{loc:Loc SettingsWindow.Plugins.BuiltFor}"/>
+                                                <TextBlock Style="{StaticResource PluginDetailValue}" Text="{Binding BuiltForVersion}"/>
+                                            </Grid>
+                                            <Grid Style="{StaticResource PluginDetailRow}" Visibility="{Binding DependsOn, Converter={StaticResource NullToVisibilityConverter}}">
+                                                <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" SharedSizeGroup="Label"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                                                <TextBlock Style="{StaticResource PluginDetailLabel}" Text="{loc:Loc SettingsWindow.Plugins.DependsOn}"/>
+                                                <TextBlock Style="{StaticResource PluginDetailValue}" Text="{Binding DependsOn}"/>
+                                            </Grid>
+                                            <Grid Style="{StaticResource PluginDetailRow}" Visibility="{Binding NeededBy, Converter={StaticResource NullToVisibilityConverter}}">
+                                                <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" SharedSizeGroup="Label"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                                                <TextBlock Style="{StaticResource PluginDetailLabel}" Text="{loc:Loc SettingsWindow.Plugins.NeededBy}"/>
+                                                <TextBlock Style="{StaticResource PluginDetailValue}" Text="{Binding NeededBy}"/>
+                                            </Grid>
+                                            <Grid Style="{StaticResource PluginDetailRow}">
+                                                <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" SharedSizeGroup="Label"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                                                <TextBlock Style="{StaticResource PluginDetailLabel}" Text="{loc:Loc SettingsWindow.Plugins.Source}"/>
+                                                <TextBlock Style="{StaticResource PluginDetailValue}" Text="{Binding Source}" ToolTip="{Binding SourceToolTip}"/>
+                                            </Grid>
+                                            <Grid Style="{StaticResource PluginDetailRow}">
+                                                <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" SharedSizeGroup="Label"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                                                <TextBlock Style="{StaticResource PluginDetailLabel}" Text="{loc:Loc SettingsWindow.Plugins.Folder}"/>
+                                                <TextBlock Style="{StaticResource PluginDetailValue}" Text="{Binding FolderText}"/>
+                                            </Grid>
+                                            <Grid Style="{StaticResource PluginDetailRow}">
+                                                <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" SharedSizeGroup="Label"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                                                <TextBlock Style="{StaticResource PluginDetailLabel}" Text="{loc:Loc SettingsWindow.Plugins.Status}"/>
+                                                <StackPanel Grid.Column="1">
+                                                    <TextBlock Text="{Binding Status}" TextWrapping="Wrap"/>
+                                                    <TextBlock Text="{Binding Details}" TextWrapping="Wrap" Foreground="{DynamicResource ABrush.Foreground.Deeper}"
+                                                               Visibility="{Binding Details, Converter={StaticResource NullToVisibilityConverter}}"/>
+                                                </StackPanel>
+                                            </Grid>
+
+                                            <StackPanel Orientation="Horizontal" Margin="0, 8, 0, 0">
+                                                <Button FocusVisualStyle="{x:Null}" Content="{loc:Loc SettingsWindow.Plugins.Documentation}" Command="{Binding OpenHelpPageCommand}" Padding="8, 2" Margin="0, 0, 6, 0"
+                                                        ToolTip="{Binding HelpPage}" Visibility="{Binding HasHelpPage, Converter={StaticResource BoolToCollapsedConverter}}"/>
+                                                <Button FocusVisualStyle="{x:Null}" Content="{loc:Loc SettingsWindow.Plugins.OpenFolder}" Command="{Binding OpenFolderCommand}" Padding="8, 2"
+                                                        Visibility="{Binding HasFolder, Converter={StaticResource BoolToCollapsedConverter}}"/>
+                                            </StackPanel>
+                                        </StackPanel>
+                                    </Expander>
                                 </DataTemplate>
-                            </DataGridTemplateColumn.CellTemplate>
-                        </DataGridTemplateColumn>
-                        <DataGridTemplateColumn Header="{loc:Loc SettingsWindow.Plugins.Name}" Width="*" SortMemberPath="Name">
-                            <DataGridTemplateColumn.CellTemplate>
-                                <DataTemplate>
-                                    <TextBlock Text="{Binding Name}" ToolTip="{Binding Id}" TextTrimming="CharacterEllipsis" Margin="2"/>
-                                </DataTemplate>
-                            </DataGridTemplateColumn.CellTemplate>
-                        </DataGridTemplateColumn>
-                        <DataGridTextColumn Header="{loc:Loc SettingsWindow.Plugins.Version}" Binding="{Binding Version}" Width="60"/>
-                        <DataGridTemplateColumn Header="{loc:Loc SettingsWindow.Plugins.Source}" Width="90" SortMemberPath="Source">
-                            <DataGridTemplateColumn.CellTemplate>
-                                <DataTemplate>
-                                    <TextBlock Text="{Binding Source}" ToolTip="{Binding SourceToolTip}" TextTrimming="CharacterEllipsis" Margin="2"/>
-                                </DataTemplate>
-                            </DataGridTemplateColumn.CellTemplate>
-                        </DataGridTemplateColumn>
-                        <DataGridTextColumn Header="{loc:Loc SettingsWindow.Plugins.Status}" Binding="{Binding Status}" Width="75"/>
-                    </DataGrid.Columns>
-                </DataGrid>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </StackPanel>
 
-                <!-- The selected plugin's details. Each field is hidden when the plugin has nothing for it. -->
-                <Border Grid.Row="1" Grid.Column="1" Margin="0, 0, 5, 5" BorderThickness="1" BorderBrush="{DynamicResource ABrush.Foreground.Deeper}"
-                        Visibility="{Binding SelectedPlugin, Converter={StaticResource NullToVisibilityConverter}}">
-                    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-                        <StackPanel DataContext="{Binding SelectedPlugin}" Margin="8" Grid.IsSharedSizeScope="True">
-                            <StackPanel.Resources>
-                                <Style x:Key="PluginDetailLabel" TargetType="TextBlock">
-                                    <Setter Property="Foreground" Value="{DynamicResource ABrush.Foreground.Deeper}"/>
-                                    <Setter Property="HorizontalAlignment" Value="Right"/>
-                                    <Setter Property="Margin" Value="0, 0, 8, 0"/>
-                                </Style>
-                                <Style x:Key="PluginDetailValue" TargetType="TextBlock">
-                                    <Setter Property="Grid.Column" Value="1"/>
-                                    <Setter Property="TextWrapping" Value="Wrap"/>
-                                </Style>
-                                <Style x:Key="PluginDetailRow" TargetType="Grid">
-                                    <Setter Property="Margin" Value="0, 0, 0, 4"/>
-                                </Style>
-                            </StackPanel.Resources>
+            </StackPanel>
+        </ScrollViewer>
 
-                            <TextBlock Text="{Binding Name}" FontSize="15" TextWrapping="Wrap" Margin="0, 0, 0, 6"/>
-                            <TextBlock Text="{Binding Description}" TextWrapping="Wrap" Margin="0, 0, 0, 10"
-                                       Visibility="{Binding Description, Converter={StaticResource NullToVisibilityConverter}}"/>
-
-                            <Grid Style="{StaticResource PluginDetailRow}" Visibility="{Binding Location, Converter={StaticResource NullToVisibilityConverter}}">
-                                <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" SharedSizeGroup="Label"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
-                                <TextBlock Style="{StaticResource PluginDetailLabel}" Text="{loc:Loc SettingsWindow.Plugins.Location}"/>
-                                <TextBlock Style="{StaticResource PluginDetailValue}" Text="{Binding Location}"/>
-                            </Grid>
-                            <Grid Style="{StaticResource PluginDetailRow}" Visibility="{Binding FileTypes, Converter={StaticResource NullToVisibilityConverter}}">
-                                <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" SharedSizeGroup="Label"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
-                                <TextBlock Style="{StaticResource PluginDetailLabel}" Text="{loc:Loc SettingsWindow.Plugins.FileTypes}"/>
-                                <TextBlock Style="{StaticResource PluginDetailValue}" Text="{Binding FileTypes}"/>
-                            </Grid>
-                            <Grid Style="{StaticResource PluginDetailRow}" Visibility="{Binding Author, Converter={StaticResource NullToVisibilityConverter}}">
-                                <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" SharedSizeGroup="Label"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
-                                <TextBlock Style="{StaticResource PluginDetailLabel}" Text="{loc:Loc SettingsWindow.Plugins.Author}"/>
-                                <TextBlock Style="{StaticResource PluginDetailValue}" Text="{Binding Author}"/>
-                            </Grid>
-                            <Grid Style="{StaticResource PluginDetailRow}">
-                                <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" SharedSizeGroup="Label"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
-                                <TextBlock Style="{StaticResource PluginDetailLabel}" Text="{loc:Loc SettingsWindow.Plugins.Version}"/>
-                                <TextBlock Style="{StaticResource PluginDetailValue}" Text="{Binding Version}"/>
-                            </Grid>
-                            <Grid Style="{StaticResource PluginDetailRow}" Visibility="{Binding Record.BuiltForVersion, Converter={StaticResource NullToVisibilityConverter}}">
-                                <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" SharedSizeGroup="Label"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
-                                <TextBlock Style="{StaticResource PluginDetailLabel}" Text="{loc:Loc SettingsWindow.Plugins.BuiltFor}"/>
-                                <TextBlock Style="{StaticResource PluginDetailValue}" Text="{Binding BuiltForVersion}"/>
-                            </Grid>
-                            <Grid Style="{StaticResource PluginDetailRow}" Visibility="{Binding DependsOn, Converter={StaticResource NullToVisibilityConverter}}">
-                                <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" SharedSizeGroup="Label"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
-                                <TextBlock Style="{StaticResource PluginDetailLabel}" Text="{loc:Loc SettingsWindow.Plugins.DependsOn}"/>
-                                <TextBlock Style="{StaticResource PluginDetailValue}" Text="{Binding DependsOn}"/>
-                            </Grid>
-                            <Grid Style="{StaticResource PluginDetailRow}" Visibility="{Binding NeededBy, Converter={StaticResource NullToVisibilityConverter}}">
-                                <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" SharedSizeGroup="Label"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
-                                <TextBlock Style="{StaticResource PluginDetailLabel}" Text="{loc:Loc SettingsWindow.Plugins.NeededBy}"/>
-                                <TextBlock Style="{StaticResource PluginDetailValue}" Text="{Binding NeededBy}"/>
-                            </Grid>
-                            <Grid Style="{StaticResource PluginDetailRow}">
-                                <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" SharedSizeGroup="Label"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
-                                <TextBlock Style="{StaticResource PluginDetailLabel}" Text="{loc:Loc SettingsWindow.Plugins.Folder}"/>
-                                <TextBlock Style="{StaticResource PluginDetailValue}" Text="{Binding FolderText}"/>
-                            </Grid>
-                            <Grid Style="{StaticResource PluginDetailRow}">
-                                <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" SharedSizeGroup="Label"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
-                                <TextBlock Style="{StaticResource PluginDetailLabel}" Text="{loc:Loc SettingsWindow.Plugins.Status}"/>
-                                <StackPanel Grid.Column="1">
-                                    <TextBlock Text="{Binding Status}" TextWrapping="Wrap"/>
-                                    <TextBlock Text="{Binding Details}" TextWrapping="Wrap" Foreground="{DynamicResource ABrush.Foreground.Deeper}"
-                                               Visibility="{Binding Details, Converter={StaticResource NullToVisibilityConverter}}"/>
-                                </StackPanel>
-                            </Grid>
-
-                            <StackPanel Orientation="Horizontal" Margin="0, 8, 0, 0">
-                                <Button Content="{loc:Loc SettingsWindow.Plugins.Documentation}" Command="{Binding OpenHelpPageCommand}" Padding="8, 2" Margin="0, 0, 6, 0"
-                                        ToolTip="{Binding HelpPage}" Visibility="{Binding HasHelpPage, Converter={StaticResource BoolToCollapsedConverter}}"/>
-                                <Button Content="{loc:Loc SettingsWindow.Plugins.OpenFolder}" Command="{Binding OpenFolderCommand}" Padding="8, 2"
-                                        Visibility="{Binding HasFolder, Converter={StaticResource BoolToCollapsedConverter}}"/>
-                            </StackPanel>
-                        </StackPanel>
-                    </ScrollViewer>
-                </Border>
-
-                <TextBlock Grid.Row="2" Grid.ColumnSpan="2" Text="{loc:Loc SettingsWindow.Plugins.RestartNote}" Margin="5, 0, 0, 5"
-                           Visibility="{Binding HasChanges, Converter={StaticResource BoolToCollapsedConverter}}"/>
-            </Grid>
-        </TabItem>
-    </TabControl>
+    </Grid>
 </UserControl>

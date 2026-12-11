@@ -47,14 +47,14 @@ namespace AssetEditor.UiCommands
                 return;
             }
 
-            var container = _systemFolderContainerFactory.Create(dialog.SelectedPath);
-            // Refused, e.g. already open or no game packs loaded: don't make a project that isn't loaded the editable pack
-            if (_packFileService.AddContainer(container) == null)
+            var project = _systemFolderContainerFactory.Create(dialog.SelectedPath);
+            // A project can become active only after it has been added.
+            if (_packFileService.AddContainer(project) == null)
             {
-                (container as IDisposable)?.Dispose();
+                (project as IDisposable)?.Dispose();
                 return;
             }
-            _packFileService.SetEditablePack(container);
+            _packFileService.SetActiveProject(project);
         }
     }
 }

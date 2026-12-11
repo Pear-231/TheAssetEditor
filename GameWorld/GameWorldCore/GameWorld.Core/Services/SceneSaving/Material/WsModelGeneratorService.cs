@@ -31,16 +31,16 @@ namespace GameWorld.Core.Services.SceneSaving.Material
         {
             try
             {
-                if (_packFileService.GetEditablePack() == null)
+                if (_packFileService.GetActiveContainer() == null)
                 {
-                    MessageBox.Show("No editable pack selected", "error");
+                    MessageBox.Show("No active project or pack selected", "error");
                     return new WsMaterialResult(false, null, null); 
                 }
                
                 var wsModelData = CreateWsModel(wsMaterialGenerator, modelFilePath, meshInformation, regenerateMaterials);
 
                 var wsModelPath = Path.ChangeExtension(modelFilePath, ".wsmodel");
-                var existingWsModelFile = _packFileService.FindFile(wsModelPath, _packFileService.GetEditablePack());
+                var existingWsModelFile = _packFileService.FindFile(wsModelPath, _packFileService.GetActiveContainer());
                 _packFileSaveService.Save(wsModelPath, Encoding.UTF8.GetBytes(wsModelData), false);
               
                 return new WsMaterialResult(false, wsModelPath, wsModelData);

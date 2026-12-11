@@ -1,10 +1,10 @@
-using Microsoft.Extensions.DependencyInjection;
+﻿using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Xna.Framework;
 using Shared.Core.DevConfig;
 using Shared.Core.ErrorHandling.Exceptions;
 using Shared.Core.Plugins;
 using Shared.Core.Services;
 using Shared.Core.ToolCreation;
-using Microsoft.Xna.Framework;
 using Shared.Ui.BaseDialogs.PackFileTree.ContextMenu;
 
 namespace AssetEditor.Services.Plugins
@@ -86,9 +86,9 @@ namespace AssetEditor.Services.Plugins
         }
 
         /// <summary>Records a built-in plugin that couldn't be created, such as one whose constructor threw.</summary>
-        public PluginRecord RecordBuiltInFailure(string assemblyName, Exception exception)
+        public PluginRecord RecordBuiltInFailure(string assemblyName, string displayName, Exception exception)
         {
-            var record = new PluginRecord(assemblyName, assemblyName, _assetEditorVersion, null, PluginSource.BuiltIn, null, PluginStatus.Failed);
+            var record = new PluginRecord(assemblyName, displayName, _assetEditorVersion, null, PluginSource.BuiltIn, null, PluginStatus.Failed);
             return Fail(record, exception.Message, exception);
         }
 

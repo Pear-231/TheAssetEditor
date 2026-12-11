@@ -117,7 +117,7 @@ namespace Editors.AnimatioReTarget.Editor.Saving
                 errorMessage = _loc.Get("AnimationReTarget.Batch.Error.InvalidSpeed");
             else if (!_boneManager.FlatBones.Any(x => x.HasMapping && x.MappedIndex >= 0))
                 errorMessage = _loc.Get("AnimationReTarget.Batch.Error.MappingRequired");
-            else if (_pfs.GetEditablePack() == null)
+            else if (_pfs.GetActiveContainer() == null)
                 errorMessage = _loc.Get("AnimationReTarget.Batch.Error.EditablePackRequired");
             else
                 errorMessage = string.Empty;
@@ -173,7 +173,7 @@ namespace Editors.AnimatioReTarget.Editor.Saving
 
         BatchAnimationRetargetResult ExecuteBatch(BatchAnimationRetargetRequest request, IProgress<BatchProgress>? progress, CancellationToken cancellationToken)
         {
-            var outputPack = _pfs.GetEditablePack()!;
+            var outputPack = _pfs.GetActiveContainer()!;
 
             // Plan every output path first. A path that collides with an earlier item, or that already exists when
             // not overwriting, is skipped

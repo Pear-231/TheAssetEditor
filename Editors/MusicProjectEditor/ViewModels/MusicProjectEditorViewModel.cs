@@ -268,7 +268,7 @@ namespace Editors.MusicProjectEditor.ViewModels
             if (_audioProject == null)
                 return false;
 
-            if (_packFileService.GetEditablePack() == null)
+            if (_packFileService.GetActiveContainer() == null)
             {
                 _dialogs.ShowDialogBox("No editable pack is selected, so the music project has nowhere to be saved.", "Save");
                 return false;
@@ -277,7 +277,7 @@ namespace Editors.MusicProjectEditor.ViewModels
             try
             {
                 _audioProjectFileService.Save(_audioProject, Path.GetFileName(_filePath), _filePath);
-                CurrentFile = _packFileService.FindFile(_filePath, _packFileService.GetEditablePack()) ?? CurrentFile;
+                CurrentFile = _packFileService.FindFile(_filePath, _packFileService.GetActiveContainer()) ?? CurrentFile;
                 _history.MarkSaved();
                 StatusText = $"Saved {_filePath}";
                 return true;
@@ -443,7 +443,7 @@ namespace Editors.MusicProjectEditor.ViewModels
                     _musicProjectCompilerService.Compile(_audioProject.Clean(), Path.GetFileName(_filePath));
 
                 StatusText = $"Built {MusicScriptBuildService.BattleScriptPath}, {MusicScriptBuildService.CampaignScriptPath} " +
-                             $"and the music banks into {_packFileService.GetEditablePack()!.Name}";
+                             $"and the music banks into {_packFileService.GetActiveContainer()!.Name}";
             }
             catch (Exception e)
             {

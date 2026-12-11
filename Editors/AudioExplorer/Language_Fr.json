@@ -1,12 +1,12 @@
 {
   "MenuBar.Tools.AudioExplorer_Editor":  "Audio Explorer",
-  "AudioExplorer.SearchByActionEvent":  "Search by Action Event",
-  "AudioExplorer.SearchByDialogueEvent":  "Search by Dialogue Event",
-  "AudioExplorer.SearchByVOActor":  "Search by VO__Actor",
-  "AudioExplorer.SearchById":  "Search by ID",
-  "AudioExplorer.Languages":  "Languages",
-  "AudioExplorer.LoadLanguages":  "Load Languages",
-  "AudioExplorer.WwiseHierarchyGraph":  "Wwise Object Hierarchy Graph",
+  "AudioExplorer.SearchByActionEvent":  "Recherche par événement d'action",
+  "AudioExplorer.SearchByDialogueEvent":  "Recherche par événement de dialogue",
+  "AudioExplorer.SearchByVOActor":  "Recherche par VO__Acteur",
+  "AudioExplorer.SearchById":  "Recherche par identifiant",
+  "AudioExplorer.Languages":  "Langues",
+  "AudioExplorer.LoadLanguages":  "Charger les langues",
+  "AudioExplorer.WwiseHierarchyGraph":  "Graphique de hiérarchie d'objets Wwise",
   "AudioExplorer.ExportAsWav":  "Export as .wav...",
   "AudioExplorer.ExportAsWem":  "Export as .wem..."
 }

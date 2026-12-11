@@ -1,7 +1,7 @@
 {
-  "AudioExplorer.PlayAudio":  "Play Audio",
+  "AudioExplorer.PlayAudio":  "Lire l'audio",
   "WaveformVisualiser.Play":  "Lecture",
   "WaveformVisualiser.Pause":  "Pause",
-  "MenuBar.Reports.DialogueEventsStateGroups":  "Dialogue Events with State Groups",
-  "MenuBar.Reports.DialogueEventNames":  "Dialogue Event and Event Names"
+  "MenuBar.Reports.DialogueEventsStateGroups":  "Événements de dialogue avec des groupes étatiques",
+  "MenuBar.Reports.DialogueEventNames":  "Événement de dialogue et noms d'événements"
 }

@@ -3,6 +3,7 @@ using Moq;
 using Shared.Core.Events;
 using Shared.Core.PackFiles;
 using Shared.Core.PackFiles.Models;
+using Shared.Core.Services;
 using Shared.Core.ToolCreation;
 using Shared.TestUtility;
 using Shared.Ui.BaseDialogs.PackFileTree;
@@ -53,7 +54,7 @@ namespace Shared.UiTest.BaseDialogs.PackFileTree
         protected PackFileBrowserViewModel PackFileBrowser()
         {
             var settings = PackFileServiceTestHelper.CreateSettings();
-            return new PackFileBrowserViewModel(settings, null, ContextMenuType.None, _packFileService, _eventHub, null, true, false);
+            return new PackFileBrowserViewModel(settings, null, ContextMenuType.None, _packFileService, _eventHub, null, new LocalizationManager(), true, false);
         }
     }
 }

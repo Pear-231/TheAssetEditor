@@ -36,12 +36,12 @@ namespace Shared.CoreTest.PackFiles
 
             var containers = pfs.GetActiveGamePackFileContainers();
             Assert.That(containers.First(), Is.EqualTo(container));
-            Assert.That(pfs.GetEditablePack(), Is.Null);
+            Assert.That(pfs.GetActiveContainer(), Is.Null);
             eventHub.Verify(m => m.PublishGlobalEvent(new PackFileContainerAddedEvent(container)), Times.Once);
         }
 
         [Test]
-        public void AddContainer_ReadOnlyPackWithSetAsEditable_AddedButNotMadeEditable()
+        public void AddContainer_ReadOnlyPackWithActivationRequested_StaysInactive()
         {
             // Recent Packs reopens every entry with setToMainPackIfFirst, including read-only reference packs
             var pfs = CreateServiceWithCaPack();
@@ -52,7 +52,7 @@ namespace Shared.CoreTest.PackFiles
             pfs.AddContainer(reference, true);
 
             Assert.That(pfs.GetActiveGamePackFileContainers(), Does.Contain(reference));
-            Assert.That(pfs.GetEditablePack(), Is.EqualTo(editable));
+            Assert.That(pfs.GetActiveContainer(), Is.EqualTo(editable));
         }
 
         [Test]
@@ -67,7 +67,7 @@ namespace Shared.CoreTest.PackFiles
 
             var containers = pfs.GetActiveGamePackFileContainers();
             Assert.That(containers.Count, Is.EqualTo(0));
-            Assert.That(pfs.GetEditablePack(), Is.Null);
+            Assert.That(pfs.GetActiveContainer(), Is.Null);
             eventHub.Verify(m => m.PublishGlobalEvent(new PackFileContainerAddedEvent(container)), Times.Never);
             dialogProvider.Verify(m => m.ShowDialogBox(It.IsAny<string>(), It.IsAny<string>()), Times.Once);
         }
@@ -85,10 +85,10 @@ namespace Shared.CoreTest.PackFiles
 
             var containers = pfs.GetActiveGamePackFileContainers();
             Assert.That(containers.Count, Is.EqualTo(2));
-            Assert.That(pfs.GetEditablePack(), Is.EqualTo(customContainer));
+            Assert.That(pfs.GetActiveContainer(), Is.EqualTo(customContainer));
             eventHub.Verify(m => m.PublishGlobalEvent(new PackFileContainerAddedEvent(caContainer)), Times.Once);
             eventHub.Verify(m => m.PublishGlobalEvent(new PackFileContainerAddedEvent(customContainer)), Times.Once);
-            eventHub.Verify(m => m.PublishGlobalEvent(new PackFileContainerSetAsMainEditableEvent(customContainer)), Times.Once);
+            eventHub.Verify(m => m.PublishGlobalEvent(new PackFileContainerSetAsActiveEvent(customContainer)), Times.Once);
         }
 
         [Test]
@@ -107,7 +107,7 @@ namespace Shared.CoreTest.PackFiles
 
             var containers = pfs.GetActiveGamePackFileContainers();
             Assert.That(containers.Count, Is.EqualTo(2));
-            Assert.That(pfs.GetEditablePack(), Is.EqualTo(customContainer));
+            Assert.That(pfs.GetActiveContainer(), Is.EqualTo(customContainer));
             dialogProvider.Verify(m => m.ShowDialogBox(It.IsAny<string>(), It.IsAny<string>()), Times.Once);
         }
 
@@ -154,7 +154,7 @@ namespace Shared.CoreTest.PackFiles
 
             var containers = pfs.GetActiveGamePackFileContainers();
             Assert.That(containers.Count(), Is.EqualTo(2));
-            Assert.That(pfs.GetEditablePack(), Is.EqualTo(emptyPackFileContainer));
+            Assert.That(pfs.GetActiveContainer(), Is.EqualTo(emptyPackFileContainer));
             eventHub.Verify(m => m.PublishGlobalEvent(new PackFileContainerAddedEvent(container)), Times.Once);
             eventHub.Verify(m => m.PublishGlobalEvent(new PackFileContainerAddedEvent(emptyPackFileContainer)), Times.Once);
         }
@@ -168,14 +168,14 @@ namespace Shared.CoreTest.PackFiles
         }
 
         [Test]
-        public void SaveFile_NoEditablePack_ThrowsDescriptiveException()
+        public void SaveFile_NoActiveContainer_ThrowsDescriptiveException()
         {
             var pfs = PackFileServiceTestHelper.Create(null);
             pfs.AddContainer(PackFileServiceTestHelper.CreateGamePack("Ca", "SystemPath"));
             var file = new PackFile("file.txt", new MemorySource([1, 2, 3]));
 
             var ex = Assert.Throws<Exception>(() => pfs.SaveFile(file, [4, 5, 6]));
-            Assert.That(ex.Message, Does.Contain("No editable pack file is set"));
+            Assert.That(ex.Message, Does.Contain("No active container is set"));
         }
 
         [Test]
@@ -211,25 +211,25 @@ namespace Shared.CoreTest.PackFiles
         }
 
         [Test]
-        public void SetEditablePack_CaPack_Throws()
+        public void SetActiveContainer_CaPack_Throws()
         {
             var pfs = CreateServiceWithCaPack();
             var caPack = pfs.GetActiveGamePackFileContainers().First();
 
-            Assert.Throws<Exception>(() => pfs.SetEditablePack(caPack));
+            Assert.Throws<Exception>(() => pfs.SetActiveContainer(caPack));
         }
 
         [Test]
-        public void SetEditablePack_Null_ClearsSelection()
+        public void SetActiveContainer_Null_ClearsSelection()
         {
             var eventHub = new Mock<IGlobalEventHub>();
             var pfs = CreateServiceWithCaPack(eventHub);
             var custom = PackFileServiceTestHelper.CreatePackFile("Custom", "SystemPath");
             pfs.AddContainer(custom, true);
 
-            Assert.That(pfs.GetEditablePack(), Is.EqualTo(custom));
-            pfs.SetEditablePack(null);
-            Assert.That(pfs.GetEditablePack(), Is.Null);
+            Assert.That(pfs.GetActiveContainer(), Is.EqualTo(custom));
+            pfs.SetActiveContainer(null);
+            Assert.That(pfs.GetActiveContainer(), Is.Null);
         }
 
         [Test]
@@ -243,12 +243,12 @@ namespace Shared.CoreTest.PackFiles
             pfs.UnloadPackContainer(custom);
 
             Assert.That(pfs.GetActiveGamePackFileContainers().Count, Is.EqualTo(1));
-            Assert.That(pfs.GetEditablePack(), Is.Null);
+            Assert.That(pfs.GetActiveContainer(), Is.Null);
             eventHub.Verify(m => m.PublishGlobalEvent(It.IsAny<PackFileContainerRemovedEvent>()), Times.Once);
         }
 
         [Test]
-        public void UnloadPackContainer_NonEditablePack_DoesNotClearEditable()
+        public void UnloadPackContainer_InactiveContainer_PreservesActiveSelection()
         {
             var pfs = CreateServiceWithCaPack();
             var pack1 = PackFileServiceTestHelper.CreatePackFile("Pack1", "path1");
@@ -258,7 +258,7 @@ namespace Shared.CoreTest.PackFiles
 
             pfs.UnloadPackContainer(pack2);
 
-            Assert.That(pfs.GetEditablePack(), Is.EqualTo(pack1));
+            Assert.That(pfs.GetActiveContainer(), Is.EqualTo(pack1));
             Assert.That(pfs.GetActiveGamePackFileContainers().Count, Is.EqualTo(2));
         }
 

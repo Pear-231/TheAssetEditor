@@ -146,13 +146,11 @@ Flow:
 4. Set fallback game version from app settings when missing
 5. Add container and set editable
 
-## Editable Pack Model
-One container can be marked as editable at a time.
-- Managed by `PackFileService.SetEditablePack`
-- UI marks this root as main/editable
-- Edit commands target this pack or selected pack container as appropriate
-
-Read-only containers cannot be set editable.
+## Active project or pack
+The service keeps one active selection. `SetActiveProject` selects a folder-backed project and `SetActivePack` selects a directly edited `.pack`.
+- The explorer marks the active root.
+- Shared edit commands use `GetActiveContainer` when both types are supported.
+- Only writable containers can be activated.
 
 ## Edit Operations
 ### Add/import
@@ -160,7 +158,7 @@ Read-only containers cannot be set editable.
 - Import file/dir context menu reads system files into memory source and adds to container
 
 ### Copy from one pack to editable pack
-- `CopyToEditablePackCommand` walks selected node file descendants
+- `CopyToActivePackCommand` and `CopyToActiveProjectCommand` walk the files under the selected node
 - service copies each file path via `CopyFileFromOtherPackFile`
 
 ### Move/rename/delete

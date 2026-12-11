@@ -2,6 +2,7 @@
 using System.Globalization;
 using System.IO;
 using System.Windows;
+using System.Windows.Input;
 using System.Windows.Threading;
 using AssetEditor.Services;
 using AssetEditor.Services.Plugins;
@@ -43,6 +44,12 @@ namespace AssetEditor
             ApplicationStateRecorder.Initialize();
             PackFileLog.IsLoggingEnabled = false;
 
+            // Stops the dotted focus lines appearing when focus returns to the app after tabbing out
+            EventManager.RegisterClassHandler(
+                typeof(FrameworkElement),
+                Keyboard.PreviewGotKeyboardFocusEvent,
+                new KeyboardFocusChangedEventHandler((sender, _) => ((FrameworkElement)sender).FocusVisualStyle = null));
+
             ShutdownMode = ShutdownMode.OnExplicitShutdown;
             Current.DispatcherUnhandledException += new DispatcherUnhandledExceptionEventHandler(DispatcherUnhandledExceptionHandler);
 
@@ -65,13 +72,19 @@ namespace AssetEditor
             if (settingsService.HasResetUnreadableSettings)
                 MessageBox.Show("Your settings couldn't be read, so they have been reset to the defaults.", "Settings reset");
 
-            // Auto-detect system language for first-time users
             if (settingsService.CurrentSettings.IsFirstTimeStartingApplication)
             {
+                // Auto-detect system language for first-time users
                 var detectedLang = DetectSystemLanguage();
                 if (File.Exists(Path.Combine(AppContext.BaseDirectory, $"Language_{detectedLang}.json")))
+                {
                     settingsService.CurrentSettings.SelectedLangauge = detectedLang;
-                settingsService.Save();
+                    settingsService.Save();
+                }
+
+                // Auto-detect Steam game files directories for first-time users
+                if (SteamGameLocator.DetectSteamGameFilesDirectories(settingsService.CurrentSettings))
+                    settingsService.Save();
             }
 
             var localizationManager = _serviceProvider.GetRequiredService<LocalizationManager>();

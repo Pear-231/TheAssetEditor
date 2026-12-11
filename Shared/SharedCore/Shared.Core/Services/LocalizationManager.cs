@@ -127,10 +127,15 @@ namespace Shared.Core.Services
                 strings.TryAdd(key, value);
         }
 
-        public  string Get(string key)
+        public string Get(string key) => Get(key, fallback: null);
+
+        public string Get(string key, string? fallback)
         {
             if (_strings.TryGetValue(key, out var value))
                 return value;
+
+            if (fallback != null)
+                return fallback;
 
             _logger.Here().Error($"Failed to load language code {key} for language {_selectedLangauge}");
             return key;

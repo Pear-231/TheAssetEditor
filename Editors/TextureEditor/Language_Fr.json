@@ -1,11 +1,11 @@
 {
   "MenuBar.Tools.Texture_Editor":  "Texture Viewer",
-  "TextureEditor.Buttons.ImageDetails":  "Image Details",
+  "TextureEditor.Buttons.ImageDetails":  "Détails de l'image",
   "TextureEditor.Open":  "Open",
   "TextureEditor.OpenTooltip":  "Open a texture from the loaded packs",
-  "TextureEditor.Labels.ImagePath":  "Image Path:",
-  "TextureEditor.Labels.Format":  "Format",
-  "TextureEditor.Labels.Width":  "Width",
-  "TextureEditor.Labels.Height":  "Height",
-  "TextureEditor.Labels.NumMipMaps":  "Num MipMaps"
+  "TextureEditor.Labels.ImagePath":  "Chemin de l'image :",
+  "TextureEditor.Labels.Format":  "Formater",
+  "TextureEditor.Labels.Width":  "Largeur",
+  "TextureEditor.Labels.Height":  "Hauteur",
+  "TextureEditor.Labels.NumMipMaps":  "Nombre de MipMaps"
 }

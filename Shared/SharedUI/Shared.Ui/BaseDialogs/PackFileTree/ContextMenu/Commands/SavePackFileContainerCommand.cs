@@ -17,7 +17,8 @@ namespace Shared.Ui.BaseDialogs.PackFileTree.ContextMenu.Commands
         IScopedLogger scopedLogger) : IContextMenuCommand
     {
         private readonly ILogger _logger = scopedLogger.ForContext<SavePackFileContainerCommand>();
-        public string GetDisplayName(TreeNode node) => "Save";
+        public string GetDisplayName(TreeNode node) => localizationManager.Get("PackFileTree.ContextMenu.Save");
+
         public bool ShouldAdd(TreeNode node)
         {
             var container = TreeNodeHelper.GetPackFileContainer(node);
@@ -54,25 +55,28 @@ namespace Shared.Ui.BaseDialogs.PackFileTree.ContextMenu.Commands
             Save(container, systemPath, packDescription);
         }
 
-        public void ExecuteForEditablePack()
+        public void ExecuteForActivePack() => ExecuteForActiveContainer(packFileService.GetActivePack(), "pack");
+
+        public void ExecuteForActiveProject() => ExecuteForActiveContainer(packFileService.GetActiveProject(), "project");
+
+        private void ExecuteForActiveContainer(IPackFileContainer? container, string containerKind)
         {
-            var pack = packFileService.GetEditablePack();
-            if (pack == null)
+            if (container == null)
             {
-                _logger.Here().Warning("Save requested from command without an editable pack selected");
-                standardDialogs.ShowDialogBox("No editable pack selected, cant save", "Error");
+                _logger.Here().Warning($"Save requested from command without an active {containerKind} selected");
+                standardDialogs.ShowDialogBox($"No active {containerKind} selected.", "Error");
                 return;
             }
 
-            var packDescription = CommandLoggingHelper.DescribePack(pack);
-            var systemPath = ResolveSavePath(pack, packDescription);
+            var packDescription = CommandLoggingHelper.DescribePack(container);
+            var systemPath = ResolveSavePath(container, packDescription);
             if (string.IsNullOrWhiteSpace(systemPath))
                 return;
 
             if (!ValidateSaveLocation(systemPath))
                 return;
 
-            Save(pack, systemPath, packDescription);
+            Save(container, systemPath, packDescription);
         }
 
         private void Save(IPackFileContainer container, string systemPath, string packDescription)

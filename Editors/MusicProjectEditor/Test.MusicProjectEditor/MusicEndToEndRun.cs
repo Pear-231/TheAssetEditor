@@ -70,7 +70,7 @@ namespace Test.MusicProjectEditor
             // Everything the run produces goes here, the same as the pack a modder has selected for
             // edit while working.
             var modPack = packFileService.CreateNewPackFileContainer(
-                "araby_music", PackFileCAType.MOD, setEditablePack: true);
+                "araby_music", PackFileCAType.MOD, setActive: true);
 
             var wizard = RunTheWizard(packFileService);
             var audioProject = AddTheCulture(provider, wizard);
@@ -453,7 +453,7 @@ namespace Test.MusicProjectEditor
                     // has to be encoded by the music compile itself.
                     var sourceId = compiledProject.SoundBanks.Select(soundBank => soundBank.GetSound(soundId)).First(sound => sound != null).SourceId;
                     var wemPackFilePath = compiledProject.GetAudioFile(sourceId)?.WemPackFilePath;
-                    Assert.That(wemPackFilePath != null && packFileService.FindFile(wemPackFilePath, packFileService.GetEditablePack()) != null, Is.True,
+                    Assert.That(wemPackFilePath != null && packFileService.FindFile(wemPackFilePath, packFileService.GetActivePack()) != null, Is.True,
                         $"Sound {soundId} plays {sourceId}.wem, which was not shipped");
                 }
             });
@@ -517,7 +517,7 @@ namespace Test.MusicProjectEditor
         /// </summary>
         static List<string> ShippedBanks(IPackFileService packFileService)
         {
-            var banks = packFileService.GetEditablePack().GetAllFiles()
+            var banks = packFileService.GetActivePack().GetAllFiles()
                 .Select(file => file.Key)
                 .Where(path => path.EndsWith(".bnk", StringComparison.OrdinalIgnoreCase))
                 .ToList();

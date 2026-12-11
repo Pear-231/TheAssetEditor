@@ -216,7 +216,7 @@ namespace Shared.Core.PackFiles.Utility
                 fullPackFilePaths = fullPackFilePaths.Where(path => !IsModPack(path, game)).ToList();
             }
 
-            var container = CreateFromCollection(type, gameDataFolder, fullPackFilePaths, $"All Game Packs - {gameName}", true, packfileResolver, game);
+            var container = CreateFromCollection(type, gameDataFolder, fullPackFilePaths, gameName, true, packfileResolver, game);
             container.IsCaPackFile = true;
             container.SaveSettings();
             return container;
