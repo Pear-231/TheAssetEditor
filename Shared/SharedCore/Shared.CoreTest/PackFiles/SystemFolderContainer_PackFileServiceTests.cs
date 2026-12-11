@@ -1,8 +1,7 @@
 using Moq;
-using Shared.Core.PackFiles.ErrorHandling;
 using Shared.Core.Events;
-using Shared.Core.Games;
 using Shared.Core.PackFiles;
+using Shared.Core.PackFiles.ErrorHandling;
 using Shared.Core.PackFiles.Events;
 using Shared.Core.PackFiles.Models;
 using Shared.Core.PackFiles.Models.Containers;
@@ -116,14 +115,26 @@ namespace Shared.CoreTest.PackFiles
         }
 
         [Test]
-        public void SetEditablePack_SystemFolder_Works()
+        public void SetActiveProject_SystemFolder_Works()
         {
             var container = CreateContainer();
             _pfs.AddContainer(container);
 
-            _pfs.SetEditablePack(container);
+            _pfs.SetActiveProject(container);
 
-            Assert.That(_pfs.GetEditablePack(), Is.EqualTo(container));
+            Assert.That(_pfs.GetActiveProject(), Is.EqualTo(container));
+            Assert.That(_pfs.GetActiveContainer(), Is.EqualTo(container));
+            Assert.That(_pfs.GetActivePack(), Is.Null);
+        }
+
+        [Test]
+        public void SetActivePack_SystemFolder_ThrowsAndKeepsActiveSelection()
+        {
+            var container = CreateContainer();
+            _pfs.AddContainer(container);
+
+            Assert.Throws<ArgumentException>(() => _pfs.SetActivePack(container));
+            Assert.That(_pfs.GetActiveContainer(), Is.Null);
         }
 
         [Test]

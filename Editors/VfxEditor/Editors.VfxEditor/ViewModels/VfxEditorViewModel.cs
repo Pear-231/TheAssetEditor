@@ -6,6 +6,7 @@ using System.Windows.Media.Imaging;
 using System.Windows.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using Editors.Shared.Core.Common.RenderSettingsDialog;
 using Editors.VfxEditor.Document;
 using Editors.VfxEditor.Preview;
 using Editors.VfxEditor.Vocabulary;
@@ -13,7 +14,6 @@ using GameWorld.Core.Components;
 using GameWorld.Core.Components.Grid;
 using GameWorld.Core.Components.Rendering;
 using GameWorld.Core.Rendering;
-using Editors.Shared.Core.Common.RenderSettingsDialog;
 using GameWorld.Core.WpfWindow;
 using Serilog;
 using Shared.Core.Commands;
@@ -901,7 +901,7 @@ namespace Editors.VfxEditor.ViewModels
             catch (Exception e)
             {
                 _logger.Error(e, "Saving {Name} failed", _session.EffectName);
-                _dialogs.ShowExceptionWindow(e, "The effect was not saved. Is an editable pack selected?");
+                _dialogs.ShowExceptionWindow(e, "The effect was not saved. Is an active pack or project selected?");
                 return false;
             }
         }

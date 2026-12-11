@@ -1,18 +1,12 @@
 #nullable disable
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using Editors.Audio.Shared.GameInformation.Warhammer3;
 using Editors.Audio.Shared.Storage;
 using Editors.Audio.Shared.Wwise.HircExploration;
+using Editors.MusicProjectEditor.GameInformation;
 using Shared.GameFormats.Wwise;
 using Shared.GameFormats.Wwise.Enums;
 using Shared.GameFormats.Wwise.Hirc;
 using Shared.GameFormats.Wwise.Hirc.V136;
 using Shared.GameFormats.Wwise.Wem.V132;
-using Editors.MusicProjectEditor.GameInformation;
-using Editors.MusicProjectEditor.MusicProject.Models;
-using Editors.Audio.Shared.AudioProject;
 
 namespace Editors.MusicProjectEditor.MusicProject
 {
@@ -49,7 +43,7 @@ namespace Editors.MusicProjectEditor.MusicProject
     ///                      whether the fragment is a call or a response.
     ///
     /// Only the game's own hircs are read, so music the project has already been built into the
-    /// editable pack does not show up as vanilla.
+    /// active pack or project does not show up as vanilla.
     ///
     /// The repository fills its caches on first use and is not safe to read from two threads, so
     /// this is meant to be called from the UI thread. Each Group is indexed once and then cached.

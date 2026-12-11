@@ -15,8 +15,6 @@
 using System.IO;
 using Microsoft.Extensions.DependencyInjection;
 using Moq;
-using Shared.Core.Events;
-using Shared.Core.Games;
 using Shared.Core.PackFiles;
 using Shared.Core.PackFiles.Models;
 using Shared.Core.PackFiles.Models.Containers;
@@ -741,7 +739,7 @@ namespace Shared.UiTest.BaseDialogs.PackFileTree
 
             _container = new SystemFolderContainer(_tempDir, _runner.ServiceProvider.GetRequiredService<ApplicationSettingsService>().CurrentSettings.CurrentGame, fileSystemAccess, _mockWatcher.Object);
             _packFileService.AddContainer(_container);
-            _packFileService.SetEditablePack(_container);
+            _packFileService.SetActiveProject(_container);
 
             _rootNode = _viewModel.Files.First(x => x.Owner == _container);
         }
@@ -768,7 +766,7 @@ namespace Shared.UiTest.BaseDialogs.PackFileTree
                 _mockWatcher = new Mock<IFileSystemWatcher>();
                 _container = PackFileServiceTestHelper.OpenProject(_tempDir, fileSystemAccess, _mockWatcher.Object);
                 _packFileService.AddContainer(_container);
-                _packFileService.SetEditablePack(_container);
+                _packFileService.SetActiveProject(_container);
                 _rootNode = _viewModel.Files.First(x => x.Owner == _container);
             }
         }

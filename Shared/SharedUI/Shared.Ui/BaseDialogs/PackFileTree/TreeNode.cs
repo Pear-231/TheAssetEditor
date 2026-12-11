@@ -19,7 +19,7 @@ namespace Shared.Ui.BaseDialogs.PackFileTree
         /// <summary>The plugins' file icons, for the files under this root. Null in a tree without them.</summary>
         public PackFileIconLookup? FileIcons { get; init; }
 
-        [ObservableProperty] public partial bool IsMainEditabelPack { get; set; }
+        [ObservableProperty] public partial bool IsActive { get; set; }
 
         public RootTreeNode(string name, IPackFileContainer owner) : 
             base(name, NodeType.Root, null)

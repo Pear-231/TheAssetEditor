@@ -95,7 +95,13 @@ namespace AssetEditor.ViewModels
         public bool IsDirectPackEditingEnabled => _settingsService.CurrentSettings.EnableDirectPackEditing;
         public bool IsDirectPackEditingDisabled => IsDirectPackEditingEnabled == false;
         
-        [RelayCommand] private void SaveActivePack() => _packSaveService.SaveEditablePack();
+        [RelayCommand] private void SaveActivePack()
+        {
+            if (_packfileService.GetActiveProject() != null)
+                _packSaveService.SaveActiveProject();
+            else
+                _packSaveService.SaveActivePack();
+        }
 
 
         [RelayCommand] private void TouchedFileRecorderStart() => _touchedFilesRecorder.Start();
@@ -119,8 +125,7 @@ namespace AssetEditor.ViewModels
         [RelayCommand] private void OpenKostalynTutorial() => _uiCommandFactory.Create<OpenWebpageCommand>(x => x.Configure("https://www.youtube.com/watch?v=AXw99yc74CY")).Execute();
         [RelayCommand] private void OpenRecolouringModelsTutorial() => _uiCommandFactory.Create<OpenWebpageCommand>(x => x.Configure("https://youtu.be/azDq2IRnr1U?si=GammGsisnCzGKYiA")).Execute();
 
-        [RelayCommand]
-        private void OpenHelp()
+        [RelayCommand] private void OpenHelp()
         {
             var appDirectory = AppDomain.CurrentDomain.BaseDirectory;
             var fullPath = Path.Combine(appDirectory, "docs", "index.html");

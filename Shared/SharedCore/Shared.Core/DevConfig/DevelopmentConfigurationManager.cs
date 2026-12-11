@@ -1,6 +1,5 @@
 ﻿using System.Windows;
 using Shared.Core.ErrorHandling;
-using Shared.Core.Games;
 using Shared.Core.PackFiles;
 using Shared.Core.PackFiles.Models;
 using Shared.Core.Settings;
@@ -28,7 +27,7 @@ namespace Shared.Core.DevConfig
             if (_activeConfig != null)
             {
                 var newPackFile = _packFileService.CreateNewPackFileContainer("CustomPackFile", PackFileCAType.MOD);
-                _packFileService.SetEditablePack(newPackFile);
+                _packFileService.SetActivePack(newPackFile);
             }
         }
 

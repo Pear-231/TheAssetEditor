@@ -560,17 +560,20 @@ namespace Test.Audio
         }
 
         [Test]
-        public void CreateCacheSources_ProjectCacheUsesOnlyProjectContainers()
+        public void CreateCacheSources_NonGameCacheCoversAllNonGameContainersAndIsNamedAfterActiveContainer()
         {
             var gameContainer = CreateContainer(true, []);
             gameContainer.SetupGet(x => x.Name).Returns("game");
             var projectBnk = PackFile.CreateFromBytes("project.bnk", CreateBnk(1, 1, 0));
             var projectContainer = CreateContainer(false, [(@"audio\wwise\project.bnk", projectBnk)]);
             projectContainer.SetupGet(x => x.Name).Returns("project");
+            var modPack = CreateContainer(false, []);
+            modPack.SetupGet(x => x.Name).Returns("mod pack");
+            var projectFileContainers = new List<IPackFileContainer> { projectContainer.Object, modPack.Object };
 
             var packFileService = new Mock<IPackFileService>();
-            packFileService.Setup(x => x.GetActiveGamePackFileContainers()).Returns([gameContainer.Object, projectContainer.Object]);
-            packFileService.Setup(x => x.GetEditablePack()).Returns(projectContainer.Object);
+            packFileService.Setup(x => x.GetActiveGamePackFileContainers()).Returns([gameContainer.Object, .. projectFileContainers]);
+            packFileService.Setup(x => x.GetActiveContainer()).Returns(projectContainer.Object);
 
             var settings = new ApplicationSettingsService(Game.Warhammer3);
             var bnkLoader = new BnkLoader(packFileService.Object);
@@ -583,9 +586,11 @@ namespace Test.Audio
             Assert.Multiple(() =>
             {
                 Assert.That(sources, Has.Count.EqualTo(2));
-                Assert.That(sources[1].BnkContainers, Is.EqualTo(new[] { projectContainer.Object }));
-                Assert.That(sources[1].DatContainers, Is.EqualTo(new[] { projectContainer.Object }));
-                Assert.That(sources[1].Fingerprint, Is.EqualTo(cacheHelper.ComputeFingerprint([projectContainer.Object], "project files")));
+                var fingerprint = cacheHelper.ComputeFingerprint(projectFileContainers, "project files");
+                Assert.That(sources[1].BnkContainers, Is.EqualTo(projectFileContainers));
+                Assert.That(sources[1].DatContainers, Is.EqualTo(projectFileContainers));
+                Assert.That(sources[1].Fingerprint, Is.EqualTo(fingerprint));
+                Assert.That(sources[1].CacheFilePath, Is.EqualTo(cacheHelper.GetCacheFilePath("project", fingerprint)));
             });
         }
 

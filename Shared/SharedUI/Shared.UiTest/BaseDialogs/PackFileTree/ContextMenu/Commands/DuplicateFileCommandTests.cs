@@ -1,10 +1,8 @@
-using Test.TestingUtility.TestUtility;
-using Moq;
-using Shared.Core.PackFiles;
-using Shared.Core.PackFiles.Models;
+﻿using Moq;
 using Shared.Core.Services;
 using Shared.Ui.BaseDialogs.PackFileTree.ContextMenu.Commands;
 using Shared.Ui.BaseDialogs.PackFileTree.Utility;
+using Test.TestingUtility.TestUtility;
 
 namespace Shared.UiTest.BaseDialogs.PackFileTree.ContextMenu.Commands
 {
@@ -36,12 +34,12 @@ namespace Shared.UiTest.BaseDialogs.PackFileTree.ContextMenu.Commands
         }
 
         [Test]
-        public void Execute_DuplicatesFileIntoEditablePack()
+        public void Execute_DuplicatesFileIntoActivePack()
         {
             // Arrange
             var sourceContainer = AddPackFiles(false, "SourcePack", "c:\\source.pack", ["animation\\meta\\testfile.anm"]);
             var outputContainer = AddPackFiles(false, "OutputPack", "c:\\output.pack", []);
-            _packFileService.SetEditablePack(outputContainer);
+            _packFileService.SetActivePack(outputContainer);
 
             var viewModel = PackFileBrowser();
             var node = TreeNodeHelper.FindNode(viewModel, sourceContainer, "animation\\meta\\testfile.anm");
@@ -61,12 +59,12 @@ namespace Shared.UiTest.BaseDialogs.PackFileTree.ContextMenu.Commands
         [TestCase("testfile", "testfile_copy")]
         [TestCase("testfile.anm", "testfile_copy.anm")]
         [TestCase("testfile.anm.meta", "testfile_copy.anm.meta")]
-        public void DuplicateFileCommand(string fileName, string result)
+        public void Execute_ActivePack_DuplicatesIntoIt(string fileName, string result)
         {
             // Arrange
             var sourceContainer = AddPackFiles(false, "SourcePack", "c:\\source.pack", ["animation\\meta\\" + fileName]);
             var outputContainer = AddPackFiles(false, "OutputPack", "c:\\output.pack", []);
-            _packFileService.SetEditablePack(outputContainer);
+            _packFileService.SetActivePack(outputContainer);
 
             var viewModel = PackFileBrowser();
             var node = TreeNodeHelper.FindNode(viewModel, sourceContainer, "animation\\meta\\" + fileName);
@@ -82,11 +80,27 @@ namespace Shared.UiTest.BaseDialogs.PackFileTree.ContextMenu.Commands
             Assert.That(foundFile, Is.Not.Null);
         }
 
+        [TestCase("testfile.anm", "testfile_copy.anm")]
+        [TestCase("testfile.anm.meta", "testfile_copy.anm.meta")]
+        public void Execute_ActiveProject_DuplicatesIntoIt(string fileName, string result)
+        {
+            var sourceContainer = AddPackFiles(false, "SourcePack", "c:\\source.pack", ["animation\\meta\\" + fileName]);
+            var project = AddProject("OutputProject");
+            _packFileService.SetActiveProject(project);
+            var node = TreeNodeHelper.FindNode(PackFileBrowser(), sourceContainer, "animation\\meta\\" + fileName);
+            var command = new DuplicateFileCommand(_packFileService, new Mock<IStandardDialogs>().Object, new LocalizationManager(), MockScopedLogger.Create());
+            command.Configure(node);
+
+            command.Execute();
+
+            Assert.That(project.FindFile("animation\\meta\\" + result), Is.Not.Null);
+        }
+
         [Test]
         public void DuplicatingAgain_KeepsTheFirstCopy()
         {
             var container = AddPackFiles(false, "OutputPack", "c:\\output.pack", ["folder\\file.anm.meta"]);
-            _packFileService.SetEditablePack(container);
+            _packFileService.SetActivePack(container);
             var node = TreeNodeHelper.FindNode(PackFileBrowser(), container, "folder\\file.anm.meta");
             var command = new DuplicateFileCommand(_packFileService, new Mock<IStandardDialogs>().Object, new LocalizationManager(), MockScopedLogger.Create());
             command.Configure(node);

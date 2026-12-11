@@ -1,6 +1,5 @@
 ﻿using System.Collections.ObjectModel;
 using System.IO;
-using System.Windows;
 using CommunityToolkit.Mvvm.ComponentModel;
 using Editors.Shared.Core.Common;
 using Editors.Shared.Core.Common.BaseControl;
@@ -405,7 +404,7 @@ namespace Editor.VisualSkeletonEditor.SkeletonEditor
             if (result == null)
                 return false;
 
-            // The saved file may be a new one in the editable pack, and that is the one to watch from now on
+            // The saved file may be a new one in the active pack or project, and that is the one to watch from now on
             CurrentFile = result;
             SkeletonName = _packFileService.GetFullPath(result);
 

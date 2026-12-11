@@ -16,11 +16,10 @@ using Editors.Audio.AudioEditor.Presentation.AudioProjectExplorer;
 using Editors.Audio.AudioEditor.Presentation.AudioProjectViewer;
 using Editors.Audio.AudioEditor.Presentation.Settings;
 using Editors.Audio.AudioProjectCompiler;
-using Editors.Audio.WaveformVisualiser.Presentation;
-using Editors.Audio.Shared.AudioProject;
 using Editors.Audio.Shared.AudioProject.Models;
-using Shared.Core.Misc;
+using Editors.Audio.WaveformVisualiser.Presentation;
 using Shared.Core.Events;
+using Shared.Core.Misc;
 using Shared.Core.PackFiles;
 using Shared.Core.PackFiles.Models;
 using Shared.Core.ToolCreation;
@@ -249,7 +248,7 @@ namespace Editors.Audio.AudioEditor.Presentation
             if (!_audioEditorFileService.Save(_audioEditorStateService.AudioProject, fileName, filePath))
                 return false;
 
-            FollowProjectFile(_packFileService.FindFile(filePath, _packFileService.GetEditablePack()));
+            FollowProjectFile(_packFileService.FindFile(filePath, _packFileService.GetActiveContainer()));
             MarkSaved();
             return true;
         }

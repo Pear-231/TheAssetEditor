@@ -2,7 +2,6 @@
 using Shared.Core.Events;
 using Shared.Core.Games;
 using Shared.Core.PackFiles;
-using Shared.Core.PackFiles.Models;
 using Shared.Core.PackFiles.Utility;
 using Shared.Core.Services;
 using Shared.Ui.BaseDialogs;
@@ -84,18 +83,17 @@ namespace AssetEditor.UiCommands
                 File.WriteAllBytes(absolutePath, data);
             }
 
-            var systemContainer = _systemFolderContainerFactory.Create(destinationFolder);
-
-            systemContainer.PackFileSettings.SaveLocationPath = outputPackPath;
-            systemContainer.PackFileSettings.EnablePackFileCorruptionDetection = window.EnablePackFileCorruptionDetection;
-            systemContainer.SaveSettings();
-            // Refused, e.g. already open or no game packs loaded: don't make a project that isn't loaded the editable pack
-            if (_packFileService.AddContainer(systemContainer) == null)
+            var project = _systemFolderContainerFactory.Create(destinationFolder);
+            project.PackFileSettings.SaveLocationPath = outputPackPath;
+            project.PackFileSettings.EnablePackFileCorruptionDetection = window.EnablePackFileCorruptionDetection;
+            project.SaveSettings();
+            // Refused, e.g. already open or no game packs loaded: don't make a project that isn't loaded the active project
+            if (_packFileService.AddContainer(project) == null)
             {
-                (systemContainer as IDisposable)?.Dispose();
+                (project as IDisposable)?.Dispose();
                 return;
             }
-            _packFileService.SetEditablePack(systemContainer);
+            _packFileService.SetActiveProject(project);
 
         }
 

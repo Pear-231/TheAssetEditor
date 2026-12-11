@@ -1,8 +1,5 @@
-using System;
-using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.IO;
-using System.Linq;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Editors.CampaignAnimationSetEditor.Services;
@@ -181,9 +178,9 @@ namespace Editors.CampaignAnimationSetEditor.ViewModels
             if (Bin == null)
                 return false;
 
-            if (_packFileService.GetEditablePack() == null)
+            if (_packFileService.GetActiveContainer() == null)
             {
-                _dialogs.ShowDialogBox("No editable pack file is selected - pick one in the Pack File Explorer first.", "No editable pack");
+                _dialogs.ShowDialogBox("No active pack or project is selected - set one as active in the Pack File Explorer first.", "No active pack or project");
                 return false;
             }
 
@@ -199,7 +196,7 @@ namespace Editors.CampaignAnimationSetEditor.ViewModels
 
             var path = $@"{CampaignBinFolder}\{fileName}";
 
-            if (_packFileService.FindFile(path, _packFileService.GetEditablePack()) != null)
+            if (_packFileService.FindFile(path, _packFileService.GetActiveContainer()) != null)
             {
                 if (_dialogs.ShowYesNoBox($"'{fileName}' already exists under {CampaignBinFolder}\\. Overwrite it?", "Overwrite file?") != ShowMessageBoxResult.OK)
                     return false;
@@ -352,13 +349,13 @@ namespace Editors.CampaignAnimationSetEditor.ViewModels
 
         /// <summary>Standalone one-off conversion, independent of the open set. Formerly its own
         /// Campaign Animation Tool. Picks an .anim, zeroes animroot on every frame, and saves the
-        /// result into the editable pack through the usual Save As dialog.</summary>
+        /// result into the active pack or project through the usual Save As dialog.</summary>
         [RelayCommand]
         void FreezeAnimRootInAnimation()
         {
-            if (_packFileService.GetEditablePack() == null)
+            if (_packFileService.GetActiveContainer() == null)
             {
-                _dialogs.ShowDialogBox("No editable pack file is selected - pick one in the Pack File Explorer first.", "No editable pack");
+                _dialogs.ShowDialogBox("No active pack or project is selected - set one as active in the Pack File Explorer first.", "No active pack or project");
                 return;
             }
 

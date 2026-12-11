@@ -7,10 +7,12 @@ using System.Windows;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Editors.Audio.Shared.AudioProject;
-using Editors.Audio.Shared.AudioProject.Models;
-using Editors.Audio.Shared.GameInformation.Warhammer3;
 using Editors.Audio.Shared.Storage;
 using Editors.Audio.WaveformVisualiser.Presentation;
+using Editors.MusicProjectEditor.GameInformation;
+using Editors.MusicProjectEditor.MusicProject;
+using Editors.MusicProjectEditor.MusicProject.Compiler;
+using Editors.MusicProjectEditor.MusicProject.Models;
 using Editors.MusicProjectEditor.MusicProject.Script;
 using Editors.MusicProjectEditor.Views;
 using Shared.Core.Misc;
@@ -18,11 +20,6 @@ using Shared.Core.PackFiles;
 using Shared.Core.PackFiles.Models;
 using Shared.Core.Services;
 using Shared.Core.ToolCreation;
-using Shared.GameFormats.MusicDat;
-using Editors.MusicProjectEditor.GameInformation;
-using Editors.MusicProjectEditor.MusicProject;
-using Editors.MusicProjectEditor.MusicProject.Compiler;
-using Editors.MusicProjectEditor.MusicProject.Models;
 
 namespace Editors.MusicProjectEditor.ViewModels
 {
@@ -122,7 +119,7 @@ namespace Editors.MusicProjectEditor.ViewModels
             SelectedEvent is { IsBorrowed: false, CanCarryOwnAudio: true } && (!SelectedEvent.HasTree || SelectedTreeNode != null);
 
         public string EmptyText =>
-            $"No music project is open. New starts one, saved to {MusicAudioProjectService.ProjectFilePath} in the editable pack; " +
+            $"No music project is open. New starts one, saved to {MusicAudioProjectService.ProjectFilePath} in the active pack or project; " +
             $"Open picks an existing {MusicAudioProjectService.FileExtension} file.";
 
         // The project as JSON before and after each edit, with what was selected
@@ -276,16 +273,16 @@ namespace Editors.MusicProjectEditor.ViewModels
             if (_audioProject == null)
                 return false;
 
-            if (_packFileService.GetEditablePack() == null)
+            if (_packFileService.GetActiveContainer() == null)
             {
-                _dialogs.ShowDialogBox("No editable pack is selected, so the music project has nowhere to be saved.", "Save");
+                _dialogs.ShowDialogBox("No active pack or project is selected, so the music project has nowhere to be saved.", "Save");
                 return false;
             }
 
             try
             {
                 _audioProjectFileService.Save(_audioProject, Path.GetFileName(_filePath), _filePath);
-                CurrentFile = _packFileService.FindFile(_filePath, _packFileService.GetEditablePack()) ?? CurrentFile;
+                CurrentFile = _packFileService.FindFile(_filePath, _packFileService.GetActiveContainer()) ?? CurrentFile;
                 _history.MarkSaved();
                 StatusText = $"Saved {_filePath}";
                 return true;
@@ -382,7 +379,7 @@ namespace Editors.MusicProjectEditor.ViewModels
         }
 
         /// <summary>Adds a wav from the loaded packs to the selected event. The wav has to be in a
-        /// pack already - add it to the editable pack first if it is only on disk.</summary>
+        /// pack already - add it to the active pack or project first if it is only on disk.</summary>
         [RelayCommand]
         void AddAudio()
         {
@@ -436,7 +433,7 @@ namespace Editors.MusicProjectEditor.ViewModels
             Edited();
         }
 
-        /// <summary>Saves the project and compiles it into the editable pack: both music scripts
+        /// <summary>Saves the project and compiles it into the active pack or project: both music scripts
         /// rebuilt from the game's own copies with every culture wired in, and the music spliced
         /// into the vanilla banks it has to live in, with its wems and event data.</summary>
         [RelayCommand]
@@ -451,7 +448,7 @@ namespace Editors.MusicProjectEditor.ViewModels
                     _musicProjectCompilerService.Compile(_audioProject.Clean(), Path.GetFileName(_filePath));
 
                 StatusText = $"Built {MusicScriptBuildService.BattleScriptPath}, {MusicScriptBuildService.CampaignScriptPath} " +
-                             $"and the music banks into {_packFileService.GetEditablePack()!.Name}";
+                             $"and the music banks into {_packFileService.GetActiveContainer()!.Name}";
             }
             catch (Exception e)
             {

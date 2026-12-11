@@ -6,7 +6,6 @@ using Shared.Core.Misc;
 using Shared.Core.PackFiles;
 using Shared.Core.PackFiles.Models;
 using Shared.Core.PackFiles.Models.FileSources;
-using Shared.Core.PackFiles.Utility;
 using Shared.Core.Services;
 using Shared.Core.ToolCreation;
 using Shared.GameFormats.Animation;
@@ -42,7 +41,7 @@ namespace Editors.AnimationFragmentEditor.AnimationBatchExporter
             var containers = _pfs.GetActiveGamePackFileContainers();
             foreach (var item in containers)
             {
-                if (item == _pfs.GetEditablePack())
+                if (item == _pfs.GetActiveContainer())
                     continue;
                 PackfileList.Add(new PackFileListItem(item));
             }
@@ -50,10 +49,10 @@ namespace Editors.AnimationFragmentEditor.AnimationBatchExporter
 
         public void Process()
         {
-            var outputPack = _pfs.GetEditablePack();
-            if (outputPack == null)
+            var outputContainer = _pfs.GetActiveContainer();
+            if (outputContainer == null)
             {
-                _standardDialogs.ShowDialogBox(_localizationManager.Get("Dialog.NoEditablePack"), _localizationManager.Get("Dialog.ErrorTitle"));
+                _standardDialogs.ShowDialogBox(_localizationManager.Get("Dialog.NoActivePackOrProject"), _localizationManager.Get("Dialog.ErrorTitle"));
                 return;
             }
 
@@ -80,12 +79,12 @@ namespace Editors.AnimationFragmentEditor.AnimationBatchExporter
 
                     var filesToAdd = convertedAnimFiles.Select(x => new NewPackFileEntry(x.directory, x.file)).ToList();
 
-                    _pfs.AddFilesToPack(_pfs.GetEditablePack(), filesToAdd);
+                    _pfs.AddFilesToPack(_pfs.GetActiveContainer(), filesToAdd);
 
                     _logger.Here().Information($"Saving inv matix files");
                     var invMatrixFileList = _pfs.FindAllWithExtention(".bone_inv_trans_mats", packfile.Container).Select(x => x.Pack).ToList();
                     foreach (var invMatrixFile in invMatrixFileList)
-                        _pfs.CopyFileFromOtherPackFile(packfile.Container, _pfs.GetFullPath(invMatrixFile), _pfs.GetEditablePack());
+                        _pfs.CopyFileFromOtherPackFile(packfile.Container, _pfs.GetFullPath(invMatrixFile), _pfs.GetActiveContainer());
                 }
             }
 

@@ -1,12 +1,51 @@
-﻿using Moq;
+﻿using System.IO;
+using Moq;
 using Shared.Core.PackFiles;
 using Shared.Core.PackFiles.Models;
+using Shared.Core.Services;
+using Shared.Core.Settings;
+using Shared.TestUtility;
 using Shared.Ui.BaseDialogs.PackFileTree;
 
 namespace Shared.UiTest.BaseDialogs.PackFileTree.ContextMenu.Commands
 {
     internal abstract class ContextMenuCommandTestBase : PackFileTreeTestBase
     {
+        private readonly List<string> _projectFolders = [];
+        private readonly List<IDisposable> _projects = [];
+
+        [TearDown]
+        public void DeleteProjects()
+        {
+            foreach (var project in _projects)
+                project.Dispose();
+
+            foreach (var folder in _projectFolders.Where(Directory.Exists))
+                Directory.Delete(folder, true);
+
+            _projects.Clear();
+            _projectFolders.Clear();
+        }
+
+        protected IPackFileContainer AddProject(string name)
+        {
+            var folder = Path.Combine(Path.GetTempPath(), $"{name}_{Guid.NewGuid():N}");
+            Directory.CreateDirectory(folder);
+            _projectFolders.Add(folder);
+
+            var project = PackFileServiceTestHelper.OpenProject(folder, new FileSystemAccess());
+            _projects.Add(project);
+            _packFileService.AddContainer(project);
+            return project;
+        }
+
+        protected static ApplicationSettingsService CreateSettings(bool enableDirectPackEditing)
+        {
+            var settings = PackFileServiceTestHelper.CreateSettings();
+            settings.CurrentSettings.EnableDirectPackEditing = enableDirectPackEditing;
+            return settings;
+        }
+
         protected static IPackFileContainer CreateContainer(bool isCa = false, string name = "pack", string systemFilePath = "C:\\temp\\pack.pack")
         {
             var container = new Mock<IPackFileContainer>();

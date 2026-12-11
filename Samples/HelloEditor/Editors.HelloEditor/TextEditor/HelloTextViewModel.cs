@@ -2,7 +2,6 @@ using System.Text;
 using System.Windows.Input;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using Shared.Core.PackFiles;
 using Shared.Core.PackFiles.Models;
 using Shared.Core.PackFiles.Utility;
 using Shared.Core.Services;
@@ -50,7 +49,7 @@ namespace Editors.HelloEditor.TextEditor
             Text = _savedText;
         }
 
-        // Saves into the editable pack. SaveOpenFile asks where to save when the tab has no file yet, as one opened from
+        // Saves into the active pack or project. SaveOpenFile asks where to save when the tab has no file yet, as one opened from
         // the Tools menu, or when its file was deleted.
         public bool Save()
         {

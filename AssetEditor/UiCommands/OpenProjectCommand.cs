@@ -1,7 +1,6 @@
 ﻿using System.IO;
 using System.Windows.Forms;
 using Shared.Core.Events;
-using Shared.Core.Games;
 using Shared.Core.PackFiles;
 using Shared.Core.PackFiles.Utility;
 using Shared.Core.Services;
@@ -48,14 +47,14 @@ namespace AssetEditor.UiCommands
                 return;
             }
 
-            var container = _systemFolderContainerFactory.Create(dialog.SelectedPath);
-            // Refused, e.g. already open or no game packs loaded: don't make a project that isn't loaded the editable pack
-            if (_packFileService.AddContainer(container) == null)
+            var project = _systemFolderContainerFactory.Create(dialog.SelectedPath);
+            // Refused, e.g. already open or no game packs loaded: don't make a project that isn't loaded the active project
+            if (_packFileService.AddContainer(project) == null)
             {
-                (container as IDisposable)?.Dispose();
+                (project as IDisposable)?.Dispose();
                 return;
             }
-            _packFileService.SetEditablePack(container);
+            _packFileService.SetActiveProject(project);
         }
     }
 }

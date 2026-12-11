@@ -1,5 +1,4 @@
-﻿using Shared.Core.PackFiles;
-using Shared.Core.PackFiles.ErrorHandling;
+﻿using Shared.Core.PackFiles.ErrorHandling;
 
 namespace Shared.Core.PackFiles.Utility
 {
@@ -9,11 +8,11 @@ namespace Shared.Core.PackFiles.Utility
 
         public static bool IsFilenameUnique(IPackFileService pfs, string path)
         {
-            var editablePack = pfs.GetEditablePack();
-            if (editablePack == null)
-                throw new Exception("Can not check if filename is unique if no out packfile is selected");
+            var activeContainer = pfs.GetActiveContainer();
+            if (activeContainer == null)
+                throw new Exception("Can not check whether the filename is unique: no active pack or project is selected.");
 
-            var file = pfs.FindFile(path, pfs.GetEditablePack());
+            var file = pfs.FindFile(path, pfs.GetActiveContainer());
             return file == null;
         }
 

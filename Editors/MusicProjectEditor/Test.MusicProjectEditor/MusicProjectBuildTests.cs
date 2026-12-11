@@ -7,7 +7,6 @@ using Editors.MusicProjectEditor.MusicProject.Compiler;
 using Editors.MusicProjectEditor.MusicProject.Models;
 using Editors.MusicProjectEditor.MusicProject.Script;
 using Microsoft.Extensions.DependencyInjection;
-using Shared.Core.Games;
 using Shared.Core.PackFiles;
 using Shared.Core.PackFiles.Models;
 using Shared.GameFormats.MusicDat;
@@ -39,7 +38,7 @@ namespace Test.MusicProjectEditor
             }
             game.IsCaPackFile = true; // read-only from here on
 
-            _packFileService.CreateNewPackFileContainer("mod", PackFileCAType.MOD, setEditablePack: true);
+            _packFileService.CreateNewPackFileContainer("mod", PackFileCAType.MOD, setActive: true);
         }
 
         [TearDown]
@@ -65,10 +64,10 @@ namespace Test.MusicProjectEditor
             MusicCulture[] cultures = [Culture("First_Culture", "first_sc")];
 
             Assert.That(Build().BuildAndSave(cultures), Is.Empty);
-            var firstBuild = _packFileService.FindFile(MusicScriptBuildService.BattleScriptPath, _packFileService.GetEditablePack()).DataSource.ReadData();
+            var firstBuild = _packFileService.FindFile(MusicScriptBuildService.BattleScriptPath, _packFileService.GetActivePack()).DataSource.ReadData();
 
             Assert.That(Build().BuildAndSave(cultures), Is.Empty);
-            var secondBuild = _packFileService.FindFile(MusicScriptBuildService.BattleScriptPath, _packFileService.GetEditablePack()).DataSource.ReadData();
+            var secondBuild = _packFileService.FindFile(MusicScriptBuildService.BattleScriptPath, _packFileService.GetActivePack()).DataSource.ReadData();
 
             Assert.That(secondBuild, Is.EqualTo(firstBuild));
         }
