@@ -20,7 +20,7 @@ namespace Shared.Ui.BaseDialogs.PackFileTree.ContextMenu.Commands
             _setClipboardText = setClipboardText;
         }
 
-        public string GetDisplayName(TreeNode node) => _localization.Get("PackFileTree.ContextMenu.CopyFullPath");
+        public string GetDisplayName(TreeNode node) => _localization.Get("PackFileTree.ContextMenu.CopyPath");
         public bool ShouldAdd(TreeNode node) => node.NodeType is NodeType.File or NodeType.Directory;
         public bool IsEnabled(TreeNode node) => true;
 

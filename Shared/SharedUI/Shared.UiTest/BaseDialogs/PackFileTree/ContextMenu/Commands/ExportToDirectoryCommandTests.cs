@@ -1,10 +1,9 @@
-using Shared.Core.PackFiles.Utility;
-using Shared.Ui.BaseDialogs.PackFileTree;
-using Test.TestingUtility.TestUtility;
 using Moq;
+using Shared.Core.PackFiles.Utility;
 using Shared.Core.Services;
+using Shared.Ui.BaseDialogs.PackFileTree;
 using Shared.Ui.BaseDialogs.PackFileTree.ContextMenu.Commands;
-using Shared.Ui.BaseDialogs.PackFileTree.Utility;
+using Test.TestingUtility.TestUtility;
 
 namespace Shared.UiTest.BaseDialogs.PackFileTree.ContextMenu.Commands
 {

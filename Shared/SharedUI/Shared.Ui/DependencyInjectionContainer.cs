@@ -83,7 +83,7 @@ namespace Shared.Ui
             foreach (var template in templates)
             {
                 registry.RegisterPackFileContextMenuItem(sp => ActivatorUtilities.CreateInstance<NewFileFromTemplateCommand>(sp, template),
-                    ContextMenuType.MainApplication, path: "New", priority: priority++, ContextMenuCluster.ContentTransfer);
+                    ContextMenuType.MainApplication, path: ContextMenuGroups.New, priority: priority++, ContextMenuCluster.ContentTransfer);
             }
         }
 
@@ -98,9 +98,9 @@ namespace Shared.Ui
             registry.RegisterPackFileContextMenuItem<ReloadPackFromDiskCommand>(ContextMenuType.MainApplication, path: "", priority: 35, ContextMenuCluster.PackFileOperation);
             registry.RegisterPackFileContextMenuItem<ClosePackContainerFileCommand>(ContextMenuType.MainApplication, path: "", priority: 40, ContextMenuCluster.PackFileOperation);
 
-            registry.RegisterPackFileContextMenuItem<CreateFolderCommand>(ContextMenuType.MainApplication, path: "New", priority: 0, ContextMenuCluster.ContentTransfer);
-            registry.RegisterPackFileContextMenuItem<ImportFileCommand>(ContextMenuType.MainApplication, path: "Import", priority: 10, ContextMenuCluster.ContentTransfer);
-            registry.RegisterPackFileContextMenuItem<ImportDirectoryCommand>(ContextMenuType.MainApplication, path: "Import", priority: 11, ContextMenuCluster.ContentTransfer);
+            registry.RegisterPackFileContextMenuItem<CreateFolderCommand>(ContextMenuType.MainApplication, path: ContextMenuGroups.New, priority: 0, ContextMenuCluster.ContentTransfer);
+            registry.RegisterPackFileContextMenuItem<ImportFileCommand>(ContextMenuType.MainApplication, path: ContextMenuGroups.Import, priority: 10, ContextMenuCluster.ContentTransfer);
+            registry.RegisterPackFileContextMenuItem<ImportDirectoryCommand>(ContextMenuType.MainApplication, path: ContextMenuGroups.Import, priority: 11, ContextMenuCluster.ContentTransfer);
             registry.RegisterPackFileContextMenuItem<ExportToDirectoryCommand>(ContextMenuType.MainApplication, path: "", priority: 20, ContextMenuCluster.ContentTransfer);
 
             registry.RegisterPackFileContextMenuItem<RenameNodeCommand>(ContextMenuType.MainApplication, path: "", priority: 0, ContextMenuCluster.FileOperation);
@@ -111,8 +111,8 @@ namespace Shared.Ui
 
             registry.RegisterPackFileContextMenuItem<CopyNodePathCommand>(ContextMenuType.MainApplication, path: "", priority: 0, ContextMenuCluster.InspectAndOpen);
             registry.RegisterPackFileContextMenuItem<OpenPackInFileExplorerCommand>(ContextMenuType.MainApplication, path: "", priority: 10, ContextMenuCluster.InspectAndOpen);
-            registry.RegisterPackFileContextMenuItem<OpenNodeInHxDCommand>(ContextMenuType.MainApplication, path: "Open with", priority: 20, ContextMenuCluster.InspectAndOpen);
-            registry.RegisterPackFileContextMenuItem<OpenNodeInNotepadCommand>(ContextMenuType.MainApplication, path: "Open with", priority: 30, ContextMenuCluster.InspectAndOpen);
+            registry.RegisterPackFileContextMenuItem<OpenNodeInHxDCommand>(ContextMenuType.MainApplication, path: ContextMenuGroups.OpenWith, priority: 20, ContextMenuCluster.InspectAndOpen);
+            registry.RegisterPackFileContextMenuItem<OpenNodeInNotepadCommand>(ContextMenuType.MainApplication, path: ContextMenuGroups.OpenWith, priority: 30, ContextMenuCluster.InspectAndOpen);
 
             registry.RegisterPackFileContextMenuItem<ToggleIgnoredForSerializationCommand>(ContextMenuType.MainApplication, path: "", priority: 0, ContextMenuCluster.Serialisation);
 
@@ -120,7 +120,7 @@ namespace Shared.Ui
             registry.RegisterPackFileContextMenuItem<CollapseNodeCommand>(ContextMenuType.MainApplication, path: "", priority: 10, ContextMenuCluster.ViewState);
 
             // Simple context menu
-            registry.RegisterPackFileContextMenuItem<CreateFolderCommand>(ContextMenuType.Simple, path: "New", priority: 0, ContextMenuCluster.ContentTransfer);
+            registry.RegisterPackFileContextMenuItem<CreateFolderCommand>(ContextMenuType.Simple, path: ContextMenuGroups.New, priority: 0, ContextMenuCluster.ContentTransfer);
             registry.RegisterPackFileContextMenuItem<ExpandNodeCommand>(ContextMenuType.Simple, path: "", priority: 0, ContextMenuCluster.ViewState);
             registry.RegisterPackFileContextMenuItem<CollapseNodeCommand>(ContextMenuType.Simple, path: "", priority: 10, ContextMenuCluster.ViewState);
         }

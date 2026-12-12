@@ -8,12 +8,12 @@ using Shared.Ui.BaseDialogs.PackFileTree.Utility;
 
 namespace Editors.Audio.ContextMenu
 {
-    public class ExportCAVp8AsIvfCommand(IStandardDialogs standardDialogs, IFileSystemAccess fileSystemAccess) : IContextMenuCommand
+    public class ExportCAVp8AsIvfCommand(IStandardDialogs standardDialogs, IFileSystemAccess fileSystemAccess, LocalizationManager localizationManager) : IContextMenuCommand
     {
         private readonly IStandardDialogs _standardDialogs = standardDialogs;
         private readonly IFileSystemAccess _fileSystemAccess = fileSystemAccess;
 
-        public string GetDisplayName(TreeNode node) => "IVF";
+        public string GetDisplayName(TreeNode node) => localizationManager.Get("FileExplorer.ContextMenu.ExportAs.Ivf");
         public bool ShouldAdd(TreeNode node) => node.NodeType == NodeType.File && TreeNodeHelper.GetPackFile(node) != null;
         public bool IsEnabled(TreeNode node)
         {

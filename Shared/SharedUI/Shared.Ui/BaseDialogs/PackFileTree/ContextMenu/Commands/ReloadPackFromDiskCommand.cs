@@ -1,6 +1,5 @@
 using System.IO;
 using Shared.Core.Games;
-using Shared.Core.PackFiles;
 using Shared.Core.PackFiles.Utility;
 using Shared.Core.Services;
 using Shared.Ui.BaseDialogs.PackFileTree.Utility;

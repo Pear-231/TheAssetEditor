@@ -11,5 +11,6 @@
   "Report.DoneTitle": "报告已完成",
   "Report.Done": "报告已写入：\n{0}",
   "Report.WriteFailed": "无法将报告写入 {0}：\n{1}",
-  "DeepSearch.NoText": "请输入要搜索的文本。"
+  "DeepSearch.NoText": "请输入要搜索的文本。",
+  "FileExplorer.ContextMenu.Reports.RigidModelV2ToText": "Rigid Model V2 转为文本"
 }

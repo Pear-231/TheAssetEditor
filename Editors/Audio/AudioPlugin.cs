@@ -75,8 +75,8 @@ namespace Editors.Audio
     {
         public void Register(PackFileContextMenuRegistry registry)
         {
-            registry.RegisterPackFileContextMenuItem<ExportCAVp8AsWebMCommand>(ContextMenuType.MainApplication, path: "Export as", priority: 26, ContextMenuCluster.ContentTransfer);
-            registry.RegisterPackFileContextMenuItem<ExportCAVp8AsIvfCommand>(ContextMenuType.MainApplication, path: "Export as", priority: 27, ContextMenuCluster.ContentTransfer);
+            registry.RegisterPackFileContextMenuItem<ExportCAVp8AsWebMCommand>(ContextMenuType.MainApplication, path: ContextMenuGroups.ExportAs, priority: 26, ContextMenuCluster.ContentTransfer);
+            registry.RegisterPackFileContextMenuItem<ExportCAVp8AsIvfCommand>(ContextMenuType.MainApplication, path: ContextMenuGroups.ExportAs, priority: 27, ContextMenuCluster.ContentTransfer);
         }
     }
 }

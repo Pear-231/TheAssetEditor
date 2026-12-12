@@ -420,6 +420,25 @@ namespace E2EVerification
             }));
         }
 
+        [Test]
+        public void Submenus_are_named_in_the_selected_language()
+        {
+            _runner.ServiceProvider.GetRequiredService<LocalizationManager>().LoadLanguage("cn");
+
+            Assert.That(Submenus(Root(_pack)), Is.EqualTo(new[] { "新建", "导入" }));
+            Assert.That(Submenus(AddFile(_pack, "model.rigid_model_v2")), Is.EqualTo(new[] { "导出为", "打开方式", "报告" }));
+        }
+
+        // A plugin may name its own submenu rather than use one of the shared ones
+        [Test]
+        public void A_submenu_that_isnt_a_language_key_is_named_as_written()
+        {
+            _runner.ServiceProvider.GetRequiredService<PackFileContextMenuRegistry>()
+                .RegisterPackFileContextMenuItem<CopyNodePathCommand>(ContextMenuType.MainApplication, path: "My Tools", priority: 0, ContextMenuCluster.Reports);
+
+            Assert.That(Menu(Node(_pack, @"folder\sub\file.txt")), Does.Contain("My Tools ▸ [Copy Path]"));
+        }
+
         // The pack's files go to the same paths in the active pack, not into a folder named after the pack
         [Test]
         public void Copy_to_Active_Pack_on_a_CA_pack_root_copies_its_contents()
@@ -525,6 +544,12 @@ namespace E2EVerification
         {
             var menu = _scope.ServiceProvider.GetRequiredService<PackFileContextMenuComposer>().Build(ContextMenuType.MainApplication, node);
             return menu.Select(x => x == null ? "-" : x.ContextMenu.Count == 0 ? x.Name : $"{x.Name} ▸ [{string.Join(", ", x.ContextMenu.Select(y => y?.Name ?? "-"))}]").ToList();
+        }
+
+        List<string> Submenus(TreeNode node)
+        {
+            var menu = _scope.ServiceProvider.GetRequiredService<PackFileContextMenuComposer>().Build(ContextMenuType.MainApplication, node);
+            return menu.Where(x => x != null && x.ContextMenu.Count > 0).Select(x => x!.Name).ToList();
         }
 
         void Execute<TCommand>(TreeNode node) where TCommand : IContextMenuCommand

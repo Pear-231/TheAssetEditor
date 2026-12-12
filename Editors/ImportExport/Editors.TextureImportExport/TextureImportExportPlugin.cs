@@ -46,10 +46,10 @@ namespace Editors.TextureImportExport
     {
         public void Register(PackFileContextMenuRegistry registry)
         {
-            registry.RegisterPackFileContextMenuItem<ImportPngAsDdsCommand>(ContextMenuType.MainApplication, path: "Import", priority: 12, ContextMenuCluster.ContentTransfer);
-            registry.RegisterPackFileContextMenuItem<ExportDdsAsPngCommand>(ContextMenuType.MainApplication, path: "Export as", priority: 21, ContextMenuCluster.ContentTransfer);
-            registry.RegisterPackFileContextMenuItem<ExportDdsAsMaterialPngCommand>(ContextMenuType.MainApplication, path: "Export as", priority: 22, ContextMenuCluster.ContentTransfer);
-            registry.RegisterPackFileContextMenuItem<ExportDdsAsNormalPngCommand>(ContextMenuType.MainApplication, path: "Export as", priority: 23, ContextMenuCluster.ContentTransfer);
+            registry.RegisterPackFileContextMenuItem<ImportPngAsDdsCommand>(ContextMenuType.MainApplication, path: ContextMenuGroups.Import, priority: 12, ContextMenuCluster.ContentTransfer);
+            registry.RegisterPackFileContextMenuItem<ExportDdsAsPngCommand>(ContextMenuType.MainApplication, path: ContextMenuGroups.ExportAs, priority: 21, ContextMenuCluster.ContentTransfer);
+            registry.RegisterPackFileContextMenuItem<ExportDdsAsMaterialPngCommand>(ContextMenuType.MainApplication, path: ContextMenuGroups.ExportAs, priority: 22, ContextMenuCluster.ContentTransfer);
+            registry.RegisterPackFileContextMenuItem<ExportDdsAsNormalPngCommand>(ContextMenuType.MainApplication, path: ContextMenuGroups.ExportAs, priority: 23, ContextMenuCluster.ContentTransfer);
         }
     }
 }

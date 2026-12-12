@@ -12,7 +12,7 @@ namespace Shared.Ui.BaseDialogs.PackFileTree.ContextMenu.Commands
     {
         private readonly ILogger _logger = scopedLogger.ForContext<ImportDirectoryCommand>();
 
-        public string GetDisplayName(TreeNode node) => localization.Get("PackFileTree.ContextMenu.ImportDirectory");
+        public string GetDisplayName(TreeNode node) => localization.Get("PackFileTree.ContextMenu.Import.Folder");
         public bool ShouldAdd(TreeNode node)
         {
             var container = TreeNodeHelper.GetPackFileContainer(node);

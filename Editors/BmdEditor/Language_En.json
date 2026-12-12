@@ -92,5 +92,6 @@
   "BmdEditor.ScriptId": "Script Id",
   "BmdEditor.ParentScriptId": "Parent Script Id",
   "BmdEditor.HoldFirst": "Hold First",
-  "BmdEditor.HoldLast": "Hold Last"
+  "BmdEditor.HoldLast": "Hold Last",
+  "FileExplorer.ContextMenu.ExportAs.TerryProject": "Terry Project"
 }

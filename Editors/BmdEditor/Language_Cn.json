@@ -92,5 +92,6 @@
   "BmdEditor.ScriptId": "脚本 Id",
   "BmdEditor.ParentScriptId": "父级脚本 Id",
   "BmdEditor.HoldFirst": "保持首帧",
-  "BmdEditor.HoldLast": "保持末帧"
+  "BmdEditor.HoldLast": "保持末帧",
+  "FileExplorer.ContextMenu.ExportAs.TerryProject": "Terry 项目"
 }

@@ -70,13 +70,13 @@ namespace Shared.Ui.BaseDialogs.PackFileTree.ContextMenu.Commands
 
     public class OpenNodeInNotepadCommand(IStandardDialogs standardDialogs, IFileSystemAccess fileSystemAccess, LocalizationManager localization, IScopedLogger scopedLogger) : OpenNodeInCommand(standardDialogs, fileSystemAccess, localization, scopedLogger)
     {
-        public override string GetDisplayName(TreeNode node) => localization.Get("PackFileTree.ContextMenu.OpenInNotepad");
+        public override string GetDisplayName(TreeNode node) => localization.Get("PackFileTree.ContextMenu.OpenWith.NotepadPlusPlus");
         public override void Execute() => OpenSelectedNodeUsing(_node, ResolveApplicationPath(@"Notepad++\notepad++.exe"));
     }
 
     public class OpenNodeInHxDCommand(IStandardDialogs standardDialogs, IFileSystemAccess fileSystemAccess, LocalizationManager localization, IScopedLogger scopedLogger) : OpenNodeInCommand(standardDialogs, fileSystemAccess, localization, scopedLogger)
     {
-        public override string GetDisplayName(TreeNode node) => localization.Get("PackFileTree.ContextMenu.OpenInHxd");
+        public override string GetDisplayName(TreeNode node) => localization.Get("PackFileTree.ContextMenu.OpenWith.HxD");
         public override void Execute() => OpenSelectedNodeUsing(_node, ResolveApplicationPath(@"HxD\HxD.exe"));
     }
 }

@@ -55,9 +55,9 @@ namespace Editors.GltfImportExport
     {
         public void Register(PackFileContextMenuRegistry registry)
         {
-            registry.RegisterPackFileContextMenuItem<ImportGltfAsRigidModelV2Command>(ContextMenuType.MainApplication, path: "Import", priority: 13, ContextMenuCluster.ContentTransfer);
-            registry.RegisterPackFileContextMenuItem<ExportRigidModelV2AsGltfCommand>(ContextMenuType.MainApplication, path: "Export as", priority: 24, ContextMenuCluster.ContentTransfer);
-            registry.RegisterPackFileContextMenuItem<ExportRigidModelV2AsGltfStaticPoseCommand>(ContextMenuType.MainApplication, path: "Export as", priority: 25, ContextMenuCluster.ContentTransfer);
+            registry.RegisterPackFileContextMenuItem<ImportGltfAsRigidModelV2Command>(ContextMenuType.MainApplication, path: ContextMenuGroups.Import, priority: 13, ContextMenuCluster.ContentTransfer);
+            registry.RegisterPackFileContextMenuItem<ExportRigidModelV2AsGltfCommand>(ContextMenuType.MainApplication, path: ContextMenuGroups.ExportAs, priority: 24, ContextMenuCluster.ContentTransfer);
+            registry.RegisterPackFileContextMenuItem<ExportRigidModelV2AsGltfStaticPoseCommand>(ContextMenuType.MainApplication, path: ContextMenuGroups.ExportAs, priority: 25, ContextMenuCluster.ContentTransfer);
         }
     }
 }

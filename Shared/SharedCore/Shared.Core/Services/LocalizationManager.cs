@@ -1,4 +1,5 @@
-﻿using System.Reflection;
+﻿using System.Diagnostics.CodeAnalysis;
+using System.Reflection;
 using System.Text.Json;
 
 namespace Shared.Core.Services
@@ -137,5 +138,8 @@ namespace Shared.Core.Services
             _logger.Here().Error($"Failed to load language code {key} for language {_selectedLangauge}");
             return key;
         }
+
+        // For text that may or may not be a key, so a missing one isn't an error
+        public bool TryGet(string key, [NotNullWhen(true)] out string? value) => _strings.TryGetValue(key, out value);
     }
 }

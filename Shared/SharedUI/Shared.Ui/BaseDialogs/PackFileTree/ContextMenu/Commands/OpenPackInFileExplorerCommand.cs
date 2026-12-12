@@ -11,7 +11,7 @@ namespace Shared.Ui.BaseDialogs.PackFileTree.ContextMenu.Commands
     {
         private readonly ILogger _logger = scopedLogger.ForContext<OpenPackInFileExplorerCommand>();
 
-        public string GetDisplayName(TreeNode node) => localization.Get("PackFileTree.ContextMenu.OpenInFileExplorer");
+        public string GetDisplayName(TreeNode node) => localization.Get("PackFileTree.ContextMenu.OpenInWindowsFileExplorer");
         // A project's folders and files are on disk; a pack's are inside its .pack file, so only its root opens anything
         public bool ShouldAdd(TreeNode node)
         {

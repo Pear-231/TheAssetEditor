@@ -16,7 +16,8 @@ namespace Editors.Audio.ContextMenu
         IFileSystemAccess fileSystemAccess,
         IPackFileService packFileService,
         IAudioRepository audioRepository,
-        IMovieAudioResolver movieAudioResolver) : IContextMenuCommand
+        IMovieAudioResolver movieAudioResolver,
+        LocalizationManager localizationManager) : IContextMenuCommand
     {
         private readonly IStandardDialogs _standardDialogs = standardDialogs;
         private readonly IFileSystemAccess _fileSystemAccess = fileSystemAccess;
@@ -24,7 +25,7 @@ namespace Editors.Audio.ContextMenu
         private readonly IAudioRepository _audioRepository = audioRepository;
         private readonly IMovieAudioResolver _movieAudioResolver = movieAudioResolver;
 
-        public string GetDisplayName(TreeNode node) => "WebM";
+        public string GetDisplayName(TreeNode node) => localizationManager.Get("FileExplorer.ContextMenu.ExportAs.WebM");
         public bool ShouldAdd(TreeNode node) => node.NodeType == NodeType.File && TreeNodeHelper.GetPackFile(node) != null;
         public bool IsEnabled(TreeNode node)
         {

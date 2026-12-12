@@ -11,13 +11,13 @@ using Shared.Ui.BaseDialogs.PackFileTree.Utility;
 
 namespace Editors.BmdEditor.ContextMenu
 {
-    public class ExportBmdAsTerryProjectCommand(IPackFileService packFileService, IStandardDialogs standardDialogs, IFileSystemAccess fileSystemAccess) : IContextMenuCommand
+    public class ExportBmdAsTerryProjectCommand(IPackFileService packFileService, IStandardDialogs standardDialogs, IFileSystemAccess fileSystemAccess, LocalizationManager localizationManager) : IContextMenuCommand
     {
         private readonly IPackFileService _packFileService = packFileService;
         private readonly IStandardDialogs _standardDialogs = standardDialogs;
         private readonly IFileSystemAccess _fileSystemAccess = fileSystemAccess;
 
-        public string GetDisplayName(TreeNode node) => "Terry Project";
+        public string GetDisplayName(TreeNode node) => localizationManager.Get("FileExplorer.ContextMenu.ExportAs.TerryProject");
         public bool ShouldAdd(TreeNode node) => node.NodeType == NodeType.File && TreeNodeHelper.GetPackFile(node) != null;
         public bool IsEnabled(TreeNode node)
         {

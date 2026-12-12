@@ -3,5 +3,7 @@
   "WaveformVisualiser.Play":  "Lecture",
   "WaveformVisualiser.Pause":  "Pause",
   "MenuBar.Reports.DialogueEventsStateGroups":  "Dialogue Events with State Groups",
-  "MenuBar.Reports.DialogueEventNames":  "Dialogue Event and Event Names"
+  "MenuBar.Reports.DialogueEventNames":  "Dialogue Event and Event Names",
+  "FileExplorer.ContextMenu.ExportAs.WebM":  "WebM",
+  "FileExplorer.ContextMenu.ExportAs.Ivf":  "IVF"
 }

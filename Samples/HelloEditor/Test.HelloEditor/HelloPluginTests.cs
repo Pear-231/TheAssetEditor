@@ -67,7 +67,7 @@ namespace Test.HelloEditor
         }
 
         [Test]
-        public void The_pack_trees_create_menu_makes_a_hello_file()
+        public void The_pack_trees_new_menu_makes_a_hello_file()
         {
             using var runner = Boot();
             var pack = runner.CreateOutputPack();
@@ -80,8 +80,8 @@ namespace Test.HelloEditor
             var folder = tree.Files.Single(x => x.Owner == pack).Children.Single(x => x.Name == "hello");
             tree.SelectedItem = folder;
 
-            var create = tree.ContextMenu.Single(x => x?.Name == "Create")!;
-            var item = create.ContextMenu.Single(x => x?.Name == "Hello file")!;
+            var newMenu = tree.ContextMenu.Single(x => x?.Name == "New")!;
+            var item = newMenu.ContextMenu.Single(x => x?.Name == "Hello file")!;
             item.Command!.Execute(null);
 
             var made = runner.PackFileService.FindFile(@"hello\greeting.hello", pack);

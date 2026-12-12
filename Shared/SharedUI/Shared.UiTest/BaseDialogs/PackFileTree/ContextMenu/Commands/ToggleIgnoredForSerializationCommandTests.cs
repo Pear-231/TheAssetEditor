@@ -1,7 +1,7 @@
 using Moq;
-using Shared.Core.Services;
 using Shared.Core.Games;
 using Shared.Core.PackFiles.Models;
+using Shared.Core.Services;
 using Shared.Ui.BaseDialogs.PackFileTree;
 using Shared.Ui.BaseDialogs.PackFileTree.ContextMenu.Commands;
 using Test.TestingUtility.TestUtility;
@@ -60,7 +60,7 @@ namespace Shared.UiTest.BaseDialogs.PackFileTree.ContextMenu.Commands
 
             var command = new ToggleIgnoredForSerializationCommand(new LocalizationManager(), MockScopedLogger.Create());
 
-            Assert.That(command.GetDisplayName(fileNode), Is.EqualTo("PackFileTree.ContextMenu.AddToIgnored"));
+            Assert.That(command.GetDisplayName(fileNode), Is.EqualTo("PackFileTree.ContextMenu.AddToIgnoredFiles"));
         }
 
         [Test]
@@ -74,7 +74,7 @@ namespace Shared.UiTest.BaseDialogs.PackFileTree.ContextMenu.Commands
 
             var command = new ToggleIgnoredForSerializationCommand(new LocalizationManager(), MockScopedLogger.Create());
 
-            Assert.That(command.GetDisplayName(fileNode), Is.EqualTo("PackFileTree.ContextMenu.RemoveFromIgnored"));
+            Assert.That(command.GetDisplayName(fileNode), Is.EqualTo("PackFileTree.ContextMenu.RemoveFromIgnoredFiles"));
         }
 
         [Test]
@@ -88,7 +88,7 @@ namespace Shared.UiTest.BaseDialogs.PackFileTree.ContextMenu.Commands
 
             var command = new ToggleIgnoredForSerializationCommand(new LocalizationManager(), MockScopedLogger.Create());
 
-            Assert.That(command.GetDisplayName(fileNode), Is.EqualTo("PackFileTree.ContextMenu.RemoveFromIgnored"));
+            Assert.That(command.GetDisplayName(fileNode), Is.EqualTo("PackFileTree.ContextMenu.RemoveFromIgnoredFiles"));
         }
 
         [Test]

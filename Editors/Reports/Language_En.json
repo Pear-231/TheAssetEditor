@@ -11,5 +11,6 @@
   "Report.DoneTitle": "Report finished",
   "Report.Done": "The report was written to:\n{0}",
   "Report.WriteFailed": "Unable to write the report to {0}:\n{1}",
-  "DeepSearch.NoText": "Type the text to search for."
+  "DeepSearch.NoText": "Type the text to search for.",
+  "FileExplorer.ContextMenu.Reports.RigidModelV2ToText": "Rigid Model V2 to Text"
 }

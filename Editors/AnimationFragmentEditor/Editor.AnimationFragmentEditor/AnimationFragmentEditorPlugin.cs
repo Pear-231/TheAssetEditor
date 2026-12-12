@@ -93,8 +93,8 @@ namespace Editors.AnimationFragmentEditor
     {
         public void Register(PackFileContextMenuRegistry registry)
         {
-            registry.RegisterPackFileContextMenuItem<NewWarhammer3AnimPackCommand>(ContextMenuType.MainApplication, path: "New", priority: 1, ContextMenuCluster.ContentTransfer);
-            registry.RegisterPackFileContextMenuItem<NewThreeKingdomsAnimPackCommand>(ContextMenuType.MainApplication, path: "New", priority: 2, ContextMenuCluster.ContentTransfer);
+            registry.RegisterPackFileContextMenuItem<NewWarhammer3AnimPackCommand>(ContextMenuType.MainApplication, path: ContextMenuGroups.New, priority: 1, ContextMenuCluster.ContentTransfer);
+            registry.RegisterPackFileContextMenuItem<NewThreeKingdomsAnimPackCommand>(ContextMenuType.MainApplication, path: ContextMenuGroups.New, priority: 2, ContextMenuCluster.ContentTransfer);
         }
     }
 }

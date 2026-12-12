@@ -3,6 +3,7 @@ using System.Text;
 using Shared.Core.Misc;
 using Shared.Core.PackFiles;
 using Shared.Core.PackFiles.Models;
+using Shared.Core.Services;
 using Shared.GameFormats.RigidModel;
 using Shared.GameFormats.RigidModel.LodHeader;
 using Shared.GameFormats.RigidModel.MaterialHeaders;
@@ -12,9 +13,9 @@ using Shared.Ui.BaseDialogs.PackFileTree.Utility;
 
 namespace Editors.Reports.Geometry
 {
-    public class RmvToTextCommand(RmvToTextReport report) : IContextMenuCommand
+    public class RmvToTextCommand(RmvToTextReport report, LocalizationManager localizationManager) : IContextMenuCommand
     {
-        public string GetDisplayName(TreeNode node) => "Rigid Model V2 to Text";
+        public string GetDisplayName(TreeNode node) => localizationManager.Get("FileExplorer.ContextMenu.Reports.RigidModelV2ToText");
 
         public bool ShouldAdd(TreeNode node) => IsEnabled(node);
 

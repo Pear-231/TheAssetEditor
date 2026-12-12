@@ -1,8 +1,7 @@
 using Shared.Core.ErrorHandling;
-using Shared.Core.Services;
 using Shared.Core.PackFiles.Utility;
+using Shared.Core.Services;
 using Shared.Ui.BaseDialogs.PackFileTree.Utility;
-using System.Linq;
 
 namespace Shared.Ui.BaseDialogs.PackFileTree.ContextMenu.Commands
 {
@@ -14,7 +13,7 @@ namespace Shared.Ui.BaseDialogs.PackFileTree.ContextMenu.Commands
         public string GetDisplayName(TreeNode node)
         {
             var isIgnored = IsIgnored(node);
-            return localization.Get(isIgnored ? "PackFileTree.ContextMenu.RemoveFromIgnored" : "PackFileTree.ContextMenu.AddToIgnored");
+            return localization.Get(isIgnored ? "PackFileTree.ContextMenu.RemoveFromIgnoredFiles" : "PackFileTree.ContextMenu.AddToIgnoredFiles");
         }
 
         public bool ShouldAdd(TreeNode node)

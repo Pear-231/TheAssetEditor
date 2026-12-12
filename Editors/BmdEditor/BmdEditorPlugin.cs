@@ -58,7 +58,7 @@ namespace Editors.BmdEditor
     {
         public void Register(PackFileContextMenuRegistry registry)
         {
-            registry.RegisterPackFileContextMenuItem<ExportBmdAsTerryProjectCommand>(ContextMenuType.MainApplication, path: "Export as", priority: 28, ContextMenuCluster.ContentTransfer);
+            registry.RegisterPackFileContextMenuItem<ExportBmdAsTerryProjectCommand>(ContextMenuType.MainApplication, path: ContextMenuGroups.ExportAs, priority: 28, ContextMenuCluster.ContentTransfer);
         }
     }
 }

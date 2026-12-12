@@ -66,7 +66,7 @@ namespace Editors.Reports
     {
         public void Register(PackFileContextMenuRegistry registry)
         {
-            registry.RegisterPackFileContextMenuItem<RmvToTextCommand>(ContextMenuType.MainApplication, path: "Reports", priority: 50, ContextMenuCluster.Reports);
+            registry.RegisterPackFileContextMenuItem<RmvToTextCommand>(ContextMenuType.MainApplication, path: ContextMenuGroups.Reports, priority: 50, ContextMenuCluster.Reports);
         }
     }
 }

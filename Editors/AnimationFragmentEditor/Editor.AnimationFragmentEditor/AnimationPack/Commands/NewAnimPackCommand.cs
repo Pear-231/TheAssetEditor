@@ -32,7 +32,7 @@ namespace Editors.AnimationFragmentEditor.AnimationPack.Commands
             if (_container == null)
                 return;
 
-            var input = standardDialogs.ShowTextInputDialog("New AnimPack name");
+            var input = standardDialogs.ShowTextInputDialog(localizationManager.Get("AnimPackEditor.NewAnimPackName"));
             if (!input.Result || string.IsNullOrWhiteSpace(input.Text))
                 return;
 
