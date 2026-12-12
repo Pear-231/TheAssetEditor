@@ -8,7 +8,7 @@ namespace Shared.Core.Plugins
     /// can only be made once WPF has registered the scheme.</param>
     public sealed record FileIconRegistration(string PluginId, string Extension, string Icon);
 
-    /// <summary>A kind of file the pack tree's Create menu can make. Added with
+    /// <summary>A kind of file the pack tree's New menu can make. Added with
     /// <see cref="IPluginRegistrar.AddNewFileTemplate"/>.</summary>
     /// <param name="LanguageKey">The menu item's text.</param>
     /// <param name="Extension">Lower case, starting with a dot. Added to the name the user types when it's missing.</param>

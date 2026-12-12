@@ -43,6 +43,12 @@ namespace Editors.Shared.Core.ImportExport.Exporting
                 SelectedExporter = PossibleExporters.FirstOrDefault();
         }
 
+        /// <summary>Chooses the exporter the user picked from the Export as menu, when it can export the file.</summary>
+        public void SelectExporter(Type exporterType)
+        {
+            SelectedExporter = PossibleExporters.FirstOrDefault(x => x.GetType() == exporterType) ?? SelectedExporter;
+        }
+
         public void Export() => SelectedExporter!.Execute(_inputFile, SystemPath, true);
 
         [RelayCommand]

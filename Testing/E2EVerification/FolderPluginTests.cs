@@ -4,9 +4,12 @@ using AssetEditor.Services;
 using GameWorld.Core.WpfWindow;
 using Microsoft.Extensions.DependencyInjection;
 using Shared.Core.Commands;
+using Shared.Core.PackFiles.Models;
 using Shared.Core.Plugins;
 using Shared.Core.Services;
 using Shared.Core.ToolCreation;
+using Shared.Ui.BaseDialogs.PackFileTree;
+using Shared.Ui.BaseDialogs.PackFileTree.ContextMenu;
 using Test.TestingUtility.Shared;
 
 namespace E2EVerification
@@ -115,6 +118,24 @@ namespace E2EVerification
             localization.LoadLanguage("en");
 
             Assert.That(localization.Get(EditorNames.LanguageKey(HelloTextEditor)), Is.EqualTo("Hello Editor"));
+        }
+
+        [Test]
+        public void Its_file_template_appears_after_the_built_in_new_items()
+        {
+            _runner.ServiceProvider.GetRequiredService<LocalizationManager>().LoadLanguage("en");
+            var pack = _runner.PackFileService.CreateNewPackFileContainer("Template test", PackFileCAType.MOD);
+            using var scope = _runner.ServiceProvider.CreateScope();
+            var composer = scope.ServiceProvider.GetRequiredService<PackFileContextMenuComposer>();
+
+            var menu = composer.Build(ContextMenuType.MainApplication, new RootTreeNode(pack.Name, pack));
+            var newMenu = menu.Single(item => item?.Name == "New");
+
+            Assert.That(newMenu.ContextMenu.Select(item => item.Name), Is.EqualTo(new[]
+            {
+                "Folder", "AnimPack (Warhammer III)", "AnimPack (Three Kingdoms)", "Hello file"
+            }));
+            Assert.That(menu.Any(item => item?.Name == "Create"), Is.False);
         }
 
         [Test]

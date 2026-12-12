@@ -10,7 +10,7 @@ using Shared.Ui.BaseDialogs.PackFileTree.Utility;
 namespace Shared.Ui.BaseDialogs.PackFileTree.ContextMenu.Commands
 {
     /// <summary>Makes a file from a plugin's <see cref="NewFileTemplate"/> in the folder the menu was opened on. One
-    /// menu item for each template, under Create.</summary>
+    /// menu item for each template, under New.</summary>
     public class NewFileFromTemplateCommand(NewFileTemplate template, IPackFileService packFileService, IStandardDialogs standardDialogs,
         LocalizationManager localization, IScopedLogger scopedLogger) : IContextMenuCommand
     {

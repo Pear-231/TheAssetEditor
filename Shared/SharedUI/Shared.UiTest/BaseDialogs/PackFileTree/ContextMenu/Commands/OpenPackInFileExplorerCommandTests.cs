@@ -1,11 +1,11 @@
-using Shared.Core.Games;
-using Test.TestingUtility.TestUtility;
 using System.Diagnostics;
 using Moq;
+using Shared.Core.Games;
 using Shared.Core.PackFiles.Models;
-using Shared.Ui.BaseDialogs.PackFileTree;
 using Shared.Core.Services;
+using Shared.Ui.BaseDialogs.PackFileTree;
 using Shared.Ui.BaseDialogs.PackFileTree.ContextMenu.Commands;
+using Test.TestingUtility.TestUtility;
 
 namespace Shared.UiTest.BaseDialogs.PackFileTree.ContextMenu.Commands
 {
@@ -37,6 +37,18 @@ namespace Shared.UiTest.BaseDialogs.PackFileTree.ContextMenu.Commands
         }
 
         [Test]
+        public void ShouldAdd_ReturnsTrueForSystemFolderDirectoryNode()
+        {
+            var container = CreateContainer(PackFileContainerType.SystemFolder);
+            var root = CreateRoot(container);
+            var folderNode = CreateNodePath(root, "folder", NodeType.Directory);
+
+            var command = new OpenPackInFileExplorerCommand(_packFileService, new Mock<IStandardDialogs>().Object, new Mock<IFileSystemAccess>().Object, new LocalizationManager(), MockScopedLogger.Create());
+
+            Assert.That(command.ShouldAdd(folderNode), Is.True);
+        }
+
+        [Test]
         public void ShouldAdd_ReturnsFalseForNonSystemFolderFileNode()
         {
             var container = CreateContainer(PackFileContainerType.Normal);
@@ -46,6 +58,19 @@ namespace Shared.UiTest.BaseDialogs.PackFileTree.ContextMenu.Commands
             var command = new OpenPackInFileExplorerCommand(_packFileService, new Mock<IStandardDialogs>().Object, new Mock<IFileSystemAccess>().Object, new LocalizationManager(), MockScopedLogger.Create());
 
             Assert.That(command.ShouldAdd(fileNode), Is.False);
+        }
+
+        // The folder is inside the .pack file, so there's nothing on disk to open
+        [Test]
+        public void ShouldAdd_ReturnsFalseForNonSystemFolderDirectoryNode()
+        {
+            var container = CreateContainer(PackFileContainerType.Normal);
+            var root = CreateRoot(container);
+            var folderNode = CreateNodePath(root, "folder", NodeType.Directory);
+
+            var command = new OpenPackInFileExplorerCommand(_packFileService, new Mock<IStandardDialogs>().Object, new Mock<IFileSystemAccess>().Object, new LocalizationManager(), MockScopedLogger.Create());
+
+            Assert.That(command.ShouldAdd(folderNode), Is.False);
         }
 
         [Test]

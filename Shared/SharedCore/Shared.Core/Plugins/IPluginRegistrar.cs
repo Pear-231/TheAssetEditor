@@ -1,6 +1,6 @@
 using Microsoft.Extensions.DependencyInjection;
-using Shared.Core.Settings;
 using Shared.Core.Events;
+using Shared.Core.Settings;
 using Shared.Core.ToolCreation;
 
 namespace Shared.Core.Plugins
@@ -58,7 +58,7 @@ namespace Shared.Core.Plugins
         /// pixels shown) works best.</param>
         void AddFileIcon(string extension, string icon);
 
-        /// <summary>Adds an item to the pack tree's Create menu, on folders and packs that can be edited, that makes a
+        /// <summary>Adds an item to the pack tree's New menu, on folders and packs that can be edited, that makes a
         /// new file of this kind in that folder.</summary>
         /// <param name="languageKey">The menu item's text.</param>
         /// <param name="extension">Starts with a dot. Added to the name the user types when it's missing.</param>

@@ -8,6 +8,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Shared.Core.DevConfig;
 using Shared.Core.Plugins;
 using Shared.Core.ToolCreation;
+using Shared.Ui.BaseDialogs.PackFileTree.ContextMenu;
 
 [assembly: AssetEditorPlugin(typeof(Editors.AnimationFragmentEditor.AnimationFragmentEditorPlugin))]
 
@@ -25,7 +26,9 @@ namespace Editors.AnimationFragmentEditor
         public override void ConfigureServices(IServiceCollection services)
         {
             services.AddTransient<CreateEmptyWarhammer3AnimSetFileCommand>();
-            services.AddTransient<CreateExampleAnimationDbCommand>();
+            services.AddTransient<NewWarhammer3AnimPackCommand>();
+            services.AddTransient<NewThreeKingdomsAnimPackCommand>();
+            services.AddSingleton<IPackFileContextMenuRegistration, AnimationPackFileContextMenuRegistration>();
             services.AddTransient<ExportAnimationSlotCommand>();
             services.AddTransient<RemoveSelectedFileCommand>();
             services.AddTransient<RenameSelectedFileCommand>();
@@ -60,9 +63,6 @@ namespace Editors.AnimationFragmentEditor
                 .AddEditor<AnimationBatchExportViewModel, AnimationBatchExportView>(AnimationBatchExporterEditor, "Animation Batch Exporter")
                 .AddToToolsMenu(ToolsMenuSection.Animation);
 
-            registrar.AddMenuItem<CreateExampleAnimationDbCommand>(MainMenu.File, "MenuBar.File.NewAnimPackWh3", x => x.CreateAnimationDbWarhammer3());
-            registrar.AddMenuItem<CreateExampleAnimationDbCommand>(MainMenu.File, "MenuBar.File.NewAnimPack3K", x => x.CreateAnimationDb3k());
-
             // Dumps the animation tables as XML, which needs this plugin's converter, with the META files and .anim headers as JSON
             registrar.AddMenuItem<GenerateMetaJsonDataReportCommand>(MainMenu.Reports, "MenuBar.Reports.MetaJsons");
         }
@@ -86,6 +86,15 @@ namespace Editors.AnimationFragmentEditor
         {
             services.AddTransient<AnimationPackView>();
             services.AddTransient<AnimPackViewModel>();
+        }
+    }
+
+    public class AnimationPackFileContextMenuRegistration : IPackFileContextMenuRegistration
+    {
+        public void Register(PackFileContextMenuRegistry registry)
+        {
+            registry.RegisterPackFileContextMenuItem<NewWarhammer3AnimPackCommand>(ContextMenuType.MainApplication, path: "New", priority: 1, ContextMenuCluster.ContentTransfer);
+            registry.RegisterPackFileContextMenuItem<NewThreeKingdomsAnimPackCommand>(ContextMenuType.MainApplication, path: "New", priority: 2, ContextMenuCluster.ContentTransfer);
         }
     }
 }

@@ -66,7 +66,7 @@ namespace Editors.HelloEditor
             // The pack tree shows .hello files with this icon, built into this DLL as a Resource (see the csproj)
             registrar.AddFileIcon(".hello", "Icons/hello.png");
 
-            // The pack tree's Create menu, on folders that can be edited, gets "Hello file", which makes a .hello file
+            // The pack tree's New menu, on folders that can be edited, gets "Hello file", which makes a .hello file
             registrar.AddNewFileTemplate(NewFileLanguageKey, ".hello", () => System.Text.Encoding.UTF8.GetBytes("Hello!"), defaultName: "greeting");
         }
     }

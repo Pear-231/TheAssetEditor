@@ -11,7 +11,6 @@ using Editors.Shared.Core.ImportExport.Importing;
 using Microsoft.Extensions.DependencyInjection;
 using Shared.Core.Plugins;
 using Shared.Core.ToolCreation;
-using Shared.Ui.BaseDialogs.PackFileTree.ContextMenu;
 
 [assembly: AssetEditorPlugin(typeof(Editors.Shared.Core.SharedEditorsPlugin))]
 
@@ -50,15 +49,10 @@ namespace Editors.Shared.Core
             serviceCollection.AddTransient<ExporterCoreViewModel>();
             serviceCollection.AddTransient<IExportFileContextMenuHelper, ExportFileContextMenuHelper>();
             serviceCollection.AddTransient<DisplayExportFileToolCommand>();
-            serviceCollection.AddTransient<AdvancedExportCommand>();
 
             RegisterWindow<ImportWindow>(serviceCollection);
             serviceCollection.AddTransient<ImporterCoreViewModel>();
-            serviceCollection.AddTransient<IImportFileContextMenuHelper, ImportFileContextMenuHelper>();
             serviceCollection.AddTransient<DisplayImportFileToolCommand>();
-            serviceCollection.AddTransient<AdvancedImportCommand>();
-
-            serviceCollection.AddSingleton<IPackFileContextMenuRegistration, ImportExportPackFileContextMenuRegistration>();
         }
 
         public override void Register(IPluginRegistrar registrar)
@@ -73,15 +67,6 @@ namespace Editors.Shared.Core
 
             foreach (var extension in DefaultTextConverter.Extensions)
                 textEditor.AddExtension(extension, EditorPriority.Default);
-        }
-    }
-
-    public class ImportExportPackFileContextMenuRegistration : IPackFileContextMenuRegistration
-    {
-        public void Register(PackFileContextMenuRegistry registry)
-        {
-            registry.RegisterPackFileContextMenuItem<AdvancedExportCommand>(ContextMenuType.MainApplication, path: "Export", priority: 10, ContextMenuCluster.Export);
-            registry.RegisterPackFileContextMenuItem<AdvancedImportCommand>(ContextMenuType.MainApplication, path: "Import", priority: 20, ContextMenuCluster.FolderOperation);
         }
     }
 }

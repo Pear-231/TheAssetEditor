@@ -1,4 +1,3 @@
-using System;
 using System.IO;
 using System.Text;
 using Editors.BmdEditor.Exporting;
@@ -18,7 +17,7 @@ namespace Editors.BmdEditor.ContextMenu
         private readonly IStandardDialogs _standardDialogs = standardDialogs;
         private readonly IFileSystemAccess _fileSystemAccess = fileSystemAccess;
 
-        public string GetDisplayName(TreeNode node) => "Export as Terry project";
+        public string GetDisplayName(TreeNode node) => "Terry Project";
         public bool ShouldAdd(TreeNode node) => node.NodeType == NodeType.File && TreeNodeHelper.GetPackFile(node) != null;
         public bool IsEnabled(TreeNode node)
         {

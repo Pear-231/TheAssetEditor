@@ -1,6 +1,5 @@
 ﻿using System.IO;
 using System.Windows;
-using Microsoft.Xna.Framework.Graphics;
 using Shared.Core.PackFiles.Models;
 using Shared.Ui.Common;
 
@@ -20,9 +19,11 @@ namespace Editors.Shared.Core.ImportExport.Exporting
             DataContext = _viewModel;
         }
 
-        internal void Initialize(PackFile packFile)
+        internal void Initialize(PackFile packFile, Type? exporterType)
         {
             _viewModel.Initialize(packFile);
+            if (exporterType != null)
+                _viewModel.SelectExporter(exporterType);
         }
 
         private void ExportButton_Click(object sender, RoutedEventArgs e)

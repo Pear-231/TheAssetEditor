@@ -7,6 +7,7 @@ using Shared.Core.Services;
 
 namespace Editors.Shared.Core.ImportExport.Importing
 {
+    /// <summary>Asks for a file on disk that one importer can read, then opens the Import window for it with that importer chosen.</summary>
     public class DisplayImportFileToolCommand : IAeCommand
     {
         private readonly IEnumerable<IImporterViewModel> _importerViewModels;
@@ -14,6 +15,7 @@ namespace Editors.Shared.Core.ImportExport.Importing
         private readonly IStandardDialogs _standardDialogs;
         private IPackFileContainer _packFileContainer = null!;
         private string _packPath = string.Empty;
+        private Type _importerType = null!;
 
         public DisplayImportFileToolCommand(IAbstractFormFactory<ImportWindow> importWindowFactory, IEnumerable<IImporterViewModel> importerViewModels, IStandardDialogs standardDialogs)
         {
@@ -22,62 +24,47 @@ namespace Editors.Shared.Core.ImportExport.Importing
             _standardDialogs = standardDialogs;
         }
 
-        public void Configure(IPackFileContainer packFileContainer, string packPath)
+        public void Configure(IPackFileContainer packFileContainer, string packPath, Type importerType)
         {
             _packFileContainer = packFileContainer;
             _packPath = packPath;
+            _importerType = importerType;
         }
 
         public void Execute()
         {
-            if (!_importerViewModels.Any())
-            {
-                _standardDialogs.ShowDialogBox(NoImportersMessage, "Import");
-                return;
-            }
+            // The menu item only exists while its plugin is on, so this importer is always registered
+            var importer = _importerViewModels.First(x => x.GetType() == _importerType);
 
-            var openFileDialog = new Microsoft.Win32.OpenFileDialog { Filter = GetFileDialogFilters() };
+            var openFileDialog = new Microsoft.Win32.OpenFileDialog { Filter = GetFileDialogFilter(importer) };
             if (openFileDialog.ShowDialog() != true)
                 return;
 
             var diskFilePath = openFileDialog.FileName;
             var inputFile = new PackFile(diskFilePath, new FileSystemSource(diskFilePath));
-            if (_importerViewModels.All(x => x.CanImportFile(inputFile) == ImportSupportEnum.NotSupported))
+            if (importer.CanImportFile(inputFile) == ImportSupportEnum.NotSupported)
             {
-                _standardDialogs.ShowDialogBox(NoImporterForFileMessage(diskFilePath), "Import");
+                _standardDialogs.ShowDialogBox(UnsupportedFileMessage(importer, diskFilePath), "Import");
                 return;
             }
 
             var window = _importWindowFactory.Create();
-            window.Initialize(_packFileContainer, _packPath, diskFilePath);
+            window.Initialize(_packFileContainer, _packPath, diskFilePath, _importerType);
             window.ShowDialog();
         }
 
-        internal const string NoImportersMessage = "No importer is turned on. Importers come from plugins, such as glTF Import and Export; turn them on in Settings > Plugins.";
-
-        internal static string NoImporterForFileMessage(string diskFilePath)
+        internal static string UnsupportedFileMessage(IImporterViewModel importer, string diskFilePath)
         {
             var extension = Path.GetExtension(diskFilePath);
             var kind = string.IsNullOrEmpty(extension) ? "this file" : $"{extension} files";
-            return $"No importer for {kind} is turned on. Importers come from plugins, such as glTF Import and Export; turn them on in Settings > Plugins.";
+            return $"{importer.DisplayName} can't import {kind}. It imports {string.Join(", ", importer.InputExtensions)} files.";
         }
 
-        /// <summary>
-        /// Makes a filter string for the file dialog ("Word Documents|*.doc|Excel Worksheets|*.xls" )
-        /// Searching all importer view models for their supported file extensions
-        /// </summary>        
-        private string GetFileDialogFilters()
+        // A file dialog filter such as "Png_to_Dds (*.png;*.jpg)|*.png;*.jpg"
+        private static string GetFileDialogFilter(IImporterViewModel importer)
         {
-            var fileExtentionFilters = "";
-            foreach (var importViewModel in _importerViewModels) // generate file dialog filters, of all support file formats
-            {
-                var tempFilter = $"*{String.Join(";*", importViewModel.InputExtensions)}";
-                fileExtentionFilters += $"{importViewModel.DisplayName} ({tempFilter}) |{tempFilter}|";
-            }
-
-            fileExtentionFilters += "All files (*.*)|*.*";
-
-            return fileExtentionFilters;
+            var extensions = $"*{string.Join(";*", importer.InputExtensions)}";
+            return $"{importer.DisplayName} ({extensions})|{extensions}";
         }
     }
 }

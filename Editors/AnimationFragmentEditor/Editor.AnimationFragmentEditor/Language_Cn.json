@@ -21,8 +21,8 @@
   "AnimationPack.ContextMenu.Rename": "重命名",
   "AnimationPack.ContextMenu.Remove": "移除",
   "AnimationPack.ContextMenu.CopyFullPath": "复制完整路径",
-  "MenuBar.File.NewAnimPackWh3": "新建 AnimPack (战锤 III)",
-  "MenuBar.File.NewAnimPack3K": "新建 AnimPack (三国)",
+  "FileExplorer.ContextMenu.New.AnimPackWarhammer3": "AnimPack (战锤 III)",
+  "FileExplorer.ContextMenu.New.AnimPackThreeKingdoms": "AnimPack (三国)",
   "MenuBar.Reports.MetaJsons": "元数据 Json",
 
   "AnimPackEditor.LoseTypedText": "所选文件中有尚未应用的文本，继续将丢失这些文本。要继续吗？",

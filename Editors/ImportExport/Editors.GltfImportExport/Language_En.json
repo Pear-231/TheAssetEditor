@@ -40,5 +40,11 @@
   "RmvToGltfStaticExporter.MultiScaleProcessing": "Multi-Scale Processing",
   "RmvToGltfStaticExporter.PoissonReconstruction": "Poisson Reconstruction",
 
-  "GltfExport.SkeletonNotFound": "The skeleton {0} was not found. Are the game packs loaded, and is the right game set?\n\nExport without the skeleton and animations?"
+  "GltfExport.SkeletonNotFound": "The skeleton {0} was not found. Are the game packs loaded, and is the right game set?\n\nExport without the skeleton and animations?",
+
+  "FileExplorer.ContextMenu.Import.GltfAsRigidModelV2": "glTF as Rigid Model V2",
+
+  "FileExplorer.ContextMenu.ExportAs.Gltf": "glTF",
+
+  "FileExplorer.ContextMenu.ExportAs.GltfStaticPose": "glTF (Static Pose)"
 }

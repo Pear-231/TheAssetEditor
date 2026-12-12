@@ -19,8 +19,8 @@
   "AnimationPack.ContextMenu.Rename":  "Rename",
   "AnimationPack.ContextMenu.Remove":  "Remove",
   "AnimationPack.ContextMenu.CopyFullPath":  "Copy Full Path",
-  "MenuBar.File.NewAnimPackWh3":  "New AnimPack (Warhammer III)",
-  "MenuBar.File.NewAnimPack3K":  "New AnimPack (Three Kingdoms)",
+  "FileExplorer.ContextMenu.New.AnimPackWarhammer3":  "AnimPack (Warhammer III)",
+  "FileExplorer.ContextMenu.New.AnimPackThreeKingdoms":  "AnimPack (Three Kingdoms)",
   "MenuBar.Reports.MetaJsons":  "Meta Jsons",
 
   "AnimPackEditor.LoseTypedText": "The selected file has text that is not applied, and it will be lost. Continue?",

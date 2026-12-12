@@ -21,7 +21,7 @@ namespace Shared.Ui.BaseDialogs.PackFileTree.ContextMenu.Commands
         }
 
         public string GetDisplayName(TreeNode node) => _localization.Get("PackFileTree.ContextMenu.CopyFullPath");
-        public bool ShouldAdd(TreeNode node) => node.NodeType == NodeType.File;
+        public bool ShouldAdd(TreeNode node) => node.NodeType is NodeType.File or NodeType.Directory;
         public bool IsEnabled(TreeNode node) => true;
 
         private TreeNode _node = null!;

@@ -3,11 +3,10 @@ using Microsoft.Extensions.DependencyInjection;
 using Shared.Core.Games;
 using Shared.Core.Services;
 using Shared.Core.ToolCreation;
-using Test.TestingUtility.Shared;
 
 namespace E2EVerification
 {
-    // The Reports menu and File > New AnimPack come from the plugins' menu registrations, in the order the plugins load:
+    // The Reports menu comes from the plugins' menu registrations, in the order the plugins load:
     // the Animation Pack Editor's META JSON report, the audio library's dialogue event reports, then Game File Reports'.
     public class MainMenuItemsTests
     {
@@ -29,7 +28,8 @@ namespace E2EVerification
             }));
 
             var file = menuBar.GetPluginMenuItems(MainMenu.File).Select(x => x.Header);
-            Assert.That(file, Is.EqualTo(new[] { localization.Get("MenuBar.File.NewAnimPackWh3"), localization.Get("MenuBar.File.NewAnimPack3K") }));
+            // New AnimPack moved to the File Explorer's New submenu, so no plugin adds to the File menu
+            Assert.That(file, Is.Empty);
             Assert.That(menuBar.GetPluginOnlyMenus(), Is.Empty);
         }
 

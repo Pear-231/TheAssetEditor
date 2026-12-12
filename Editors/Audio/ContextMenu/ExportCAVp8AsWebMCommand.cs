@@ -1,11 +1,9 @@
-﻿using System;
-using System.IO;
+﻿using System.IO;
 using Editors.Audio.Shared.GameInformation.Warhammer3;
 using Editors.Audio.Shared.Storage;
 using Editors.Audio.Shared.Utilities;
 using Shared.Core.Misc;
 using Shared.Core.PackFiles;
-using Shared.Core.PackFiles.Models;
 using Shared.Core.Services;
 using Shared.Ui.BaseDialogs.PackFileTree;
 using Shared.Ui.BaseDialogs.PackFileTree.ContextMenu.Commands;
@@ -26,7 +24,7 @@ namespace Editors.Audio.ContextMenu
         private readonly IAudioRepository _audioRepository = audioRepository;
         private readonly IMovieAudioResolver _movieAudioResolver = movieAudioResolver;
 
-        public string GetDisplayName(TreeNode node) => "Export as WebM";
+        public string GetDisplayName(TreeNode node) => "WebM";
         public bool ShouldAdd(TreeNode node) => node.NodeType == NodeType.File && TreeNodeHelper.GetPackFile(node) != null;
         public bool IsEnabled(TreeNode node)
         {

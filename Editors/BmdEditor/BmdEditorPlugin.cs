@@ -1,20 +1,14 @@
 ﻿using Editors.BmdEditor.ContextMenu;
 using Editors.BmdEditor.Elements;
+using Editors.BmdEditor.Services;
 using Editors.BmdEditor.ViewModels;
 using Editors.BmdEditor.Views;
-using Editors.BmdEditor.Services;
+using GameWorld.Core.Components.Selection;
 using Microsoft.Extensions.DependencyInjection;
 using Shared.Core.DevConfig;
-using Shared.Core.ToolCreation;
-using Shared.Core.Services;
-using Shared.Core.Events;
 using Shared.Core.Plugins;
+using Shared.Core.ToolCreation;
 using Shared.GameFormats.Bmd;
-using GameWorld.Core.Components.Rendering;
-using GameWorld.Core.Rendering.Materials;
-using GameWorld.Core.Rendering.Geometry;
-using GameWorld.Core.WpfWindow;
-using GameWorld.Core.Components.Selection;
 using Shared.Ui.BaseDialogs.PackFileTree.ContextMenu;
 
 [assembly: AssetEditorPlugin(typeof(Editors.BmdEditor.BmdEditorPlugin))]
@@ -64,7 +58,7 @@ namespace Editors.BmdEditor
     {
         public void Register(PackFileContextMenuRegistry registry)
         {
-            registry.RegisterPackFileContextMenuItem<ExportBmdAsTerryProjectCommand>(ContextMenuType.MainApplication, path: "Export", priority: 40, ContextMenuCluster.Export);
+            registry.RegisterPackFileContextMenuItem<ExportBmdAsTerryProjectCommand>(ContextMenuType.MainApplication, path: "Export as", priority: 28, ContextMenuCluster.ContentTransfer);
         }
     }
 }

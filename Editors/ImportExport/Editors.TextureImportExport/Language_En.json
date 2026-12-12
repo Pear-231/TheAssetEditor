@@ -5,5 +5,9 @@
   "PngToDdsImporter.Tooltips.ConvertFromBlender": "For a material map or normal map exported with Dds_to_MaterialPng or Dds_to_NormalPng, or made in Blender: converts it back to the game's layout. Turn it off for an image already in the game's layout.",
   "PngToDdsImporter.OverwriteExisting": "Overwrite existing file",
   "PngToDdsImporter.Tooltips.OverwriteExisting": "Replace the .dds if it already exists in the pack. When off, the import stops and writes nothing if it exists.",
-  "DdsToMaterialPng.SwapMaterialRoughness": "Swap Material/Roughness (Blender)"
+  "DdsToMaterialPng.SwapMaterialRoughness": "Swap Material/Roughness (Blender)",
+  "FileExplorer.ContextMenu.Import.PngAsDds": "PNG as DDS",
+  "FileExplorer.ContextMenu.ExportAs.Png": "PNG",
+  "FileExplorer.ContextMenu.ExportAs.MaterialPng": "Material PNG",
+  "FileExplorer.ContextMenu.ExportAs.NormalPng": "Normal PNG"
 }
