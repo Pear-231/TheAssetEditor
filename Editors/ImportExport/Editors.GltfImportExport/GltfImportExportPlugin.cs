@@ -1,12 +1,15 @@
+using Editors.GltfImportExport.Exporting;
 using Editors.GltfImportExport.Exporting.Exporters.RmvToGltf;
 using Editors.GltfImportExport.Exporting.Exporters.RmvToGltf.Helpers;
 using Editors.GltfImportExport.Exporting.Presentation.RmvToGltf;
+using Editors.GltfImportExport.Importing;
 using Editors.GltfImportExport.Importing.Importers.GltfToRmv;
 using Editors.GltfImportExport.Importing.Importers.GltfToRmv.Helper;
 using Editors.GltfImportExport.Importing.Presentation.RmvToGltf;
 using Microsoft.Extensions.DependencyInjection;
 using Shared.Core.DevConfig;
 using Shared.Core.Plugins;
+using Shared.Ui.BaseDialogs.PackFileTree.ContextMenu;
 
 [assembly: AssetEditorPlugin(typeof(Editors.GltfImportExport.GltfImportExportPlugin))]
 
@@ -21,7 +24,9 @@ namespace Editors.GltfImportExport
         {
             // Exporters
             services.AddTransient<IExporterViewModel, RmvToGltfExporterViewModel>();
+            services.AddTransient<ExportRigidModelV2AsGltfCommand>();
             services.AddTransient<IExporterViewModel, RmvToGltfStaticExporterViewModel>();
+            services.AddTransient<ExportRigidModelV2AsGltfStaticPoseCommand>();
             services.AddTransient<RmvToGltfExporter>();
             services.AddTransient<IRmvToGltfExporter>(x => x.GetRequiredService<RmvToGltfExporter>());
             services.AddTransient<RmvToGltfStaticExporter>();
@@ -36,11 +41,23 @@ namespace Editors.GltfImportExport
 
             // Importers
             services.AddTransient<IImporterViewModel, RmvToGltfImporterViewModel>();
+            services.AddTransient<ImportGltfAsRigidModelV2Command>();
+            services.AddSingleton<IPackFileContextMenuRegistration, GltfImportExportPackFileContextMenuRegistration>();
             services.AddTransient<GltfImporter>();
             services.AddTransient<RmvMaterialBuilder>();
             services.AddTransient<IGltfSceneLoader, GltfSceneLoader>();
 
             RegisterAllAsInterface<IDeveloperConfiguration>(services, ServiceLifetime.Transient);
+        }
+    }
+
+    public class GltfImportExportPackFileContextMenuRegistration : IPackFileContextMenuRegistration
+    {
+        public void Register(PackFileContextMenuRegistry registry)
+        {
+            registry.RegisterPackFileContextMenuItem<ImportGltfAsRigidModelV2Command>(ContextMenuType.MainApplication, path: "Import", priority: 13, ContextMenuCluster.ContentTransfer);
+            registry.RegisterPackFileContextMenuItem<ExportRigidModelV2AsGltfCommand>(ContextMenuType.MainApplication, path: "Export as", priority: 24, ContextMenuCluster.ContentTransfer);
+            registry.RegisterPackFileContextMenuItem<ExportRigidModelV2AsGltfStaticPoseCommand>(ContextMenuType.MainApplication, path: "Export as", priority: 25, ContextMenuCluster.ContentTransfer);
         }
     }
 }

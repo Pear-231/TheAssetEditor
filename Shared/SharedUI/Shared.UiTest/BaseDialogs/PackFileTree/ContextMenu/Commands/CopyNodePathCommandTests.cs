@@ -1,9 +1,8 @@
-using Test.TestingUtility.TestUtility;
 using Shared.Core.Services;
-using System.Threading;
 using Shared.Ui.BaseDialogs.PackFileTree;
 using Shared.Ui.BaseDialogs.PackFileTree.ContextMenu.Commands;
 using Shared.Ui.BaseDialogs.PackFileTree.Utility;
+using Test.TestingUtility.TestUtility;
 
 namespace Shared.UiTest.BaseDialogs.PackFileTree.ContextMenu.Commands
 {
@@ -48,6 +47,36 @@ namespace Shared.UiTest.BaseDialogs.PackFileTree.ContextMenu.Commands
             command.Execute();
 
             Assert.That(copied, Is.EqualTo("folder\\file.txt"));
+        }
+
+        [Test]
+        public void ShouldAdd_ReturnsTrueForFolderAndFalseForRoot()
+        {
+            var container = AddPackFiles(false, "modfile", "c:\\mymod.pack", ["folder\\file.txt"]);
+            var viewModel = PackFileBrowser();
+            var folder = TreeNodeHelper.FindNode(viewModel, container, "folder");
+            var root = viewModel.Files.First(x => (x as RootTreeNode)!.Owner == container);
+
+            var command = new CopyNodePathCommand(new LocalizationManager(), MockScopedLogger.Create());
+
+            Assert.That(command.ShouldAdd(folder), Is.True);
+            Assert.That(command.ShouldAdd(root), Is.False);
+        }
+
+        [Test]
+        public void Execute_Folder_CopiesFolderPathToClipboard()
+        {
+            var container = AddPackFiles(false, "modfile", "c:\\mymod.pack", ["folder\\sub\\file.txt"]);
+            var viewModel = PackFileBrowser();
+            var folder = TreeNodeHelper.FindNode(viewModel, container, "folder\\sub");
+
+            string? copied = null;
+            var command = new CopyNodePathCommand(new LocalizationManager(), MockScopedLogger.Create(), text => copied = text);
+            command.Configure(folder);
+
+            command.Execute();
+
+            Assert.That(copied, Is.EqualTo("folder\\sub"));
         }
     }
 }

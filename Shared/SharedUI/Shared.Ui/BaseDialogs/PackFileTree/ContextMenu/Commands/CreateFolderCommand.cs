@@ -9,7 +9,7 @@ namespace Shared.Ui.BaseDialogs.PackFileTree.ContextMenu.Commands
     {
         private readonly ILogger _logger = scopedLogger.ForContext<CreateFolderCommand>();
 
-        public string GetDisplayName(TreeNode node) => localization.Get("PackFileTree.ContextMenu.CreateFolder");
+        public string GetDisplayName(TreeNode node) => localization.Get("FileExplorer.ContextMenu.New.Folder");
         public bool ShouldAdd(TreeNode node)
         {
             var container = TreeNodeHelper.GetPackFileContainer(node);

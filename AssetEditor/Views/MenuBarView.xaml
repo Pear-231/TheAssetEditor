@@ -86,7 +86,7 @@
                 <Separator Visibility="{Binding MenuBar.IsDirectPackEditingDisabled, Converter={StaticResource BoolToVisibility}}"/>
                 <MenuItem Header="{loc:Loc MenuBar.File.SaveActivePack}" Command="{Binding MenuBar.SaveActivePackCommand}"
                           Visibility="{Binding MenuBar.IsDirectPackEditingDisabled, Converter={StaticResource BoolToVisibility}}"/>
-                <!-- Plugins' File items (such as New AnimPack) go after this, each group followed by a rule -->
+                <!-- Plugins' File items go after this, each group followed by a rule -->
                 <Separator x:Name="FileMenuPluginItems"/>
                 <MenuItem Header="{loc:Loc MenuBar.File.Settings}" Command="{Binding MenuBar.OpenSettingsWindowCommand}"/>
 

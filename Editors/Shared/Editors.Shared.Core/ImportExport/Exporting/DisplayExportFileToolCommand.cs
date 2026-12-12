@@ -8,21 +8,24 @@ namespace Editors.Shared.Core.ImportExport.Exporting
     {
         private readonly IAbstractFormFactory<ExportWindow> _exportWindowFactory;
         private PackFile _packFile = null!;
+        private Type? _exporterType;
 
         public DisplayExportFileToolCommand(IAbstractFormFactory<ExportWindow> exportWindowFactory)
         {
             _exportWindowFactory = exportWindowFactory;
         }
 
-        public void Configure(PackFile packFile)
+        /// <summary>The exporter to choose, when the user picked one from the Export as menu.</summary>
+        public void Configure(PackFile packFile, Type? exporterType = null)
         {
             _packFile = packFile;
+            _exporterType = exporterType;
         }
 
         public void Execute()
         {
             var window = _exportWindowFactory.Create();
-            window.Initialize(_packFile);
+            window.Initialize(_packFile, _exporterType);
             window.ShowDialog();
         }
     }

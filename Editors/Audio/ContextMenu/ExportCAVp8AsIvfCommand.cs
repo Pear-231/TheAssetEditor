@@ -1,8 +1,6 @@
-﻿using System;
-using System.IO;
+﻿using System.IO;
 using Editors.Audio.Shared.Utilities;
 using Shared.Core.Misc;
-using Shared.Core.PackFiles.Models;
 using Shared.Core.Services;
 using Shared.Ui.BaseDialogs.PackFileTree;
 using Shared.Ui.BaseDialogs.PackFileTree.ContextMenu.Commands;
@@ -15,7 +13,7 @@ namespace Editors.Audio.ContextMenu
         private readonly IStandardDialogs _standardDialogs = standardDialogs;
         private readonly IFileSystemAccess _fileSystemAccess = fileSystemAccess;
 
-        public string GetDisplayName(TreeNode node) => "Export as IVF";
+        public string GetDisplayName(TreeNode node) => "IVF";
         public bool ShouldAdd(TreeNode node) => node.NodeType == NodeType.File && TreeNodeHelper.GetPackFile(node) != null;
         public bool IsEnabled(TreeNode node)
         {

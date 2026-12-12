@@ -68,6 +68,12 @@ namespace Editors.Shared.Core.ImportExport.Importing
                 SelectedImporter = PossibleImporters.First();
         }
 
+        /// <summary>Chooses the importer the user picked from the Import menu, when it can read the file.</summary>
+        public void SelectImporter(Type importerType)
+        {
+            SelectedImporter = PossibleImporters.FirstOrDefault(x => x.GetType() == importerType) ?? SelectedImporter;
+        }
+
         /// <summary>
         /// Runs the selected importer on a background thread. Returns null when the user cancelled.
         /// </summary>

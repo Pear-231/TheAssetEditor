@@ -173,6 +173,29 @@ public class GltfToRmvImporterViewModelTests
     }
 
     [Test]
+    public void SelectImporter_ChoosesTheImporterPickedFromTheMenu()
+    {
+        var picked = new TestImporter(ImportResult.Success([]));
+        var other = new CancellationAwareImporter();
+        var viewModel = new ImporterCoreViewModel([picked, other], new ApplicationSettingsService(Game.Warhammer3));
+        var inputPath = Path.Combine(Path.GetTempPath(), $"{Guid.NewGuid():N}.glb");
+        try
+        {
+            File.WriteAllBytes(inputPath, []);
+            viewModel.Initialize(PackFileServiceTestHelper.CreatePackFile("test"), "models", inputPath);
+            Assert.That(viewModel.SelectedImporter, Is.SameAs(other), "the last high-priority importer is chosen by default");
+
+            viewModel.SelectImporter(typeof(TestImporter));
+
+            Assert.That(viewModel.SelectedImporter, Is.SameAs(picked));
+        }
+        finally
+        {
+            File.Delete(inputPath);
+        }
+    }
+
+    [Test]
     public async Task ImportAsync_CancelCommandStopsCancellationAwareImporter()
     {
         var importer = new CancellationAwareImporter();

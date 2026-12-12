@@ -1,8 +1,8 @@
 ﻿using System.ComponentModel;
 using System.Windows;
+using Editors.Shared.Core.ImportExport.Exporting;
 using Shared.Core.PackFiles.Models;
 using Shared.Core.Services;
-using Editors.Shared.Core.ImportExport.Exporting;
 
 namespace Editors.Shared.Core.ImportExport.Importing
 {
@@ -19,9 +19,10 @@ namespace Editors.Shared.Core.ImportExport.Importing
             DataContext = _viewModel;
         }
 
-        internal void Initialize(IPackFileContainer packFileContainer, string packPath, string diskFile)
+        internal void Initialize(IPackFileContainer packFileContainer, string packPath, string diskFile, Type importerType)
         {
             _viewModel.Initialize(packFileContainer, packPath, diskFile);
+            _viewModel.SelectImporter(importerType);
         }
 
         private async void ImportButton_Click(object sender, RoutedEventArgs e)

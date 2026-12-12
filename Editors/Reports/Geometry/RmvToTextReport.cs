@@ -14,7 +14,7 @@ namespace Editors.Reports.Geometry
 {
     public class RmvToTextCommand(RmvToTextReport report) : IContextMenuCommand
     {
-        public string GetDisplayName(TreeNode node) => "Generate Rmv to Text";
+        public string GetDisplayName(TreeNode node) => "Rigid Model V2 to Text";
 
         public bool ShouldAdd(TreeNode node) => IsEnabled(node);
 

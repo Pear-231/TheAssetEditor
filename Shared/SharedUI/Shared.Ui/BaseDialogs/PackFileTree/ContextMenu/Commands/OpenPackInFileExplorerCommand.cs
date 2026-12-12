@@ -12,16 +12,14 @@ namespace Shared.Ui.BaseDialogs.PackFileTree.ContextMenu.Commands
         private readonly ILogger _logger = scopedLogger.ForContext<OpenPackInFileExplorerCommand>();
 
         public string GetDisplayName(TreeNode node) => localization.Get("PackFileTree.ContextMenu.OpenInFileExplorer");
+        // A project's folders and files are on disk; a pack's are inside its .pack file, so only its root opens anything
         public bool ShouldAdd(TreeNode node)
         {
             var container = TreeNodeHelper.GetPackFileContainer(node);
             if (container is not { IsReadOnly: false })
                 return false;
 
-            if (node.NodeType != NodeType.File)
-                return true;
-
-            return container.ContainerType == PackFileContainerType.SystemFolder;
+            return node.NodeType == NodeType.Root || container.ContainerType == PackFileContainerType.SystemFolder;
         }
 
         public bool IsEnabled(TreeNode node) => true;
