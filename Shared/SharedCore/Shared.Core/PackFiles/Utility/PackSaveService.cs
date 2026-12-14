@@ -28,7 +28,27 @@ namespace Shared.Core.PackFiles.Utility
 
         public void SaveActivePack() => SaveActive(_packFileService.GetActivePack(), "pack");
 
-        public void SaveActiveProject() => SaveActive(_packFileService.GetActiveProject(), "project");
+        public void BuildActiveProjectPack() => SaveActive(_packFileService.GetActiveProject(), "project");
+
+        public void BuildAllProjectPacks()
+        {
+            foreach (var project in GetProjectsToBuild())
+                Save(project);
+        }
+
+        public void SaveAllPacks()
+        {
+            foreach (var pack in GetPacksToSave())
+                Save(pack);
+        }
+
+        public List<IPackFileContainer> GetProjectsToBuild() => GetWritableContainers(PackFileContainerType.SystemFolder).ToList();
+
+        public List<IPackFileContainer> GetPacksToSave() => GetWritableContainers(PackFileContainerType.Normal).Where(_packFileService.HasUnsavedChanges).ToList();
+
+        private IEnumerable<IPackFileContainer> GetWritableContainers(PackFileContainerType containerType) => _packFileService
+            .GetAllPackfileContainers()
+            .Where(x => x.ContainerType == containerType && x.IsReadOnly == false && x.IsCaPackFile == false);
 
         private void SaveActive(IPackFileContainer? container, string containerKind)
         {

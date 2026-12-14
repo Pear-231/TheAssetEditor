@@ -46,7 +46,6 @@ namespace Shared.CoreTest.PackFiles
         [Test]
         public void AddContainer_ReadOnlyPackWithActivationRequested_StaysInactive()
         {
-            // Recent Packs reopens every entry with setToActive, including read-only reference packs
             var pfs = CreateServiceWithCaPack();
             var activePack = PackFileServiceTestHelper.CreatePackFile("Active", "active.pack");
             pfs.AddContainer(activePack, true);

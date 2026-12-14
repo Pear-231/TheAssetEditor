@@ -11,7 +11,6 @@ using Shared.Core.DependencyInjection;
 using Shared.Core.DevConfig;
 using Shared.Core.ErrorHandling.Exceptions;
 using Shared.Core.Plugins;
-using Shared.Core.ToolCreation;
 
 namespace AssetEditor
 {
@@ -23,11 +22,10 @@ namespace AssetEditor
             serviceCollection.AddScoped<MainViewModel>();
 
             serviceCollection.AddTransient<CreateNewProjectCommand>();
-            serviceCollection.AddTransient<OpenPackForEditingCommand>();
+            serviceCollection.AddTransient<OpenPackCommand>();
             serviceCollection.AddTransient<CreateNewPackCommand>();
             serviceCollection.AddTransient<OpenGamePackCommand>();
             serviceCollection.AddTransient<ImportPackAsAsProjectCommand>();
-            serviceCollection.AddTransient<ImportReferencePackCommand>();
             serviceCollection.AddTransient<OpenProjectCommand>();
             serviceCollection.AddTransient<OpenSettingsDialogCommand>();
             serviceCollection.AddTransient<OpenAboutWindowCommand>();

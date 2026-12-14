@@ -118,7 +118,7 @@ namespace E2EVerification
 
             Assert.That(Menu(Root(project)), Is.EqualTo(new[]
             {
-                "Save", "Save As", "Set as Active Project", "Change Output Location", "Close", "-",
+                "Build Pack", "Build Pack To", "Set as Active Project", "Change Output Location", "Close", "-",
                 NewOnRoot, ImportAll, "Export", "-",
                 "Copy to Active Pack", "-",
                 "Open in Windows File Explorer", "-",
@@ -134,7 +134,7 @@ namespace E2EVerification
 
             Assert.That(Menu(Root(project)), Is.EqualTo(new[]
             {
-                "Save", "Save As", "Change Output Location", "Close", "-",
+                "Build Pack", "Build Pack To", "Change Output Location", "Close", "-",
                 NewOnRoot, ImportAll, "Export", "-",
                 "Open in Windows File Explorer", "-",
                 "Expand All", "Collapse All",
@@ -150,7 +150,7 @@ namespace E2EVerification
 
             Assert.That(Menu(Root(project)), Is.EqualTo(new[]
             {
-                "Save", "Save As", "Set as Active Project", "Change Output Location", "Close", "-",
+                "Build Pack", "Build Pack To", "Set as Active Project", "Change Output Location", "Close", "-",
                 NewOnRoot, ImportAll, "Export", "-",
                 "Open in Windows File Explorer", "-",
                 "Expand All", "Collapse All",
@@ -498,7 +498,7 @@ namespace E2EVerification
             return project;
         }
 
-        // A .pack file holding folder\sub\file.txt, opened as Open Pack (writable) or Open Reference Pack (read-only) opens it
+        // A .pack file holding folder\sub\file.txt, opened writable or read-only as Open Pack opens it
         IPackFileContainer OpenPackFromDisk(string name, bool isReadOnly) => OpenPackFromDisk(name, isReadOnly, false, []);
 
         // A .pack file opened read-only as one of the game's own packs, as AE loads the game's data

@@ -15,7 +15,7 @@ using Test.TestingUtility.TestUtility;
 namespace Shared.UiTest.BaseDialogs.PackFileTree.ContextMenu.Commands
 {
     [TestFixture]
-    internal class SavePackFileContainerCommandTests : ContextMenuCommandTestBase
+    internal class SaveContainerCommandTests : ContextMenuCommandTestBase
     {
         [Test]
         public void ShouldAdd_ReturnsTrueForRoot()
@@ -27,6 +27,25 @@ namespace Shared.UiTest.BaseDialogs.PackFileTree.ContextMenu.Commands
             var command = Create(_packFileService, new Mock<IStandardDialogs>().Object, PackFileServiceTestHelper.CreateSettings());
 
             Assert.That(command.ShouldAdd(root), Is.True);
+        }
+
+        [Test]
+        public void Save_IsOnlyForPacks_AndBuildPack_OnlyForProjects()
+        {
+            var (_, packRoot) = DirectPack(@"c:\mymod.pack");
+            var (_, projectRoot) = Project(@"c:\mods", @"c:\mods\project.pack");
+            var dialogs = new Mock<IStandardDialogs>().Object;
+            var service = CreateService(new Mock<IPackFileService>().Object, dialogs, PackFileServiceTestHelper.CreateSettings());
+            var save = new SavePackCommand(service, dialogs, new LocalizationManager(), MockScopedLogger.Create());
+            var buildPack = new BuildPackCommand(service, dialogs, new LocalizationManager(), MockScopedLogger.Create());
+
+            Assert.Multiple(() =>
+            {
+                Assert.That(save.ShouldAdd(packRoot), Is.True);
+                Assert.That(save.ShouldAdd(projectRoot), Is.False);
+                Assert.That(buildPack.ShouldAdd(projectRoot), Is.True);
+                Assert.That(buildPack.ShouldAdd(packRoot), Is.False);
+            });
         }
 
         [Test]
@@ -85,20 +104,20 @@ namespace Shared.UiTest.BaseDialogs.PackFileTree.ContextMenu.Commands
         }
 
         [Test]
-        public void SaveActiveProject_NoActiveProject_ShowsError()
+        public void BuildActiveProjectPack_NoActiveProject_ShowsError()
         {
             var packFileService = new Mock<IPackFileService>();
             var dialogs = new Mock<IStandardDialogs>();
             var service = CreateService(packFileService.Object, dialogs.Object, PackFileServiceTestHelper.CreateSettings());
 
-            service.SaveActiveProject();
+            service.BuildActiveProjectPack();
 
             dialogs.Verify(x => x.ShowDialogBox("No active project selected.", "Error"), Times.Once);
             packFileService.Verify(x => x.SavePackContainer(It.IsAny<IPackFileContainer>(), It.IsAny<string>(), It.IsAny<bool>()), Times.Never);
         }
 
         [Test]
-        public void SaveActiveProject_WithActiveProject_SavesToOutputLocation()
+        public void BuildActiveProjectPack_WithActiveProject_WritesToOutputLocation()
         {
             var outputDir = CreateOutputFolder();
             try
@@ -111,7 +130,7 @@ namespace Shared.UiTest.BaseDialogs.PackFileTree.ContextMenu.Commands
                 packFileService.Setup(x => x.GetActiveProject()).Returns(container.Object);
                 var service = CreateService(packFileService.Object, dialogs.Object, CreateSettings(true, true));
 
-                service.SaveActiveProject();
+                service.BuildActiveProjectPack();
 
                 packFileService.Verify(x => x.SavePackContainer(container.Object, outputPath, false), Times.Once);
             }
@@ -122,7 +141,7 @@ namespace Shared.UiTest.BaseDialogs.PackFileTree.ContextMenu.Commands
         }
 
         [Test]
-        public void Execute_Project_SavesToOutputLocation()
+        public void BuildPack_Project_WritesToOutputLocation()
         {
             var outputDir = CreateOutputFolder();
             try
@@ -133,7 +152,7 @@ namespace Shared.UiTest.BaseDialogs.PackFileTree.ContextMenu.Commands
                 dialogs.Setup(x => x.ShowWaitCursor()).Returns(new Mock<IWaitCursor>().Object);
                 var packFileService = new Mock<IPackFileService>();
 
-                var command = Create(packFileService.Object, dialogs.Object, CreateSettings(true, true));
+                var command = new BuildPackCommand(CreateService(packFileService.Object, dialogs.Object, CreateSettings(true, true)), dialogs.Object, new LocalizationManager(), MockScopedLogger.Create());
                 command.Configure(root);
 
                 command.Execute();
@@ -146,9 +165,92 @@ namespace Shared.UiTest.BaseDialogs.PackFileTree.ContextMenu.Commands
             }
         }
 
+        [Test]
+        public void BuildAllProjectPacks_WritesEveryWritableProjectToItsOutputLocation()
+        {
+            var outputDir = CreateOutputFolder();
+            try
+            {
+                var (first, _) = Project(outputDir, Path.Combine(outputDir, "first.pack"));
+                var (second, _) = Project(outputDir, Path.Combine(outputDir, "second.pack"));
+                var (readOnly, _) = Project(outputDir, Path.Combine(outputDir, "readonly.pack"));
+                readOnly.Object.IsReadOnly = true;
+                var (pack, _) = DirectPack(Path.Combine(outputDir, "mymod.pack"));
+                var packFileService = new Mock<IPackFileService>();
+                packFileService.Setup(x => x.GetAllPackfileContainers()).Returns([first.Object, pack.Object, readOnly.Object, second.Object]);
+                packFileService.Setup(x => x.HasUnsavedChanges(pack.Object)).Returns(true);
+                var service = CreateService(packFileService.Object, new Mock<IStandardDialogs>().Object, CreateSettings(true, false));
+
+                service.BuildAllProjectPacks();
+
+                packFileService.Verify(x => x.SavePackContainer(first.Object, Path.Combine(outputDir, "first.pack"), false), Times.Once);
+                packFileService.Verify(x => x.SavePackContainer(second.Object, Path.Combine(outputDir, "second.pack"), false), Times.Once);
+                packFileService.Verify(x => x.SavePackContainer(readOnly.Object, It.IsAny<string>(), It.IsAny<bool>()), Times.Never);
+                packFileService.Verify(x => x.SavePackContainer(pack.Object, It.IsAny<string>(), It.IsAny<bool>()), Times.Never);
+            }
+            finally
+            {
+                Directory.Delete(outputDir, true);
+            }
+        }
+
+        [Test]
+        public void SaveAllPacks_SavesEveryWritablePackWithUnsavedChanges()
+        {
+            var outputDir = CreateOutputFolder();
+            try
+            {
+                var (changed, _) = DirectPack(Path.Combine(outputDir, "changed.pack"));
+                var (unchanged, _) = DirectPack(Path.Combine(outputDir, "unchanged.pack"));
+                var (readOnly, _) = DirectPack(Path.Combine(outputDir, "readonly.pack"));
+                readOnly.Object.IsReadOnly = true;
+                var (project, _) = Project(outputDir, Path.Combine(outputDir, "project.pack"));
+                var packFileService = new Mock<IPackFileService>();
+                packFileService.Setup(x => x.GetAllPackfileContainers()).Returns([changed.Object, unchanged.Object, readOnly.Object, project.Object]);
+                packFileService.Setup(x => x.HasUnsavedChanges(changed.Object)).Returns(true);
+                packFileService.Setup(x => x.HasUnsavedChanges(readOnly.Object)).Returns(true);
+                packFileService.Setup(x => x.HasUnsavedChanges(project.Object)).Returns(true);
+                var service = CreateService(packFileService.Object, new Mock<IStandardDialogs>().Object, CreateSettings(true, false));
+
+                service.SaveAllPacks();
+
+                packFileService.Verify(x => x.SavePackContainer(changed.Object, Path.Combine(outputDir, "changed.pack"), false), Times.Once);
+                packFileService.Verify(x => x.SavePackContainer(It.IsAny<IPackFileContainer>(), It.IsAny<string>(), It.IsAny<bool>()), Times.Once);
+            }
+            finally
+            {
+                Directory.Delete(outputDir, true);
+            }
+        }
+
+        [Test]
+        public void SaveAllPacks_NeverSavedPack_AsksWhereToSaveIt()
+        {
+            var outputDir = CreateOutputFolder();
+            try
+            {
+                var (pack, _) = DirectPack(null);
+                var packFileService = new Mock<IPackFileService>();
+                packFileService.Setup(x => x.GetAllPackfileContainers()).Returns([pack.Object]);
+                packFileService.Setup(x => x.HasUnsavedChanges(pack.Object)).Returns(true);
+                var dialogs = new Mock<IStandardDialogs>();
+                var chosenPath = Path.Combine(outputDir, "chosen.pack");
+                dialogs.Setup(x => x.ShowSystemSaveFileDialog("mymod", It.IsAny<string>(), It.IsAny<string>())).Returns(new SystemSaveFileDialogResult(true, chosenPath));
+                var service = CreateService(packFileService.Object, dialogs.Object, CreateSettings(true, false));
+
+                service.SaveAllPacks();
+
+                packFileService.Verify(x => x.SavePackContainer(pack.Object, chosenPath, false), Times.Once);
+            }
+            finally
+            {
+                Directory.Delete(outputDir, true);
+            }
+        }
+
         private static string CreateOutputFolder()
         {
-            var outputDir = Path.Combine(Path.GetTempPath(), "SavePackFileContainerCommandTests_" + Guid.NewGuid().ToString("N"));
+            var outputDir = Path.Combine(Path.GetTempPath(), "SaveContainerCommandTests_" + Guid.NewGuid().ToString("N"));
             Directory.CreateDirectory(outputDir);
             return outputDir;
         }
@@ -164,7 +266,7 @@ namespace Shared.UiTest.BaseDialogs.PackFileTree.ContextMenu.Commands
             return (container, new RootTreeNode("project", container.Object));
         }
 
-        private static (Mock<IPackFileContainer> Container, RootTreeNode Root) DirectPack(string packPath)
+        private static (Mock<IPackFileContainer> Container, RootTreeNode Root) DirectPack(string? packPath)
         {
             var container = new Mock<IPackFileContainer>();
             container.SetupGet(x => x.Name).Returns("mymod");
@@ -178,7 +280,7 @@ namespace Shared.UiTest.BaseDialogs.PackFileTree.ContextMenu.Commands
         private static PackSaveService CreateService(IPackFileService packFileService, IStandardDialogs dialogs, ApplicationSettingsService settings) =>
             new(packFileService, dialogs, settings, new LocalizationManager(), MockScopedLogger.Create());
 
-        private static SavePackFileContainerCommand Create(IPackFileService packFileService, IStandardDialogs dialogs, ApplicationSettingsService settings) =>
+        private static SavePackCommand Create(IPackFileService packFileService, IStandardDialogs dialogs, ApplicationSettingsService settings) =>
             new(CreateService(packFileService, dialogs, settings), dialogs, new LocalizationManager(), MockScopedLogger.Create());
 
         private static ApplicationSettingsService CreateSettings(bool enableDirectPackEditing, bool backupPacksOnFirstSave)

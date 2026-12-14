@@ -1,4 +1,5 @@
 using Moq;
+using Shared.Core.Games;
 using Shared.Core.PackFiles;
 using Shared.Core.PackFiles.Models;
 using Shared.Core.Services;
@@ -10,7 +11,7 @@ using Test.TestingUtility.TestUtility;
 namespace Shared.UiTest.BaseDialogs.PackFileTree.ContextMenu.Commands
 {
     [TestFixture]
-    internal class SaveAsPackFileContainerCommandTests : ContextMenuCommandTestBase
+    internal class SaveContainerAsCommandTests : ContextMenuCommandTestBase
     {
         [Test]
         public void ShouldAdd_ReturnsTrueForRoot()
@@ -19,7 +20,7 @@ namespace Shared.UiTest.BaseDialogs.PackFileTree.ContextMenu.Commands
             var viewModel = PackFileBrowser();
             var root = viewModel.Files.First();
 
-            var command = new SaveAsPackFileContainerCommand(_packFileService, new Mock<IStandardDialogs>().Object, new LocalizationManager(), MockScopedLogger.Create());
+            var command = new SavePackAsCommand(_packFileService, new Mock<IStandardDialogs>().Object, new LocalizationManager(), MockScopedLogger.Create());
 
             Assert.That(command.ShouldAdd(root), Is.True);
         }
@@ -31,9 +32,44 @@ namespace Shared.UiTest.BaseDialogs.PackFileTree.ContextMenu.Commands
             var viewModel = PackFileBrowser();
             var root = viewModel.Files.First();
 
-            var command = new SaveAsPackFileContainerCommand(_packFileService, new Mock<IStandardDialogs>().Object, new LocalizationManager(), MockScopedLogger.Create());
+            var command = new SavePackAsCommand(_packFileService, new Mock<IStandardDialogs>().Object, new LocalizationManager(), MockScopedLogger.Create());
 
             Assert.That(command.IsEnabled(root), Is.True);
+        }
+
+        [Test]
+        public void SaveAs_IsOnlyForPacks_AndBuildPackTo_OnlyForProjects()
+        {
+            var packRoot = CreateRoot(CreateContainer(PackFileContainerType.Normal));
+            var projectRoot = CreateRoot(CreateContainer(PackFileContainerType.SystemFolder));
+            var packFileService = new Mock<IPackFileService>().Object;
+            var dialogs = new Mock<IStandardDialogs>().Object;
+            var saveAs = new SavePackAsCommand(packFileService, dialogs, new LocalizationManager(), MockScopedLogger.Create());
+            var buildPackTo = new BuildPackToCommand(packFileService, dialogs, new LocalizationManager(), MockScopedLogger.Create());
+
+            Assert.Multiple(() =>
+            {
+                Assert.That(saveAs.ShouldAdd(packRoot), Is.True);
+                Assert.That(saveAs.ShouldAdd(projectRoot), Is.False);
+                Assert.That(buildPackTo.ShouldAdd(projectRoot), Is.True);
+                Assert.That(buildPackTo.ShouldAdd(packRoot), Is.False);
+            });
+        }
+
+        [Test]
+        public void BuildPackTo_WritesTheProjectToTheChosenPack()
+        {
+            var project = CreateContainer(PackFileContainerType.SystemFolder);
+            var root = CreateRoot(project);
+            var packFileService = CreatePackFileService(project);
+            var dialogs = new Mock<IStandardDialogs>();
+            dialogs.Setup(x => x.ShowSystemSaveFileDialog(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>())).Returns(new SystemSaveFileDialogResult(true, SavedPath));
+            var command = new BuildPackToCommand(packFileService.Object, dialogs.Object, new LocalizationManager(), MockScopedLogger.Create());
+            command.Configure(root);
+
+            command.Execute();
+
+            packFileService.Verify(x => x.SavePackContainer(project, SavedPath, false), Times.Once);
         }
 
         [Test]
@@ -78,7 +114,7 @@ namespace Shared.UiTest.BaseDialogs.PackFileTree.ContextMenu.Commands
         // A root with unsaved changes, a mocked service that records the save, and dialogs answering the save dialog
         static (TreeNode Root, Mock<IPackFileService> PackFileService, Mock<IStandardDialogs> Dialogs) CreateSaveAs(SystemSaveFileDialogResult saveDialogResult)
         {
-            var container = CreateContainer(name: "modfile", systemFilePath: @"c:\mymod.pack");
+            var container = CreateContainer(PackFileContainerType.Normal, "modfile", @"c:\mymod.pack");
             var root = CreateRoot(container);
             ((RootTreeNode)root).UnsavedChanges.MarkChanged(root);
 
@@ -89,9 +125,19 @@ namespace Shared.UiTest.BaseDialogs.PackFileTree.ContextMenu.Commands
             return (root, CreatePackFileService(container), dialogs);
         }
 
-        static SaveAsPackFileContainerCommand CreateCommand(TreeNode root, Mock<IPackFileService> packFileService, Mock<IStandardDialogs> dialogs)
+        static IPackFileContainer CreateContainer(PackFileContainerType containerType, string name = "pack", string systemFilePath = @"c:\pack.pack")
         {
-            var command = new SaveAsPackFileContainerCommand(packFileService.Object, dialogs.Object, new LocalizationManager(), MockScopedLogger.Create());
+            var container = new Mock<IPackFileContainer>();
+            container.SetupGet(x => x.Name).Returns(name);
+            container.SetupGet(x => x.SystemFilePath).Returns(systemFilePath);
+            container.SetupGet(x => x.ContainerType).Returns(containerType);
+            container.SetupProperty(x => x.IsReadOnly, false);
+            return container.Object;
+        }
+
+        static SavePackAsCommand CreateCommand(TreeNode root, Mock<IPackFileService> packFileService, Mock<IStandardDialogs> dialogs)
+        {
+            var command = new SavePackAsCommand(packFileService.Object, dialogs.Object, new LocalizationManager(), MockScopedLogger.Create());
             command.Configure(root);
             return command;
         }

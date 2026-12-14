@@ -69,8 +69,10 @@ namespace Shared.Ui
             services.AddTransient<OpenNodeInHxDCommand>();
             services.AddTransient<OpenPackInFileExplorerCommand>();
             services.AddTransient<ReloadPackFromDiskCommand>();
-            services.AddTransient<SaveAsPackFileContainerCommand>();
-            services.AddTransient<SavePackFileContainerCommand>();
+            services.AddTransient<BuildPackCommand>();
+            services.AddTransient<BuildPackToCommand>();
+            services.AddTransient<SavePackAsCommand>();
+            services.AddTransient<SavePackCommand>();
             services.AddTransient<SetAsActiveProjectCommand>();
             services.AddTransient<SetAsActivePackCommand>();
             services.AddTransient<ToggleIgnoredForSerializationCommand>();
@@ -90,8 +92,10 @@ namespace Shared.Ui
         private static void RegisterPackFileContextMenuItems(PackFileContextMenuRegistry registry)
         {
             // MainApplication context menu
-            registry.RegisterPackFileContextMenuItem<SavePackFileContainerCommand>(ContextMenuType.MainApplication, path: "", priority: 0, ContextMenuCluster.PackFileOperation);
-            registry.RegisterPackFileContextMenuItem<SaveAsPackFileContainerCommand>(ContextMenuType.MainApplication, path: "", priority: 10, ContextMenuCluster.PackFileOperation);
+            registry.RegisterPackFileContextMenuItem<SavePackCommand>(ContextMenuType.MainApplication, path: "", priority: 0, ContextMenuCluster.PackFileOperation);
+            registry.RegisterPackFileContextMenuItem<BuildPackCommand>(ContextMenuType.MainApplication, path: "", priority: 0, ContextMenuCluster.PackFileOperation);
+            registry.RegisterPackFileContextMenuItem<SavePackAsCommand>(ContextMenuType.MainApplication, path: "", priority: 10, ContextMenuCluster.PackFileOperation);
+            registry.RegisterPackFileContextMenuItem<BuildPackToCommand>(ContextMenuType.MainApplication, path: "", priority: 10, ContextMenuCluster.PackFileOperation);
             registry.RegisterPackFileContextMenuItem<SetAsActiveProjectCommand>(ContextMenuType.MainApplication, path: "", priority: 20, ContextMenuCluster.PackFileOperation);
             registry.RegisterPackFileContextMenuItem<SetAsActivePackCommand>(ContextMenuType.MainApplication, path: "", priority: 20, ContextMenuCluster.PackFileOperation);
             registry.RegisterPackFileContextMenuItem<ChangeOutputLocationCommand>(ContextMenuType.MainApplication, path: "", priority: 30, ContextMenuCluster.PackFileOperation);

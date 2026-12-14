@@ -9,6 +9,7 @@ using Shared.Core.Events;
 using Shared.Core.Games;
 using Shared.Core.Misc;
 using Shared.Core.PackFiles;
+using Shared.Core.PackFiles.Events;
 using Shared.Core.PackFiles.Utility;
 using Shared.Core.Services;
 using Shared.Core.Settings;
@@ -28,6 +29,7 @@ namespace AssetEditor.ViewModels
         private readonly IStandardDialogs _standardDialogs;
         private readonly LocalizationManager _localizationManager;
         private readonly MainMenuRegistry _mainMenuRegistry;
+        private readonly IEventHub _eventHub;
 
         public IReadOnlyList<GamePackMenuItem> SupportedGames => GameInformationDatabase.Games.Values
             .Select(game =>
@@ -54,7 +56,8 @@ namespace AssetEditor.ViewModels
             IPackFileContainerLoader packFileContainerLoader,
             IStandardDialogs standardDialogs,
             LocalizationManager localizationManager,
-            MainMenuRegistry mainMenuRegistry)
+            MainMenuRegistry mainMenuRegistry,
+            IEventHub eventHub)
         {
             _packfileService = packfileService;
             _settingsService = settingsService;
@@ -66,10 +69,15 @@ namespace AssetEditor.ViewModels
             _standardDialogs = standardDialogs;
             _localizationManager = localizationManager;
             _mainMenuRegistry = mainMenuRegistry;
+            _eventHub = eventHub;
             var settings = settingsService.CurrentSettings;
             settings.RecentPackFiles.CollectionChanged += OnRecentPackFilePathsChanged;
             CreateRecentPackFilesItems();
             CreateTools();
+
+            _eventHub.Register<ActiveContainerChangedEvent>(this, _ => RefreshSaveCommands());
+            _eventHub.Register<PackFileContainerManipulationEvent>(this, _ => RefreshSaveCommands());
+            _eventHub.Register<PackFileContainerSavedEvent>(this, _ => RefreshSaveCommands());
         }
 
         private void OnRecentPackFilePathsChanged(object? sender, System.Collections.Specialized.NotifyCollectionChangedEventArgs e)
@@ -80,29 +88,49 @@ namespace AssetEditor.ViewModels
         public void Dispose()
         {
             _settingsService.CurrentSettings.RecentPackFiles.CollectionChanged -= OnRecentPackFilePathsChanged;
+            _eventHub.UnRegister(this);
         }
 
         [RelayCommand] private void OpenSettingsWindow() => _uiCommandFactory.Create<OpenSettingsDialogCommand>().Execute();
         [RelayCommand] private void OpenProjectFolder() => _uiCommandFactory.Create<OpenProjectCommand>().Execute();
         [RelayCommand] private void ImportPackAsProject() => _uiCommandFactory.Create<ImportPackAsAsProjectCommand>().Execute();
-        [RelayCommand] private void ImportReferencePack() => _uiCommandFactory.Create<ImportReferencePackCommand>().Execute();
         [RelayCommand] private void CreateNewProject() => _uiCommandFactory.Create<CreateNewProjectCommand>().Execute();
-        [RelayCommand] private void OpenPackForEditing() => _uiCommandFactory.Create<OpenPackForEditingCommand>().Execute();
-        [RelayCommand] private void CreateNewPack() => _uiCommandFactory.Create<CreateNewPackCommand>().Execute();
+        [RelayCommand] private void OpenPack() => _uiCommandFactory.Create<OpenPackCommand>().Execute();
 
-        // Read once: changing settings already asks for a restart. With direct editing on, the File menu
-        // leads with the pack items, Open Recent and Save; the project items follow.
+        // Read once: changing settings already asks for a restart. Without it, packs open read-only, so the items
+        // that make or save a writable pack are greyed out.
         public bool IsDirectPackEditingEnabled => _settingsService.CurrentSettings.EnableDirectPackEditing;
-        public bool IsDirectPackEditingDisabled => IsDirectPackEditingEnabled == false;
-        
-        [RelayCommand] private void SaveActivePack()
-        {
-            if (_packfileService.GetActiveProject() != null)
-                _packSaveService.SaveActiveProject();
-            else
-                _packSaveService.SaveActivePack();
-        }
 
+        [RelayCommand(CanExecute = nameof(IsDirectPackEditingEnabled))]
+        private void CreateNewPack() => _uiCommandFactory.Create<CreateNewPackCommand>().Execute();
+
+        [RelayCommand(CanExecute = nameof(CanBuildPackFromActiveProject))]
+        private void BuildPackFromActiveProject() => _packSaveService.BuildActiveProjectPack();
+
+        private bool CanBuildPackFromActiveProject() => _packfileService.GetActiveProject() is { IsReadOnly: false };
+
+        [RelayCommand(CanExecute = nameof(CanBuildPacksFromAllProjects))]
+        private void BuildPacksFromAllProjects() => _packSaveService.BuildAllProjectPacks();
+
+        private bool CanBuildPacksFromAllProjects() => _packSaveService.GetProjectsToBuild().Count != 0;
+
+        [RelayCommand(CanExecute = nameof(CanSaveActivePack))]
+        private void SaveActivePack() => _packSaveService.SaveActivePack();
+
+        private bool CanSaveActivePack() => IsDirectPackEditingEnabled && _packfileService.GetActivePack() is { IsReadOnly: false };
+
+        [RelayCommand(CanExecute = nameof(CanSaveAllPacks))]
+        private void SaveAllPacks() => _packSaveService.SaveAllPacks();
+
+        private bool CanSaveAllPacks() => IsDirectPackEditingEnabled && _packSaveService.GetPacksToSave().Count != 0;
+
+        private void RefreshSaveCommands()
+        {
+            BuildPackFromActiveProjectCommand.NotifyCanExecuteChanged();
+            BuildPacksFromAllProjectsCommand.NotifyCanExecuteChanged();
+            SaveActivePackCommand.NotifyCanExecuteChanged();
+            SaveAllPacksCommand.NotifyCanExecuteChanged();
+        }
 
         [RelayCommand] private void TouchedFileRecorderStart() => _touchedFilesRecorder.Start();
         [RelayCommand] private void TouchedFileRecorderPrint() => _touchedFilesRecorder.Print();
@@ -145,51 +173,39 @@ namespace AssetEditor.ViewModels
 
         void CreateRecentPackFilesItems()
         {
-            var settings = _settingsService.CurrentSettings;
-
             RecentPackFiles.Clear();
-            var menuItemViewModels = settings.RecentPackFiles.Select(info => new RecentPackFileItem(
-                info.Path,
-                info.ContainerType,
-                info.IsReadOnly,
-                () =>
-                {
-                    // Moved or deleted since AE started (the list is only pruned at startup)
-                    if (info.ContainerType != PackFileContainerType.SystemFolder && File.Exists(info.Path) == false)
-                    {
-                        _standardDialogs.ShowDialogBox(string.Format(_localizationManager.Get("OpenPackForEditingCommand.NotFound"), info.Path), _localizationManager.Get("OpenPackForEditingCommand.Title"));
-                        return;
-                    }
 
-                    // A pack last opened editable reopens for editing (and gets backed up) only while direct
-                    // editing is on; otherwise it opens read-only like a reference pack
-                    var openForEditing = info.ContainerType != PackFileContainerType.SystemFolder
-                        && info.IsReadOnly == false
-                        && _settingsService.CurrentSettings.EnableDirectPackEditing;
-                    if (openForEditing)
-                    {
-                        _uiCommandFactory.Create<OpenPackForEditingCommand>().Open(info.Path);
-                        return;
-                    }
+            // The settings keep the newest last
+            var newestFirst = _settingsService.CurrentSettings.RecentPackFiles.Reverse().ToList();
+            var projects = newestFirst.Where(x => x.ContainerType == PackFileContainerType.SystemFolder).Select(CreateRecentProjectItem).ToList();
+            var packs = newestFirst.Where(x => x.ContainerType != PackFileContainerType.SystemFolder).Select(CreateRecentPackItem).ToList();
 
-                    var container = info.ContainerType == PackFileContainerType.SystemFolder
-                        ? _packFileContainerLoader.CreateFromSystemFolder(info.Path)
-                        : _packFileContainerLoader.CreateFromPackFile(info.ContainerType, info.Path, true);
+            foreach (var project in projects)
+                RecentPackFiles.Add(project);
+            if (projects.Count != 0 && packs.Count != 0)
+                RecentPackFiles.Add(RecentPackFileItem.Separator);
+            foreach (var pack in packs)
+                RecentPackFiles.Add(pack);
+        }
 
-                    if (container == null)
-                    {
-                        _standardDialogs.ShowDialogBox(string.Format(_localizationManager.Get("MenuBar.RecentPackLoadFailed"), info.Path), _localizationManager.Get("Dialog.ErrorTitle"));
-                        return;
-                    }
-
-                    _packfileService.AddContainer(container, true);
-                        
-                }
-            ));
-            foreach (var menuItem in menuItemViewModels.Reverse())
+        private RecentPackFileItem CreateRecentProjectItem(RecentPackFileInfo info) => new(info.Path, () =>
+        {
+            var container = _packFileContainerLoader.CreateFromSystemFolder(info.Path);
+            if (container == null)
             {
-                RecentPackFiles.Add(menuItem);
+                _standardDialogs.ShowDialogBox(string.Format(_localizationManager.Get("MenuBar.RecentPackLoadFailed"), info.Path), _localizationManager.Get("Dialog.ErrorTitle"));
+                return;
             }
+
+            _packfileService.AddContainer(container, true);
+        });
+
+        // A pack last opened editable reopens for editing (and gets backed up) only while direct editing is on
+        private RecentPackFileItem CreateRecentPackItem(RecentPackFileInfo info)
+        {
+            var isReadOnly = info.IsReadOnly || IsDirectPackEditingEnabled == false;
+            var header = isReadOnly ? info.Path + _localizationManager.Get("Dialog.PackFileBrowser.ReadOnlySuffix") : info.Path;
+            return new RecentPackFileItem(header, () => _uiCommandFactory.Create<OpenPackCommand>().Open(info.Path, isReadOnly));
         }
 
         /// <summary>The items plugins added to one menu, with a separator between groups.</summary>

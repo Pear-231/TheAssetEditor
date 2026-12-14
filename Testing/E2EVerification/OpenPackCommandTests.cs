@@ -9,9 +9,9 @@ using Shared.Core.Settings;
 
 namespace E2EVerification
 {
-    // Opening a pack for direct editing: when it is added editable. Opening writes nothing to disk;
-    // the pack's backup is kept by its first save.
-    public class DirectPackEditingTests
+    // Opening a pack: editable and active with direct pack editing on, otherwise read-only. Opening writes nothing to
+    // disk; the pack's backup is kept by its first save.
+    public class OpenPackCommandTests
     {
         private string _dataDir = null!;
         private string _packPath = null!;
@@ -23,7 +23,7 @@ namespace E2EVerification
         [SetUp]
         public void Setup()
         {
-            _dataDir = Path.Combine(Path.GetTempPath(), "DirectPackEditing_" + Guid.NewGuid().ToString("N"));
+            _dataDir = Path.Combine(Path.GetTempPath(), "OpenPackCommand_" + Guid.NewGuid().ToString("N"));
             Directory.CreateDirectory(_dataDir);
             _packPath = Path.Combine(_dataDir, "mymod.pack");
             File.WriteAllBytes(_packPath, [1, 2, 3]);
@@ -42,13 +42,13 @@ namespace E2EVerification
                 Directory.Delete(_dataDir, true);
         }
 
-        private OpenPackForEditingCommand CreateCommand() => new(_packFileService.Object, _loader.Object, _dialogs.Object, _settings, new LocalizationManager());
+        private OpenPackCommand CreateCommand() => new(_packFileService.Object, _loader.Object, _dialogs.Object, _settings, new LocalizationManager());
 
-        private Mock<IPackFileContainer> LoaderReturns(bool isReadOnly)
+        private Mock<IPackFileContainer> LoaderReturns(bool isReadOnly, bool loadAsReadOnly = false)
         {
             var container = new Mock<IPackFileContainer>();
             container.SetupGet(x => x.IsReadOnly).Returns(isReadOnly);
-            _loader.Setup(x => x.CreateFromPackFile(PackFileContainerType.Normal, _packPath, false)).Returns(container.Object);
+            _loader.Setup(x => x.CreateFromPackFile(PackFileContainerType.Normal, _packPath, loadAsReadOnly)).Returns(container.Object);
             return container;
         }
 
@@ -64,14 +64,24 @@ namespace E2EVerification
         }
 
         [Test]
-        public void Open_DirectEditingOff_DoesNothing()
+        public void Open_DirectEditingOff_AddsItReadOnly_WithoutMakingItActive()
         {
             _settings.CurrentSettings.EnableDirectPackEditing = false;
+            var container = LoaderReturns(isReadOnly: true, loadAsReadOnly: true);
 
             CreateCommand().Open(_packPath);
 
-            _loader.VerifyNoOtherCalls();
-            _packFileService.Verify(x => x.AddContainer(It.IsAny<IPackFileContainer>(), It.IsAny<bool>()), Times.Never);
+            _packFileService.Verify(x => x.AddContainer(container.Object, false), Times.Once);
+        }
+
+        [Test]
+        public void Open_AskedForReadOnly_AddsItReadOnly_EvenWithDirectEditingOn()
+        {
+            var container = LoaderReturns(isReadOnly: true, loadAsReadOnly: true);
+
+            CreateCommand().Open(_packPath, isReadOnly: true);
+
+            _packFileService.Verify(x => x.AddContainer(container.Object, false), Times.Once);
         }
 
         [Test]
